@@ -149,4 +149,21 @@ namespace medusa
     private:
         float _size = 1.0f;
     };
+
+
+    /// <summary>
+    ///
+    /// </summary>
+    class ScreenMatrix : public ProjectionMatrix
+    {
+    public:
+
+    protected:
+        // Calculates the Matrix
+        glm::mat4 calculate() override
+        {
+            glm::mat4 m = glm::ortho(0.0f, width(), height(), 0.0f, zNear(), zFar());
+            return m;
+        }
+    };
 }
