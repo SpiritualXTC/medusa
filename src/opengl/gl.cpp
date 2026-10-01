@@ -59,6 +59,11 @@ namespace medusa
                 {types::IntV2, GL_INT},
                 {types::IntV3, GL_INT},
                 {types::IntV4, GL_INT},
+
+                {types::Int, GL_UNSIGNED_INT},
+                {types::Int2, GL_UNSIGNED_INT},
+                {types::Int3, GL_UNSIGNED_INT},
+                {types::Int4, GL_UNSIGNED_INT},
             };
             return _gl_map(items, dtype);
         }

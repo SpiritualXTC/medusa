@@ -1,5 +1,7 @@
 #pragma once
 
+#include <type_traits>
+
 #include <boost/functional/hash.hpp>
 
 #include "glm/glm.hpp"
@@ -7,28 +9,57 @@
 namespace medusa
 {
     /// <summary>
+    /// The type of each element within a DType
+    /// </summary>
+    enum class ComponentType
+    {
+        Float,
+        Int,
+        UInt,
+    };
+
+
+    /// <summary>
+    /// Gets the component type of a scalar type
+    /// </summary>
+    template <typename T>
+    constexpr ComponentType componentType()
+    {
+        if constexpr (std::is_floating_point_v<T>)
+            return ComponentType::Float;
+        else if constexpr (std::is_signed_v<T>)
+            return ComponentType::Int;
+        else
+            return ComponentType::UInt;
+    }
+
+
+    /// <summary>
     ///
     /// </summary>
     struct DType
     {
     public:
-        DType(size_t size, size_t elements)
-            : _size(size)
+        DType(ComponentType component, size_t size, size_t elements)
+            : _component(component)
+            , _size(size)
             , _elements(elements)
         {
             //
         }
 
+        const inline ComponentType component() const { return _component; }
         const inline size_t size() const { return _size; }
         const inline size_t elements() const { return _elements; }
 
         // Hashing
         bool operator==(DType const& other) const
         {
-            return _size == other.size() && _elements == other.elements();
+            return _component == other.component() && _size == other.size() && _elements == other.elements();
         }
 
     private:
+        ComponentType _component = ComponentType::Float;
         size_t _size = 0;
         size_t _elements = 0;
     };
@@ -44,7 +75,7 @@ namespace medusa
     {
     public:
         DataType()
-            : DType(sizeof(T) * E, E)
+            : DType(componentType<T>(), sizeof(T) * E, E)
         {
             //
         }
@@ -56,7 +87,7 @@ namespace medusa
     {
     public:
         ScalarDataType(size_t elements = 1)
-            : DType(sizeof(T) * elements, elements)
+            : DType(componentType<T>(), sizeof(T) * elements, elements)
         {
             //
         }
@@ -71,13 +102,13 @@ namespace medusa
     {
     public:
         explicit GLMDataType(int mul = 1)
-            : DType(sizeof(V), V::length() * mul)
+            : DType(componentType<typename V::value_type>(), sizeof(V), V::length() * mul)
         {
             //
         }
 
         explicit GLMDataType(const V& g)
-            : DType(sizeof(g), g.length())
+            : DType(componentType<typename V::value_type>(), sizeof(g), g.length())
         {
             //
         }
