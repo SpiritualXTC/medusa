@@ -10,6 +10,19 @@ using namespace medusa;
 using namespace medusa::opengl;
 
 
+// Integer types use glVertexAttribIPointer so values reach `in int`/`in uint` shader inputs unconverted.
+// NOTE: glVertexAttribIPointer requires OpenGL 3.0 / OpenGL ES 3.0; OpenGL ES 2.0 does not support integer vertex attributes.
+static void vertexAttribPointer(GLuint index, const DType& dtype, uint32_t stride, size_t offset)
+{
+    GLenum dt = mapEnum(dtype);
+
+    if (dtype.component() == ComponentType::Float)
+        glVertexAttribPointer(index, (GLint)dtype.elements(), dt, GL_FALSE, stride, (void*)offset);
+    else
+        glVertexAttribIPointer(index, (GLint)dtype.elements(), dt, stride, (void*)offset);
+}
+
+
 //
 DescriptorGL::DescriptorGL()
 {
@@ -28,10 +41,9 @@ DescriptorGL::~DescriptorGL()
 //
 bool DescriptorGL::addDescription(const DType& dtype, uint32_t stride, AttributeLocation attributeLocation)
 {
-    GLenum dt = mapEnum(dtype);
     GLuint index = (uint32_t)attributeLocation;
 
-    glVertexAttribPointer(index, dtype.elements(), dt, GL_FALSE, stride, (void*)_stride);
+    vertexAttribPointer(index, dtype, stride, _stride);
     glEnableVertexAttribArray(index);
 
     _stride += dtype.size();
@@ -42,11 +54,10 @@ bool DescriptorGL::addDescription(const DType& dtype, uint32_t stride, Attribute
 
 bool DescriptorGL::addInstanceAttribute(const DType& dtype, uint32_t stride, InstanceAttributeLocation instanceAttributeLocation)
 {
-    GLenum dt = mapEnum(dtype);
     GLuint index = (uint32_t)instanceAttributeLocation;
 
     glEnableVertexAttribArray(index);
-    glVertexAttribPointer(index, dtype.elements(), dt, GL_FALSE, stride, (void*)_instanceStride); // TODO: instance ptr offset
+    vertexAttribPointer(index, dtype, stride, _instanceStride); // TODO: instance ptr offset
 
     glVertexAttribDivisor(index, 1);
 
