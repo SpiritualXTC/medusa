@@ -84,51 +84,6 @@ namespace medusa
     };
 
 
-    /// <summary>
-    ///
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <typeparam name="I"></typeparam>
-    /// <typeparam name="Q"></typeparam>
-    /// <param name="v"></param>
-    /// <returns></returns>
-    template<int I, typename T, glm::qualifier Q>
-    const DType make_dtype(const glm::vec<I, T, Q>& v)
-    {
-        return DataType(v.length(), I);
-    }
-
-
-    /// <summary>
-    ///
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <typeparam name="I"></typeparam>
-    /// <typeparam name="Q"></typeparam>
-    /// <param name="v"></param>
-    /// <returns></returns>
-    template<int I, int J, typename T, glm::qualifier Q>
-    const DType make_dtype(const glm::mat<I, J, T, Q>& v)
-    {
-        return DataType(v.length(), I * J);
-    }
-
-
-    /// <summary>
-    ///
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <typeparam name="I"></typeparam>
-    /// <typeparam name="Q"></typeparam>
-    /// <param name="v"></param>
-    /// <returns></returns>
-    template<int I, typename T, glm::qualifier Q>
-    const DType make_dtype(const glm::vec<I, T, Q>* v)
-    {
-        return DataType(sizeof(T) * I, I);
-    }
-
-
     namespace types
     {
         const auto Int = DataType<uint32_t, 1>();
