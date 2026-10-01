@@ -4,6 +4,7 @@
 
 #include <SDL.h>
 #include <SDL_image.h>
+#include <SDL_ttf.h>
 
 #include <medusa/exception.h>
 #include <medusa/engine/config.h>
@@ -59,7 +60,14 @@ ContextGL::ContextGL(std::shared_ptr<IConfig> config)
         logging::error(fmt::format("Unable to initialise all Image formats for SDL Image Loader. expected={}, loaded={}", imageFlags, imageFlagsLoaded));
     }
 
-    // TODO: Initialise SDL Fonts
+    // Initialise SDL TTF
+    if (TTF_Init() != 0)
+    {
+        std::string err = fmt::format("Unable to Initialise SDL TTF: {}", TTF_GetError());
+        logging::error(err);
+        throw MedusaError(err);
+    }
+    logging::info("SDL TTF Initialised");
 
     // Create the Window
     int w = config->value<int>("medusa.window.width", 800);
@@ -110,6 +118,7 @@ ContextGL::~ContextGL()
     if (_context != nullptr)
         SDL_GL_DeleteContext(_context);
 
+    TTF_Quit();
     IMG_Quit();
 
     _context = nullptr;
