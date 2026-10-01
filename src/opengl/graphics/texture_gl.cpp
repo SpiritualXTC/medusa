@@ -19,7 +19,8 @@ TextureGL::~TextureGL()
 {
     if (_texture)
     {
-        glMakeTextureHandleNonResidentARB(_texture);
+        if (_handle)
+            glMakeTextureHandleNonResidentARB(_handle);
         glDeleteTextures(1, &_texture);
     }
     _texture = 0;
