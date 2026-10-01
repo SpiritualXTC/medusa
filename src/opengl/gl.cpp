@@ -3,6 +3,7 @@
 #include <medusa/medusa.h>
 #include <core/utilities/logging.h>
 
+
 using namespace medusa;
 using namespace medusa::opengl;
 
@@ -130,6 +131,8 @@ namespace medusa
         GLenum mapEnum(TextureFormat textureFormat)
         {
             static const std::unordered_map<TextureFormat, GLenum> items{
+                {TextureFormat::RGB8, GL_RGB8},
+
                 {TextureFormat::RGBA8, GL_RGBA8},
                 {TextureFormat::RGBA16F, GL_RGBA16F},
                 {TextureFormat::RGBA32F, GL_RGBA32F},

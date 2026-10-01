@@ -7,14 +7,16 @@ namespace medusa
 {
     enum class TextureFormat
     {
-        RGBA8 = 1,
-        RGBA16F = 2,
-        RGBA32F = 3,
+        RGB8,
 
-        Depth16 = 4,
-        Depth24 = 5,
-        Depth32 = 6,
-        DepthStencil = 7,
+        RGBA8,
+        RGBA16F,
+        RGBA32F,
+
+        Depth16,
+        Depth24,
+        Depth32,
+        DepthStencil,
     };
 
     enum class StorageFormat
