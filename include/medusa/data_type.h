@@ -135,3 +135,19 @@ namespace medusa
         const auto FloatM44 = GLMDataType<glm::mat4>(4);
     }  // namespace types
 }  // namespace medusa
+
+
+namespace std
+{
+    template <> struct hash<medusa::DType>
+    {
+        std::size_t operator()(medusa::DType const& dtype) const noexcept
+        {
+            std::size_t seed = 0;
+            boost::hash_combine(seed, static_cast<int>(dtype.component()));
+            boost::hash_combine(seed, dtype.size());
+            boost::hash_combine(seed, dtype.elements());
+            return seed;
+        }
+    };
+}  // namespace std

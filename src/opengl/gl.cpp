@@ -8,19 +8,6 @@ using namespace medusa;
 using namespace medusa::opengl;
 
 
-namespace std
-{
-    template <> struct hash<DType>
-    {
-        std::size_t operator()(DType const& r) const noexcept
-        {
-            return 0;
-        }
-    };
-}
-
-
-
 namespace medusa
 {
 
