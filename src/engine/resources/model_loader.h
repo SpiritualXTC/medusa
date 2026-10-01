@@ -57,5 +57,5 @@ namespace medusa
     /// <param name="reader"></param>
     /// <returns></returns>
     template<>
-    std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, const ModelInfo& info, std::shared_ptr<IAssetReader> reader);
+    std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, const ModelInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader);
 }

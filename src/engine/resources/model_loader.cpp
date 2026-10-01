@@ -43,7 +43,7 @@ bool IAssetReader::getInfo(const std::string& assetName, ModelInfo& info)
 
 //
 template<>
-std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, const ModelInfo& info, std::shared_ptr<IAssetReader> reader)
+std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, const ModelInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader)
 {
 
     Assimp::Importer importer;

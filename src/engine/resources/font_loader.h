@@ -20,7 +20,14 @@ namespace medusa
 
         std::string name;
         std::string filename;
+    };
 
+
+    /// <summary>
+    /// User options controlling how the font is generated
+    /// </summary>
+    struct FontOptions
+    {
         FontTechnique technique = FontTechnique::MSDF;
         uint32_t size = 64;     // Pixels per em of the generated glyphs
     };
@@ -41,8 +48,9 @@ namespace medusa
     /// </summary>
     /// <param name="context"></param>
     /// <param name="info"></param>
+    /// <param name="options"></param>
     /// <param name="reader"></param>
     /// <returns></returns>
     template<>
-    std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, const FontInfo& info, std::shared_ptr<IAssetReader> reader);
+    std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, const FontInfo& info, const FontOptions& options, std::shared_ptr<IAssetReader> reader);
 }

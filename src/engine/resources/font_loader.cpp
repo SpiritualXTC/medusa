@@ -2,8 +2,6 @@
 
 #include <algorithm>
 
-#include <boost/algorithm/string/case_conv.hpp>
-
 #include <medusa/engine/config.h>
 #include <medusa/engine/context.h>
 
@@ -39,18 +37,6 @@ bool IAssetReader::getInfo(const std::string& assetName, FontInfo& info)
 
     info.name = assetName.substr(assetName.find_last_of('.') + 1);
     info.filename = node.get<std::string>("filename", "");
-    info.size = node.get<uint32_t>("size", info.size);
-
-    std::string technique = boost::algorithm::to_lower_copy(node.get<std::string>("technique", "msdf"));
-    if (technique == "bitmap")
-        info.technique = FontTechnique::Bitmap;
-    else if (technique == "msdf")
-        info.technique = FontTechnique::MSDF;
-    else
-    {
-        logging::error(fmt::format("Unknown font technique `{}` for `{}`", technique, assetName));
-        return false;
-    }
 
     return true;
 }
@@ -58,15 +44,15 @@ bool IAssetReader::getInfo(const std::string& assetName, FontInfo& info)
 
 //
 template<>
-std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, const FontInfo& info, std::shared_ptr<IAssetReader> reader)
+std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, const FontInfo& info, const FontOptions& options, std::shared_ptr<IAssetReader> reader)
 {
-    std::unique_ptr<IGlyphGenerator> generator = IGlyphGenerator::create(info.technique);
+    std::unique_ptr<IGlyphGenerator> generator = IGlyphGenerator::create(options.technique);
     if (!generator)
         return nullptr;
 
     GlyphGeneratorSettings settings;
-    settings.pixelsPerEm = info.size;
-    settings.padding = std::max(1u, info.size / 16);
+    settings.pixelsPerEm = options.size;
+    settings.padding = std::max(1u, options.size / 16);
     settings.distanceRange = settings.padding * 2.0f;
 
     if (!generator->open(reader->readBinary(info.filename), settings))
@@ -76,7 +62,7 @@ std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, con
     }
 
     const FontMetrics& metrics = generator->metrics();
-    logging::debug(fmt::format("Font `{}` ({}): ascender={}, descender={}, lineHeight={}", info.name, toString(info.technique), metrics.ascender, metrics.descender, metrics.lineHeight));
+    logging::debug(fmt::format("Font `{}` ({}): ascender={}, descender={}, lineHeight={}", info.name, toString(options.technique), metrics.ascender, metrics.descender, metrics.lineHeight));
 
     // Generate all glyphs up front so they can be packed tallest first
     std::vector<GlyphBitmap> bitmaps;
@@ -91,7 +77,7 @@ std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, con
 
     std::stable_sort(bitmaps.begin(), bitmaps.end(), [](const GlyphBitmap& a, const GlyphBitmap& b) { return a.height > b.height; });
 
-    std::shared_ptr<Font> font = std::make_shared<Font>(context, info.name, info.technique, metrics);
+    std::shared_ptr<Font> font = std::make_shared<Font>(context, info.name, options.technique, metrics);
 
     for (const GlyphBitmap& bitmap : bitmaps)
         font->addGlyph(bitmap);

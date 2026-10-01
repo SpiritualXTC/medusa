@@ -141,7 +141,11 @@ std::shared_ptr<IModel> AssetManager::loadModel(const std::string& name)
 
 
 //
-std::shared_ptr<IFont> AssetManager::loadFont(const std::string& name)
+std::shared_ptr<IFont> AssetManager::loadFont(const std::string& name, uint32_t size, FontTechnique technique)
 {
-    return loadAsset<IFont, FontInfo>(name);
+    FontOptions options;
+    options.size = size;
+    options.technique = technique;
+
+    return loadAsset<IFont, FontInfo, FontOptions>(name, options);
 }

@@ -78,7 +78,7 @@ bool IAssetReader::getInfo<ShaderInfo>(const std::string& assetName, ShaderInfo&
 
 //
 template<>
-std::shared_ptr<IShader> AssetManager::load(std::shared_ptr<IContext> context, const ShaderInfo& info, std::shared_ptr<IAssetReader> reader)
+std::shared_ptr<IShader> AssetManager::load(std::shared_ptr<IContext> context, const ShaderInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader)
 {
     auto shader = context->createShader();
 
