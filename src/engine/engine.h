@@ -10,7 +10,6 @@ namespace medusa
 {
     // Forward Declarations
     class MedusaConfig;
-    class Timing;
 
     class Events;
 
@@ -35,7 +34,7 @@ namespace medusa
         const inline std::shared_ptr<IWindow>& window() { return _window; }
         const inline std::shared_ptr<IContext>& context() { return _context; }
 
-        const inline std::shared_ptr<Timing>& timing() { return _timing; }
+        const inline std::shared_ptr<ITiming>& timing() override { return _timing; }
         const inline std::shared_ptr<IAssets>& assets() override { return _assets; }
 
         // TODO: Input. Would be beneficial to abstract input to an action handler.
@@ -60,7 +59,7 @@ namespace medusa
         std::shared_ptr<IConfig> _config;
         std::shared_ptr<AssetManager> _assets;
 
-        std::shared_ptr<Timing> _timing;
+        std::shared_ptr<ITiming> _timing;
 
         std::shared_ptr<Events> _events;
         std::shared_ptr<IWindow> _window;

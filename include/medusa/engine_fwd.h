@@ -13,7 +13,7 @@ namespace medusa
     class IWindow;
     class IAssets;
 
-    class Timing;
+    class ITiming;
 
     class IMemory;
     class MemoryView;

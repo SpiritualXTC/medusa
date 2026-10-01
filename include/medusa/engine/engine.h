@@ -45,7 +45,7 @@ namespace medusa
         ///
         /// </summary>
         /// <returns></returns>
-        virtual const inline std::shared_ptr<Timing>& timing() = 0;
+        virtual const inline std::shared_ptr<ITiming>& timing() = 0;
 
 
         /// <summary>
