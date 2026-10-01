@@ -1,65 +1,26 @@
 #include "font.h"
 
+#include <filesystem>
+
 #include <medusa/engine/context.h>
-#include <medusa/graphics/containers.h>
 #include <medusa/graphics/texture.h>
 
-#include <medusa/graphics/descriptor.h>
-#include <medusa/graphics/shader.h>
+#include <core/utilities/logging.h>
 
 using namespace medusa;
 
+
 //
-Font::Font(std::shared_ptr<IContext> context)
+Font::Font(std::shared_ptr<IContext> context, const std::string& name, FontTechnique technique, const FontMetrics& metrics, uint32_t atlasPageSize)
     : _context(context)
+    , _name(name)
+    , _technique(technique)
+    , _metrics(metrics)
+    , _atlas(atlasPageSize)
 {
-    _glyphs = context->createArray<FontGlyph>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
 
-
-    //std::vector<Vertex> vertices = {
-    //    //{{-s, -s, 0.0f}, normal, {0.0f, 0.0f}, 0},
-    //    //{{ s, -s, 0.0f}, normal, {1.0f, 0.0f}, 0},
-    //    //{{-s,  s, 0.0f}, normal, {0.0f, 1.0f}, 0},
-    //    //{{ s,  s, 0.0f}, normal, {1.0f, 1.0f}, 0},
-    //    {{0, 0, 0.0f}, normal, {0.0f, 0.0f}, 0},
-    //    {{0, h, 0.0f}, normal, {0.0f, 1.0f}, 0},
-    //    {{w,  0, 0.0f}, normal, {1.0f, 0.0f}, 0},
-    //    {{w,  h, 0.0f}, normal, {1.0f, 1.0f}, 0},
-    //};
-    //GlyphVertex vertex[2];
-    //vertex[0].position = glm::vec2(10, 10);
-    //vertex[0].scale = 100.0f;
-    //vertex[0].glpyhIndex = 0;
-
-
-    //vertex[1].position = glm::vec2(400, 10);
-    //vertex[1].scale = 100.0f;
-    //vertex[1].glpyhIndex = 0;
-
-
-    _characters = std::make_shared<GenericArray<GlyphVertex>>(_context->createMemory(BufferType::Array, BufferUsage::DynamicDraw));
-    //_characters->insert(vertex[0]);
-    //_characters->insert(vertex[1]);
-
-    _descriptor = _context->createDescriptor();
-
-    _descriptor->bind();
-
-    _characters->bind();
-
-    // Add descriptors ... this not a flexible version :(
-    _descriptor->addDescription(types::FloatV2, _characters->stride(), AttributeLocation(0));
-    _descriptor->addDescription(types::FloatV1, _characters->stride(), AttributeLocation(1));
-    _descriptor->addDescription(types::Int, _characters->stride(), AttributeLocation(2));
-
-
-    //_descriptor->addDescription(types::FloatV3, _characters->stride(), AttributeLocation::Normal); // Think it's too hard currently to NOT have the normals defined :(
-    //_descriptor->addDescription(types::FloatV2, _characters->stride(), AttributeLocation::TextureDiffuse);
-
-    _descriptor->unbind();
-
-    _characters->bind();
 }
+
 
 //
 Font::~Font()
@@ -69,67 +30,96 @@ Font::~Font()
 
 
 //
-bool Font::addCharacter(uint16_t charCode, FontGlyph glyph, std::shared_ptr<ITexture> texture)
+bool Font::addGlyph(const GlyphBitmap& bitmap)
 {
-    //FontGlyph glyph;
-    glyph.setTexture(texture->handle());
+    Glyph glyph;
+    glyph.metrics = bitmap.metrics;
 
-    //
-    size_t glyphIndex = _glyphs->insert(glyph);
-    _charMap.insert({ charCode, glyphIndex });
+    if (!_atlas.insert(bitmap, glyph.region))
+        return false;
 
-    // Cache the texture
-    _textures.push_back(texture);
+    _glyphs.insert_or_assign(bitmap.codepoint, glyph);
 
     return true;
 }
 
 
 //
-bool Font::drawText(const std::string& s, float x, float y, float size)
+bool Font::upload()
 {
-    // TODO: This is the naive, string by string renderer ...
-    _characters->reset();
+    return _atlas.upload(_context);
+}
 
 
-    std::istringstream stream(s);
-    //std::vector<std::string> lines;
-    std::string line;
+//
+bool Font::hasGlyph(uint32_t codepoint) const
+{
+    return _glyphs.contains(codepoint);
+}
 
-    while (std::getline(stream, line))
+
+//
+const Font::Glyph& Font::find(uint32_t codepoint) const
+{
+    static const Glyph empty;
+
+    // Requested glyph, then .notdef (codepoint 0), then '?'
+    for (uint32_t cp : { codepoint, 0u, (uint32_t)'?' })
     {
-        float lx = x;
-
-        for (uint16_t ch : line)
-        {
-            GlyphVertex v;
-
-            auto it = _charMap.find(ch);
-
-            v.glyphIndex = it == _charMap.end() ? 0 : it->second;
-
-
-            v.position = glm::vec2(lx, y);
-
-            v.scale = size;
-
-            FontGlyph& glyph = _glyphs->data(v.glyphIndex);
-
-
-            _characters->insert(v);
-
-            lx += glyph.advance() * v.scale;
-        }
-
-        y += size;
+        auto it = _glyphs.find(cp);
+        if (it != _glyphs.end())
+            return it->second;
     }
 
+    return empty;
+}
 
-    _descriptor->bind();
 
-    _descriptor->render(PrimitiveType::Points, _characters->size(), 0, 1);
+//
+const GlyphMetrics& Font::glyph(uint32_t codepoint) const
+{
+    return find(codepoint).metrics;
+}
 
-    _descriptor->unbind();
 
-    return true;
+//
+bool Font::dump(const std::string& directory) const
+{
+    namespace fs = std::filesystem;
+
+    const fs::path root = fs::path(directory) / fmt::format("{}_{}", _name, toString(_technique));
+    const fs::path glyphDir = root / "glyphs";
+
+    std::error_code ec;
+    fs::create_directories(glyphDir, ec);
+    if (ec)
+    {
+        logging::error(fmt::format("Font: Unable to create dump directory `{}`: {}", glyphDir.string(), ec.message()));
+        return false;
+    }
+
+    bool result = true;
+
+    // Atlas pages
+    for (size_t i = 0; i < _atlas.pageCount(); ++i)
+        result &= _atlas.savePage(i, (root / fmt::format("atlas_{}.png", i)).string());
+
+    // Individual glyphs, cropped from the atlas
+    for (const auto& [codepoint, glyph] : _glyphs)
+    {
+        if (!glyph.region.empty())
+            result &= _atlas.saveRegion(glyph.region, (glyphDir / fmt::format("U+{:04X}.png", codepoint)).string());
+    }
+
+    logging::info(fmt::format("Font: Dumped `{}` ({} glyphs, {} atlas pages) to `{}`", _name, _glyphs.size(), _atlas.pageCount(), root.string()));
+
+    return result;
+}
+
+
+//
+bool Font::drawText(const std::string& s, float x, float y, float size)
+{
+    // TODO: Requires the font to own a shader that samples glyph regions from the atlas pages
+    return false;
 }

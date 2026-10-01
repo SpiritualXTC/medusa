@@ -4,24 +4,30 @@
 #include <medusa/engine_fwd.h>
 #include <medusa/graphics_fwd.h>
 
+#include <medusa/graphics/font.h>
+
 #include <engine/resources/asset_manager.h>
 
 
 namespace medusa
 {
     /// <summary>
-    /// Data struct to load model info
+    /// Data struct to load font info
     /// </summary>
     struct FontInfo
     {
         inline static const std::string type = "fonts";
 
+        std::string name;
         std::string filename;
+
+        FontTechnique technique = FontTechnique::MSDF;
+        uint32_t size = 64;     // Pixels per em of the generated glyphs
     };
 
 
     /// <summary>
-    /// Template specialization for reading model info
+    /// Template specialization for reading font info
     /// </summary>
     /// <param name="assetName"></param>
     /// <param name="info"></param>
@@ -31,7 +37,7 @@ namespace medusa
 
 
     /// <summary>
-    /// Template specialisation for loading models
+    /// Template specialisation for loading fonts
     /// </summary>
     /// <param name="context"></param>
     /// <param name="info"></param>

@@ -4,46 +4,61 @@
 
 #include <medusa/graphics/font.h>
 
+#include <engine/resources/fonts/font_atlas.h>
+
 
 namespace medusa
 {
-    struct GlyphVertex
-    {
-        glm::vec2 position;
-        float scale;
-        uint32_t glyphIndex;
-    };
-
-
     /// <summary>
-    ///
+    /// Font implementation. Glyph images are stored in a FontAtlas regardless of the technique used to generate them.
     /// </summary>
     class Font : public IFont
     {
     public:
-        Font(std::shared_ptr<IContext> context);
+        Font(std::shared_ptr<IContext> context, const std::string& name, FontTechnique technique, const FontMetrics& metrics, uint32_t atlasPageSize = 1024);
         virtual ~Font();
 
-        bool addCharacter(uint16_t charCode, FontGlyph glyph, std::shared_ptr<ITexture> texture); // TODO: Needs to include all the glpyh data
+        /// <summary>
+        /// Adds a generated glyph to the font, placing its image in the atlas
+        /// </summary>
+        bool addGlyph(const GlyphBitmap& bitmap);
 
-        inline std::shared_ptr<GenericArray<FontGlyph>> getGlyphs() override { return _glyphs; }
+        /// <summary>
+        /// Uploads any atlas changes to the GPU
+        /// </summary>
+        bool upload();
+
+        inline const std::string& name() const override { return _name; }
+        inline FontTechnique technique() const override { return _technique; }
+        inline const FontMetrics& metrics() const override { return _metrics; }
+
+        bool hasGlyph(uint32_t codepoint) const override;
+        const GlyphMetrics& glyph(uint32_t codepoint) const override;
+
+        bool dump(const std::string& directory) const override;
 
         bool drawText(const std::string& s, float x, float y, float size) override;
 
+        inline const FontAtlas& atlas() const { return _atlas; }
+
     private:
+        struct Glyph
+        {
+            GlyphMetrics metrics;
+            AtlasRegion region;
+        };
+
+        const Glyph& find(uint32_t codepoint) const;
 
         std::shared_ptr<IContext> _context;
 
-        std::vector<std::shared_ptr<ITexture>> _textures;
+        std::string _name;
+        FontTechnique _technique;
+        FontMetrics _metrics;
 
-        // Vertex Data
-        std::shared_ptr<GenericArray<GlyphVertex>> _characters;
-        std::shared_ptr<medusa::IDescriptor> _descriptor;
+        FontAtlas _atlas;
 
-        // Glyph data SSBO
-        std::shared_ptr<GenericArray<FontGlyph>> _glyphs;
-
-        // Character map. Maps a character to a GlyphIndex
-        std::unordered_map<uint16_t, size_t> _charMap;
+        // Codepoint -> glyph
+        std::unordered_map<uint32_t, Glyph> _glyphs;
     };
 }
