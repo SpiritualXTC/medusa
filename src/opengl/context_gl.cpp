@@ -35,6 +35,7 @@ void APIENTRY debugMessageCallback(GLenum source, GLenum type, GLuint id, GLenum
 //
 ContextGL::ContextGL(std::shared_ptr<IConfig> config)
 {
+    // TODO: There should be a ContextSDL as the base for all contexts
     // Initialise SDL
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0)
         throw MedusaError("Unable to Initialise SDL");
@@ -48,6 +49,7 @@ ContextGL::ContextGL(std::shared_ptr<IConfig> config)
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 
+    // Initialise SDL Image
     uint32_t imageFlags = IMG_INIT_PNG | IMG_INIT_JPG;
     uint32_t imageFlagsLoaded = 0;
     if ((imageFlagsLoaded = IMG_Init(imageFlags)) == 0)
@@ -56,6 +58,8 @@ ContextGL::ContextGL(std::shared_ptr<IConfig> config)
     {
         logging::error(fmt::format("Unable to initialise all Image formats for SDL Image Loader. expected={}, loaded={}", imageFlags, imageFlagsLoaded));
     }
+
+    // TODO: Initialise SDL Fonts
 
     // Create the Window
     int w = config->value<int>("medusa.window.width", 800);
