@@ -144,11 +144,6 @@ bool FontAtlas::upload(std::shared_ptr<IContext> context)
                 logging::error("FontAtlas: Unable to create page texture");
                 return false;
             }
-
-            page.texture->setWrapS(TextureWrapMode::ClampToEdge);
-            page.texture->setWrapT(TextureWrapMode::ClampToEdge);
-            page.texture->setMinFilter(TextureMinFilter::Linear);
-            page.texture->setMagFilter(TextureMagFilter::Linear);
         }
         else
         {

@@ -2,6 +2,7 @@
 
 #include <medusa/medusa.h>
 
+#include <medusa/engine_fwd.h>
 #include <medusa/graphics_fwd.h>
 
 
@@ -28,6 +29,7 @@ namespace medusa
         float underlineY = 0.0f;
         float underlineThickness = 0.0f;
 
+        float distanceRange = 0.0f;         // Width of the distance field around glyph edges, 0 for non distance field techniques
     };
 
 
@@ -85,7 +87,18 @@ namespace medusa
         virtual bool dump(const std::string& directory) const = 0;
 
         /// <summary>
-        /// Draws text. TODO: Not functional until the font owns a shader that samples its glyph images.
+        /// GPU buffer of glyph data (bind as "Glyphs"). TODO: Temporary until the font owns its shader.
+        /// </summary>
+        virtual std::shared_ptr<MemoryView> getGlyphs() = 0;
+
+        /// <summary>
+        /// GPU buffer of page texture bindless handles (bind as "Pages"). TODO: Temporary until the font owns its shader.
+        /// </summary>
+        virtual std::shared_ptr<MemoryView> getPages() = 0;
+
+        /// <summary>
+        /// Draws text at (x, y) (baseline of the first line, screen pixels) with `size` pixels per em.
+        /// Expects a shader matching technique() to be bound, with the glyph and page buffers bound to it.
         /// </summary>
         virtual bool drawText(const std::string& s, float x, float y, float size) = 0;
     };

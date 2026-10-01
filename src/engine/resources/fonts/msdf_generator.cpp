@@ -69,6 +69,7 @@ bool MsdfGlyphGenerator::open(std::vector<uint8_t>&& buffer, const GlyphGenerato
     _metrics.lineHeight = (float)fm.lineHeight;
     _metrics.underlineY = (float)fm.underlineY;
     _metrics.underlineThickness = (float)fm.underlineThickness;
+    _metrics.distanceRange = _settings.distanceRange / (float)_settings.pixelsPerEm;
 
     return true;
 }

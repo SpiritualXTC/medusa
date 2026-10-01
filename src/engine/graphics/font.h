@@ -3,12 +3,38 @@
 #include <medusa/engine_fwd.h>
 
 #include <medusa/graphics/font.h>
+#include <medusa/graphics/containers.h>
 
 #include <engine/resources/fonts/font_atlas.h>
 
 
 namespace medusa
 {
+    /// <summary>
+    /// Per-glyph data uploaded to the "Glyphs" SSBO (std430)
+    /// </summary>
+    struct GlyphGPU
+    {
+        glm::vec2 size;         // Quad size (em)
+        glm::vec2 bearing;      // Pen -> top-left of quad (em, Y-up)
+        glm::vec2 uvMin;        // Top-left UV within the page
+        glm::vec2 uvMax;        // Bottom-right UV within the page
+        float advance;          // (em)
+        uint32_t page;          // Index into the "Pages" SSBO
+    };
+
+
+    /// <summary>
+    /// Vertex per character, expanded into a quad by the geometry shader
+    /// </summary>
+    struct GlyphVertex
+    {
+        glm::vec2 position;     // Pen position (screen pixels)
+        float scale;            // Pixels per em
+        uint32_t glyphIndex;    // Index into the "Glyphs" SSBO
+    };
+
+
     /// <summary>
     /// Font implementation. Glyph images are stored in a FontAtlas regardless of the technique used to generate them.
     /// </summary>
@@ -24,7 +50,7 @@ namespace medusa
         bool addGlyph(const GlyphBitmap& bitmap);
 
         /// <summary>
-        /// Uploads any atlas changes to the GPU
+        /// Uploads any atlas changes, along with the glyph and page buffers, to the GPU
         /// </summary>
         bool upload();
 
@@ -37,6 +63,9 @@ namespace medusa
 
         bool dump(const std::string& directory) const override;
 
+        inline std::shared_ptr<MemoryView> getGlyphs() override { return _glyphBuffer; }
+        inline std::shared_ptr<MemoryView> getPages() override { return _pageBuffer; }
+
         bool drawText(const std::string& s, float x, float y, float size) override;
 
         inline const FontAtlas& atlas() const { return _atlas; }
@@ -46,6 +75,7 @@ namespace medusa
         {
             GlyphMetrics metrics;
             AtlasRegion region;
+            uint32_t index = 0;     // Index into the glyph buffer
         };
 
         const Glyph& find(uint32_t codepoint) const;
@@ -60,5 +90,13 @@ namespace medusa
 
         // Codepoint -> glyph
         std::unordered_map<uint32_t, Glyph> _glyphs;
+
+        // GPU Data
+        std::shared_ptr<GenericArray<GlyphGPU>> _glyphBuffer;
+        std::shared_ptr<GenericArray<uint64_t>> _pageBuffer;
+
+        // Vertex Data
+        std::shared_ptr<GenericArray<GlyphVertex>> _characters;
+        std::shared_ptr<IDescriptor> _descriptor;
     };
 }

@@ -4,6 +4,7 @@
 
 #include <medusa/engine/context.h>
 #include <medusa/graphics/texture.h>
+#include <medusa/graphics/descriptor.h>
 
 #include <core/utilities/logging.h>
 
@@ -18,7 +19,24 @@ Font::Font(std::shared_ptr<IContext> context, const std::string& name, FontTechn
     , _metrics(metrics)
     , _atlas(atlasPageSize)
 {
+    _glyphBuffer = context->createArray<GlyphGPU>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
+    _pageBuffer = context->createArray<uint64_t>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
 
+    _characters = std::make_shared<GenericArray<GlyphVertex>>(_context->createMemory(BufferType::Array, BufferUsage::DynamicDraw));
+
+    _descriptor = _context->createDescriptor();
+
+    _descriptor->bind();
+
+    _characters->bind();
+
+    _descriptor->addDescription(types::FloatV2, _characters->stride(), AttributeLocation(0));
+    _descriptor->addDescription(types::FloatV1, _characters->stride(), AttributeLocation(1));
+    _descriptor->addDescription(types::Int, _characters->stride(), AttributeLocation(2));
+
+    _descriptor->unbind();
+
+    _characters->unbind();
 }
 
 
@@ -47,7 +65,46 @@ bool Font::addGlyph(const GlyphBitmap& bitmap)
 //
 bool Font::upload()
 {
-    return _atlas.upload(_context);
+    if (!_atlas.upload(_context))
+        return false;
+
+    // Page textures
+    std::vector<uint64_t> pages;
+    pages.reserve(_atlas.pageCount());
+
+    for (size_t i = 0; i < _atlas.pageCount(); ++i)
+        pages.push_back(_atlas.page(i).texture->handle());
+
+    _pageBuffer->allocate(pages);
+
+    // Glyphs
+    const float pageSize = (float)_atlas.pageSize();
+
+    std::vector<GlyphGPU> glyphs;
+    glyphs.reserve(_glyphs.size());
+
+    for (auto& [codepoint, glyph] : _glyphs)
+    {
+        GlyphGPU gpu = {};
+        gpu.advance = glyph.metrics.advance;
+
+        // Glyphs without an image (whitespace) keep a zero size and are skipped by the geometry shader
+        if (!glyph.region.empty())
+        {
+            gpu.size = glyph.metrics.size;
+            gpu.bearing = glyph.metrics.bearing;
+            gpu.uvMin = glm::vec2(glyph.region.x, glyph.region.y) / pageSize;
+            gpu.uvMax = glm::vec2(glyph.region.x + glyph.region.width, glyph.region.y + glyph.region.height) / pageSize;
+            gpu.page = glyph.region.page;
+        }
+
+        glyph.index = (uint32_t)glyphs.size();
+        glyphs.push_back(gpu);
+    }
+
+    _glyphBuffer->allocate(glyphs);
+
+    return true;
 }
 
 
@@ -120,6 +177,41 @@ bool Font::dump(const std::string& directory) const
 //
 bool Font::drawText(const std::string& s, float x, float y, float size)
 {
-    // TODO: Requires the font to own a shader that samples glyph regions from the atlas pages
-    return false;
+    // TODO: This is the naive, string by string renderer ...
+    std::vector<GlyphVertex> vertices;
+    vertices.reserve(s.size());
+
+    float penX = x;
+    float penY = y;
+
+    // TODO: UTF-8 decoding
+    for (unsigned char ch : s)
+    {
+        if (ch == '\n')
+        {
+            penX = x;
+            penY += _metrics.lineHeight * size;
+            continue;
+        }
+
+        const Glyph& glyph = find(ch);
+
+        if (!glyph.region.empty())
+            vertices.push_back({ glm::vec2(penX, penY), size, glyph.index });
+
+        penX += glyph.metrics.advance * size;
+    }
+
+    if (vertices.empty())
+        return true;
+
+    _characters->allocate(vertices);
+
+    _descriptor->bind();
+
+    _descriptor->render(PrimitiveType::Points, (uint32_t)vertices.size(), 0, 1);
+
+    _descriptor->unbind();
+
+    return true;
 }
