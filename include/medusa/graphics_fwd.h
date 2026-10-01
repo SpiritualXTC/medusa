@@ -18,5 +18,7 @@ namespace medusa
     class IDescriptor;
     class ITexture;
 
+    class IFont;
+
     class Material;
 }  // namespace medusa
