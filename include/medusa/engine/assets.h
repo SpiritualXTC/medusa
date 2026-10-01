@@ -100,6 +100,14 @@ namespace medusa
 
 
         /// <summary>
+        /// Load a font
+        /// </summary>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        virtual std::shared_ptr<IFont> loadFont(const std::string& name) = 0;
+
+
+        /// <summary>
         /// Register a reader
         /// </summary>
         /// <param name="reader"></param>

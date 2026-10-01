@@ -76,6 +76,12 @@ namespace medusa
         /// </summary>
         std::shared_ptr<IModel> loadModel(const std::string& name) override;
 
+
+        /// <summary>
+        /// Loads a Font by it's registered name
+        /// </summary>
+        std::shared_ptr<IFont> loadFont(const std::string& name) override;
+
     private:
         std::weak_ptr<IContext> _context;
 
