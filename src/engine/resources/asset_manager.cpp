@@ -7,7 +7,7 @@
 #include <engine/resources/texture_loader.h>
 #include <engine/resources/shader_loader.h>
 #include <engine/resources/model_loader.h>
-#include <engine/resources/font_loader.h>
+#include <engine/resources/fonts/font_loader.h>
 
 
 using namespace medusa;
