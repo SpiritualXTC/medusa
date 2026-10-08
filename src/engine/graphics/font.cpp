@@ -95,6 +95,7 @@ bool Font::upload()
             gpu.bearing = glyph.metrics.bearing;
             gpu.uvMin = glm::vec2(glyph.region.x, glyph.region.y) / pageSize;
             gpu.uvMax = glm::vec2(glyph.region.x + glyph.region.width, glyph.region.y + glyph.region.height) / pageSize;
+            gpu.unitRange = _metrics.distanceRange * (gpu.uvMax - gpu.uvMin) / gpu.size;
             gpu.page = glyph.region.page;
         }
 
@@ -136,6 +137,13 @@ const Font::Glyph& Font::find(uint32_t codepoint) const
 const GlyphMetrics& Font::glyph(uint32_t codepoint) const
 {
     return find(codepoint).metrics;
+}
+
+
+//
+uint32_t Font::glyphIndex(uint32_t codepoint) const
+{
+    return find(codepoint).index;
 }
 
 

@@ -82,6 +82,11 @@ namespace medusa
         virtual const GlyphMetrics& glyph(uint32_t codepoint) const = 0;
 
         /// <summary>
+        /// Gets the index into the "Glyphs" buffer for the codepoint, or that of the fallback glyph if it is not present
+        /// </summary>
+        virtual uint32_t glyphIndex(uint32_t codepoint) const = 0;
+
+        /// <summary>
         /// Writes the font's generated images (and each individual glyph) to PNG files within the directory. Debugging only.
         /// </summary>
         virtual bool dump(const std::string& directory) const = 0;

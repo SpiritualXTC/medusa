@@ -19,6 +19,7 @@ namespace medusa
         glm::vec2 bearing;      // Pen -> top-left of quad (em, Y-up)
         glm::vec2 uvMin;        // Top-left UV within the page
         glm::vec2 uvMax;        // Bottom-right UV within the page
+        glm::vec2 unitRange;    // Distance field range in UV units of the page (0 for non distance field techniques)
         float advance;          // (em)
         uint32_t page;          // Index into the "Pages" SSBO
     };
@@ -60,6 +61,7 @@ namespace medusa
 
         bool hasGlyph(uint32_t codepoint) const override;
         const GlyphMetrics& glyph(uint32_t codepoint) const override;
+        uint32_t glyphIndex(uint32_t codepoint) const override;
 
         bool dump(const std::string& directory) const override;
 
