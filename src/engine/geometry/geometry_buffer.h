@@ -14,6 +14,9 @@ namespace medusa
 {
     class Geometry;
     class TextureManager;
+    class GeometryBuffer;
+
+    struct Indirect;
 
     /// <summary>
     /// Basic description of a submesh
@@ -89,9 +92,37 @@ namespace medusa
 
 
     /// <summary>
+    /// View-local instance of the geometry buffer. Contains the instance map and indirect buffer used for rendering
+    /// </summary>
+    class GeometryInstance
+    {
+    public:
+        GeometryInstance(std::shared_ptr<GeometryBuffer> geometryBuffer);
+        virtual ~GeometryInstance();
+
+        /// <summary>
+        /// Rebuild the instance map and indirect buffer from the geometry buffer
+        /// </summary>
+        bool update();
+
+
+        inline std::shared_ptr<GeometryBuffer> geometryBuffer() { return _geometryBuffer; }
+
+        inline std::shared_ptr<GenericArray<uint32_t>> instanceMap() { return _instanceMap; }
+        inline std::shared_ptr<GenericArray<Indirect>> indirect() { return _indirect; }
+
+    private:
+        std::shared_ptr<GeometryBuffer> _geometryBuffer;
+
+        std::shared_ptr<GenericArray<uint32_t>> _instanceMap;
+        std::shared_ptr<GenericArray<Indirect>> _indirect;
+    };
+
+
+    /// <summary>
     /// Global geometry Buffer
     /// </summary>
-    class GeometryBuffer
+    class GeometryBuffer : public std::enable_shared_from_this<GeometryBuffer>
     {
     public:
         GeometryBuffer(std::shared_ptr<IContext> context);
@@ -115,6 +146,9 @@ namespace medusa
         // Create a descriptor from the current geometry
         //  TODO: Allow creating a descriptor using only a subset of the geometry
         std::shared_ptr<IDescriptor> createDescriptor();
+
+        // Create a view-local instance of the geometry
+        std::shared_ptr<GeometryInstance> createInstance();
 
 
         inline std::weak_ptr<IContext> context() { return _context; }

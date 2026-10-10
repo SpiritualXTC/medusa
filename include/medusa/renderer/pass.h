@@ -15,5 +15,7 @@ namespace medusa
         virtual ~IPass() {}
 
         virtual const inline std::shared_ptr<IShader> shader() = 0;
+
+        virtual bool render() = 0;
     };
 }
