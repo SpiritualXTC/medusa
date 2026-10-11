@@ -1,3 +1,5 @@
+exclude: ^(vcpkg_installed|bin|media|\.vs)/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0 # Use the latest stable version
@@ -12,14 +14,28 @@ repos:
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.5
     hooks:
-      - id: forbid-tabs  # Forbid files containing tabs to be committed
       - id: remove-tabs
 
-  #- repo: https://github.com/bmorcos/pre-commit-hooks-cpp
-  #  rev: master # Or a specific commit/tag for stability
-  #  hooks:
-      # - id: clang-format
-      #  args: [--style=Google] # Or your preferred style
-      #- id: cpplint
-      # - id: cppcheck
-      #  args: [--enable=warning]
+  # Matches the clang-format bundled with Visual Studio
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v22.1.3
+    hooks:
+      - id: clang-format
+        types_or: [c++]
+        # Hand-aligned tables
+        exclude: ^(src/engine/geometry/(teapot|cube|cylinder|icosphere)\.cpp|src/engine/resources/pipeline_state_parser\.cpp|src/opengl/gl\.cpp|include/medusa/renderer/pipeline_state\.h)$
+
+  - repo: local
+    hooks:
+      - id: cppcheck
+        name: cppcheck
+        entry: powershell -NoProfile -ExecutionPolicy Bypass -File tools/cppcheck.ps1
+        language: system
+        files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
+
+      - id: clang-tidy
+        name: clang-tidy
+        entry: powershell -NoProfile -ExecutionPolicy Bypass -File tools/clang-tidy.ps1
+        language: system
+        files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
+        require_serial: true
