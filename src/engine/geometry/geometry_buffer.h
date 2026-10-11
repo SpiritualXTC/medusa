@@ -155,7 +155,7 @@ namespace medusa
 
 
         inline std::vector<SubMesh>& submesh() { return _submeshes; }
-        inline std::unordered_map<std::string, std::shared_ptr<MeshReference>> meshRefs() { return _refs; }
+        inline const std::unordered_map<std::string, std::shared_ptr<MeshReference>>& meshRefs() { return _refs; }
 
     private:
         std::weak_ptr<IContext> _context;

@@ -120,7 +120,7 @@ namespace medusa
 
             interleave<T>(buffer);
 
-            return std::move(buffer);
+            return buffer;
         }
 
 
