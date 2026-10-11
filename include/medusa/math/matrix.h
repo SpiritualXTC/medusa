@@ -27,13 +27,14 @@ namespace medusa
         IMatrix& identity()
         {
             _matrix = glm::identity<glm::mat4>();
+
+            return *this;
         }
 
 
 
         operator std::string()
         {
-            std::stringstream ss;
             auto m = matrix();
 
             auto f = std::format("[\n\t{:4f}\t{:4f}\t{:4f}\t{:4f}\n\t{:4f}\t{:4f}\t{:4f}\t{:4f}\n\t{:4f}\t{:4f}\t{:4f}\t{:4f}\n\t{:4f}\t{:4f}\t{:4f}\t{:4f}\n]",

@@ -56,6 +56,8 @@ public:
 
             delete[] log;
         }
+
+        return compiled == GL_TRUE;
     }
 
     const inline GLHandle handle() const { return _handle; }

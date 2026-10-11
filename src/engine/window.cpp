@@ -60,7 +60,7 @@ bool Window::handleEvents(const SDL_Event& evt)
     {
         if (evt.window.event == SDL_WINDOWEVENT_RESIZED)
         {
-            ResizeEvent e{ evt.window.data1, evt.window.data2 };
+            ResizeEvent e{ (uint32_t)evt.window.data1, (uint32_t)evt.window.data2 };
             onResize(e);
         }
         else
