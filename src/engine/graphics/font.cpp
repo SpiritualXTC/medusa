@@ -4,7 +4,6 @@
 
 #include <medusa/engine/context.h>
 #include <medusa/graphics/texture.h>
-#include <medusa/graphics/descriptor.h>
 
 #include <core/utilities/logging.h>
 
@@ -21,22 +20,6 @@ Font::Font(std::shared_ptr<IContext> context, const std::string& name, FontTechn
 {
     _glyphBuffer = context->createArray<GlyphGPU>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
     _pageBuffer = context->createArray<uint64_t>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
-
-    _characters = std::make_shared<GenericArray<GlyphVertex>>(_context->createMemory(BufferType::Array, BufferUsage::DynamicDraw));
-
-    _descriptor = _context->createDescriptor();
-
-    _descriptor->bind();
-
-    _characters->bind();
-
-    _descriptor->addDescription(types::FloatV2, _characters->stride(), AttributeLocation(0));
-    _descriptor->addDescription(types::FloatV1, _characters->stride(), AttributeLocation(1));
-    _descriptor->addDescription(types::Int, _characters->stride(), AttributeLocation(2));
-
-    _descriptor->unbind();
-
-    _characters->unbind();
 }
 
 
@@ -179,47 +162,4 @@ bool Font::dump(const std::string& directory) const
     logging::info(fmt::format("Font: Dumped `{}` ({} glyphs, {} atlas pages) to `{}`", _name, _glyphs.size(), _atlas.pageCount(), root.string()));
 
     return result;
-}
-
-
-//
-bool Font::drawText(const std::string& s, float x, float y, float size)
-{
-    // TODO: This is the naive, string by string renderer ...
-    std::vector<GlyphVertex> vertices;
-    vertices.reserve(s.size());
-
-    float penX = x;
-    float penY = y;
-
-    // TODO: UTF-8 decoding
-    for (unsigned char ch : s)
-    {
-        if (ch == '\n')
-        {
-            penX = x;
-            penY += _metrics.lineHeight * size;
-            continue;
-        }
-
-        const Glyph& glyph = find(ch);
-
-        if (!glyph.region.empty())
-            vertices.push_back({ glm::vec2(penX, penY), size, glyph.index });
-
-        penX += glyph.metrics.advance * size;
-    }
-
-    if (vertices.empty())
-        return true;
-
-    _characters->allocate(vertices);
-
-    _descriptor->bind();
-
-    _descriptor->render(PrimitiveType::Points, (uint32_t)vertices.size(), 0, 1);
-
-    _descriptor->unbind();
-
-    return true;
 }

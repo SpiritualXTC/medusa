@@ -26,17 +26,6 @@ namespace medusa
 
 
     /// <summary>
-    /// Vertex per character, expanded into a quad by the geometry shader
-    /// </summary>
-    struct GlyphVertex
-    {
-        glm::vec2 position;     // Pen position (screen pixels)
-        float scale;            // Pixels per em
-        uint32_t glyphIndex;    // Index into the "Glyphs" SSBO
-    };
-
-
-    /// <summary>
     /// Font implementation. Glyph images are stored in a FontAtlas regardless of the technique used to generate them.
     /// </summary>
     class Font : public IFont
@@ -68,8 +57,6 @@ namespace medusa
         inline std::shared_ptr<MemoryView> getGlyphs() override { return _glyphBuffer; }
         inline std::shared_ptr<MemoryView> getPages() override { return _pageBuffer; }
 
-        bool drawText(const std::string& s, float x, float y, float size) override;
-
         inline const FontAtlas& atlas() const { return _atlas; }
 
     private:
@@ -96,9 +83,5 @@ namespace medusa
         // GPU Data
         std::shared_ptr<GenericArray<GlyphGPU>> _glyphBuffer;
         std::shared_ptr<GenericArray<uint64_t>> _pageBuffer;
-
-        // Vertex Data
-        std::shared_ptr<GenericArray<GlyphVertex>> _characters;
-        std::shared_ptr<IDescriptor> _descriptor;
     };
 }

@@ -100,12 +100,6 @@ namespace medusa
         /// GPU buffer of page texture bindless handles (bind as "Pages"). TODO: Temporary until the font owns its shader.
         /// </summary>
         virtual std::shared_ptr<MemoryView> getPages() = 0;
-
-        /// <summary>
-        /// Draws text at (x, y) (baseline of the first line, screen pixels) with `size` pixels per em.
-        /// Expects a shader matching technique() to be bound, with the glyph and page buffers bound to it.
-        /// </summary>
-        virtual bool drawText(const std::string& s, float x, float y, float size) = 0;
     };
 
 
