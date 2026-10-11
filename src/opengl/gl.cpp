@@ -3,21 +3,9 @@
 #include <medusa/medusa.h>
 #include <core/utilities/logging.h>
 
+
 using namespace medusa;
 using namespace medusa::opengl;
-
-
-namespace std
-{
-    template <> struct hash<DType>
-    {
-        std::size_t operator()(DType const& r) const noexcept
-        {
-            return 0;
-        }
-    };
-}
-
 
 
 namespace medusa
@@ -58,6 +46,11 @@ namespace medusa
                 {types::IntV2, GL_INT},
                 {types::IntV3, GL_INT},
                 {types::IntV4, GL_INT},
+
+                {types::Int, GL_UNSIGNED_INT},
+                {types::Int2, GL_UNSIGNED_INT},
+                {types::Int3, GL_UNSIGNED_INT},
+                {types::Int4, GL_UNSIGNED_INT},
             };
             return _gl_map(items, dtype);
         }
@@ -130,6 +123,8 @@ namespace medusa
         GLenum mapEnum(TextureFormat textureFormat)
         {
             static const std::unordered_map<TextureFormat, GLenum> items{
+                {TextureFormat::RGB8, GL_RGB8},
+
                 {TextureFormat::RGBA8, GL_RGBA8},
                 {TextureFormat::RGBA16F, GL_RGBA16F},
                 {TextureFormat::RGBA32F, GL_RGBA32F},

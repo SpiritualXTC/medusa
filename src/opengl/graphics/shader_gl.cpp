@@ -218,7 +218,11 @@ bool ShaderGL::bindBuffer(const std::string& name, std::shared_ptr<MemoryView> v
 // Bind this shader as the active shader
 bool ShaderGL::bind()
 {
+    glGetError();
+
     glUseProgram(_handle);
+    opengl::getCheckError("Shader - UseProgram error");
+
     _pipelineStateGL->push();
     _pipelineStateGL->apply(_state);
     return true;
@@ -230,5 +234,6 @@ bool ShaderGL::unbind()
 {
     _pipelineStateGL->pop();
     glUseProgram(0);
+    opengl::getCheckError("Shader - UseProgram error");
     return true;
 }

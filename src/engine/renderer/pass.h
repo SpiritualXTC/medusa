@@ -12,6 +12,8 @@ namespace medusa
         Pass(std::shared_ptr<IShader> shader);
         virtual ~Pass();
 
+        bool render() override;
+
         const inline std::shared_ptr<IShader> shader() override { return _shader; }
 
     private:

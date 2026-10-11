@@ -4,6 +4,7 @@
 #include <medusa/graphics/containers.h>
 
 #include <medusa/graphics.h>
+#include <medusa/graphics/descriptor.h>
 
 #include <core/utilities/uuid.h>
 #include <engine/geometry/geometry.h>
@@ -50,6 +51,85 @@ void MeshReference::popInstance(size_t transformIndex)
     _transformIndices.erase(transformIndex);
 
     return;
+}
+
+
+//
+GeometryInstance::GeometryInstance(std::shared_ptr<GeometryBuffer> geometryBuffer)
+    : _geometryBuffer(geometryBuffer)
+{
+    auto context = geometryBuffer->context().lock();
+
+    _instanceMap = context->createArray<uint32_t>(BufferType::Array, BufferUsage::StaticDraw);
+    _indirect = context->createArray<Indirect>(BufferType::DrawIndirect, BufferUsage::StaticDraw);
+}
+
+
+//
+GeometryInstance::~GeometryInstance()
+{
+
+}
+
+
+//
+bool GeometryInstance::update()
+{
+    // Reset the Maps
+    _indirect->reset();
+    _instanceMap->reset();
+
+
+    // This is an unoptimised, not quite complete process to renderer "everything" all at once
+    size_t instanceOffset = 0;
+
+    for (auto& it : _geometryBuffer->meshRefs())
+    {
+        std::shared_ptr<MeshReference> meshRef = it.second;
+
+        std::unordered_set<size_t> indices = meshRef->transformIndices();
+
+        size_t instanceCount = 0;
+
+        // Copy the transformIndices to the transform->Instance buffer
+        //  This is essentially where visibility "culling" occcurs
+        //  This just assumes everything is visible for now ... :)
+        //  THIS NEEDS TO BE OPTIMISED -- PROBABLY ON GPU <,<
+        for (auto idx : indices)
+        {
+            _instanceMap->insert(idx);
+            ++instanceCount;
+        }
+
+        // Mesh has no visible instances, so it doesn't require adding
+        if (instanceCount == 0)
+            continue;
+
+        // Draw all the submeshes
+        for (auto& submesh : meshRef->subMeshes())
+        {
+            Indirect indirect;
+            indirect.baseVertex = submesh.baseVertex;
+            indirect.count = submesh.count;
+            indirect.firstIndex = submesh.firstIndex;
+
+            indirect.baseInstance = instanceOffset;
+            indirect.instanceCount = instanceCount;
+
+            _indirect->insert(indirect);
+        }
+
+        instanceOffset += instanceCount;
+    }
+
+    // Sync the Indirect Map to the GPU
+    _indirect->sync();
+
+    // Sync the instance map to the GPU
+    // Ideally the above will be handled directly ON the GPU. So no CPU processing/transferring will be required
+    _instanceMap->sync();
+
+    return true;
 }
 
 
@@ -182,4 +262,11 @@ std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
     _indices->bind();
 
     return desc;
+}
+
+
+//
+std::shared_ptr<GeometryInstance> GeometryBuffer::createInstance()
+{
+    return std::make_shared<GeometryInstance>(shared_from_this());
 }

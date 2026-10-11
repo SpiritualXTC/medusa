@@ -27,7 +27,7 @@ bool IAssetReader::getInfo<TextureInfo>(const std::string& assetName, TextureInf
 
 
 template<>
-std::shared_ptr<ITexture> AssetManager::load(std::shared_ptr<IContext> context, const TextureInfo& info, std::shared_ptr<IAssetReader> reader)
+std::shared_ptr<ITexture> AssetManager::load(std::shared_ptr<IContext> context, const TextureInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader)
 {
     std::vector<uint8_t> buffer = reader->readBinary(info.filename);
     std::shared_ptr<ITexture> texture = loaders::TextureLoader::loadTexture2D(context, buffer);

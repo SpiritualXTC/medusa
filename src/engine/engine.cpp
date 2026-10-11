@@ -28,7 +28,8 @@ Engine::Engine()
     _events = std::make_shared<Events>();
 
     // Timing
-    _timing = std::make_shared<Timing>();
+    auto timing = std::make_shared<Timing>();
+    _timing = timing;
 
     // Graphics context
     _context = std::make_shared<opengl::ContextGL>(_config);
@@ -55,8 +56,8 @@ Engine::Engine()
     _window->onClose.connect([this](CloseEvent&) {this->quit(); });
 
     // Register timing events [temp]
-    _timing->onSecond.connect([](int fps) {logging::debug("FPS: {0}", fps); });
-    _timing->onSecond.connect([this](int fps) {this->window()->setTitle(std::format("Medusa: {0}", fps)); });
+    // TODO: Replace with ITiming subscribe/unsubscribe once the interface exposes it
+    timing->onSecond.connect([](int fps) {logging::debug("FPS: {0}", fps); });
 }
 
 
@@ -88,7 +89,7 @@ void Engine::run(std::shared_ptr<IApplication> application)
             break;
 
         // Update the timing
-        _timing->update();
+        static_cast<Timing*>(_timing.get())->update();
 
         // Render
         _context->next();

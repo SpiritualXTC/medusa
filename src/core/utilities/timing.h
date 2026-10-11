@@ -4,9 +4,12 @@
 
 #include <boost/signals2/signal.hpp>
 
+#include <medusa/engine/timing.h>
+
 namespace medusa
 {
-    class Timing
+    // TODO: This should not be in core
+    class Timing : public ITiming
     {
     public:
         typedef std::chrono::high_resolution_clock CHRONO;
@@ -23,12 +26,12 @@ namespace medusa
         void update();
 
         //
-        const inline int32_t fps() const { return _fps; }
+        int32_t fps() const override { return _fps; }
 
         //
-        const inline double frametime() const { return _frametime; }
+        double frametime() const override { return _frametime; }
 
-        //
+        // TODO: Expose through ITiming via subscribe/unsubscribe methods rather than the raw signal
         OnSecond onSecond;
 
     private:

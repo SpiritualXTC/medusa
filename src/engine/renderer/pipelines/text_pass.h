@@ -1,0 +1,31 @@
+#pragma once
+
+#include <medusa/medusa.h>
+#include <medusa/graphics_fwd.h>
+
+#include "../pass.h"
+
+namespace medusa
+{
+    class TextBuffer;
+
+    /// <summary>
+    /// Renders all the text in a TextBuffer with one draw call
+    /// </summary>
+    class TextPass : public Pass
+    {
+    public:
+        TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
+        virtual ~TextPass();
+
+        bool render() override;
+
+        inline std::shared_ptr<TextBuffer> text() { return _text; }
+        inline std::shared_ptr<IDescriptor> descriptor() { return _descriptor; }
+
+    private:
+        std::shared_ptr<TextBuffer> _text;
+        std::shared_ptr<IDescriptor> _descriptor;
+    };
+
+}

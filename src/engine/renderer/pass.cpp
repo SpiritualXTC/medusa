@@ -20,3 +20,10 @@ Pass::~Pass()
 {
 
 }
+
+
+//
+bool Pass::render()
+{
+    return true;
+}

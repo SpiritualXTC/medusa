@@ -9,29 +9,18 @@
 
 namespace medusa
 {
-    // Forward Declarations
-    class GeometryBuffer;
-
-    struct Indirect;
-
-
     // Generic Pipeline
     class Pipeline : public IPipeline
     {
     public:
-        Pipeline(std::shared_ptr<IPass> pass, std::shared_ptr<GeometryBuffer> geometryBuffer);
+        Pipeline();
         virtual ~Pipeline();
+
+        bool addPass(std::shared_ptr<IPass> pass);
 
         bool render();
 
     private:
-        std::shared_ptr<IPass> _pass;
-
-        std::shared_ptr<GeometryBuffer> _geometryBuffer;
-        std::shared_ptr<IDescriptor> _descriptor;
-
-        std::shared_ptr<GenericArray<uint32_t>> _instanceMap;
-
-        std::shared_ptr<GenericArray<Indirect>> _indirect;
+        std::vector<std::shared_ptr<IPass>> _passes;
     };
 }

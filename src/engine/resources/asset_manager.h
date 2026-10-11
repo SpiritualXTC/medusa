@@ -24,6 +24,15 @@ namespace medusa
 
 
 
+    /// <summary>
+    /// Default options for assets that take no user options when loading
+    /// </summary>
+    struct NoAssetOptions
+    {
+    };
+
+
+
     class AssetManager : public IAssets
     {
     public:
@@ -76,6 +85,12 @@ namespace medusa
         /// </summary>
         std::shared_ptr<IModel> loadModel(const std::string& name) override;
 
+
+        /// <summary>
+        /// Loads a Font by it's registered name
+        /// </summary>
+        std::shared_ptr<IFont> loadFont(const std::string& name, uint32_t size = 64, FontTechnique technique = FontTechnique::MSDF) override;
+
     private:
         std::weak_ptr<IContext> _context;
 
@@ -86,8 +101,8 @@ namespace medusa
         std::unordered_map<std::string, std::weak_ptr<IAssetReader>> _assets;
 
 
-        template <typename ASSET, typename INFO>
-        std::shared_ptr<ASSET> loadAsset(const std::string& name)
+        template <typename ASSET, typename INFO, typename OPTIONS = NoAssetOptions>
+        std::shared_ptr<ASSET> loadAsset(const std::string& name, const OPTIONS& options = OPTIONS())
         {
             // TODO: The textures part also needs to be abstract
             std::string assetName = fmt::format("resources.{}.{}", INFO::type, name);
@@ -103,12 +118,12 @@ namespace medusa
                 return nullptr;
 
             // Pass to specialisation loader
-            return load<ASSET, INFO>(getContext(), info, reader);
+            return load<ASSET, INFO, OPTIONS>(getContext(), info, options, reader);
         }
 
 
-        template <typename ASSET, typename INFO>
-        std::shared_ptr<ASSET> load(std::shared_ptr<IContext> context, const INFO& info, std::shared_ptr<IAssetReader> reader)
+        template <typename ASSET, typename INFO, typename OPTIONS = NoAssetOptions>
+        std::shared_ptr<ASSET> load(std::shared_ptr<IContext> context, const INFO& info, const OPTIONS& options, std::shared_ptr<IAssetReader> reader)
         {
             return nullptr;
         }

@@ -4,6 +4,8 @@
 #include <medusa/engine_fwd.h>
 #include <medusa/graphics_fwd.h>
 
+#include <medusa/graphics/font.h>
+
 namespace medusa
 {
     /// <summary>
@@ -97,6 +99,16 @@ namespace medusa
         /// <param name="name"></param>
         /// <returns></returns>
         virtual std::shared_ptr<IModel> loadModel(const std::string& name) = 0;
+
+
+        /// <summary>
+        /// Load a font
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="size">Pixels per em of the generated glyphs</param>
+        /// <param name="technique">Method used to generate the glyphs</param>
+        /// <returns></returns>
+        virtual std::shared_ptr<IFont> loadFont(const std::string& name, uint32_t size = 64, FontTechnique technique = FontTechnique::MSDF) = 0;
 
 
         /// <summary>

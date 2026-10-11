@@ -9,3 +9,4 @@
 #include <medusa/graphics/descriptor.h>
 #include <medusa/graphics/material.h>
 #include <medusa/graphics/texture.h>
+#include <medusa/graphics/font.h>

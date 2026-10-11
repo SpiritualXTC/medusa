@@ -17,7 +17,6 @@ View::View(std::shared_ptr<IContext> context, float left, float top, float width
     , _screen(0, 0)
 {
     _screen = context->window()->getDisplaySize();
-
 }
 
 
@@ -39,9 +38,6 @@ bool View::resize(uint32_t width, uint32_t height)
     float h = (float)height;
 
     onViewResize(w, h);
-
-
-
 
     return true;
 }

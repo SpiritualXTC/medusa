@@ -7,6 +7,8 @@
 #include <engine/resources/texture_loader.h>
 #include <engine/resources/shader_loader.h>
 #include <engine/resources/model_loader.h>
+#include <engine/resources/fonts/font_loader.h>
+
 
 using namespace medusa;
 
@@ -22,6 +24,7 @@ bool IAssetLocation::findAssets(std::list<std::string>& assets)
         "textures",
         "models",
         "shaders",
+        "fonts",
     };
 
     for (auto& assetType : types)
@@ -134,4 +137,15 @@ std::shared_ptr<ITexture> AssetManager::loadTexture(const std::string& name)
 std::shared_ptr<IModel> AssetManager::loadModel(const std::string& name)
 {
     return loadAsset<IModel, ModelInfo>(name);
+}
+
+
+//
+std::shared_ptr<IFont> AssetManager::loadFont(const std::string& name, uint32_t size, FontTechnique technique)
+{
+    FontOptions options;
+    options.size = size;
+    options.technique = technique;
+
+    return loadAsset<IFont, FontInfo, FontOptions>(name, options);
 }
