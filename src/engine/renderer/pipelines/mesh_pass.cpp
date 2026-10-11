@@ -1,4 +1,4 @@
-#include "mesh_pipeline.h"
+#include "mesh_pass.h"
 
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/descriptor.h>
