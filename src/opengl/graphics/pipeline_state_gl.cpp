@@ -63,8 +63,7 @@ void PipelineStateGL::apply(const PipelineState& next)
 
 void PipelineStateGL::applyCapabilities(const PipelineState& next)
 {
-    static constexpr Capability kAllCapabilities[] =
-    {
+    static constexpr Capability kAllCapabilities[] = {
         Capability::Blend,
         Capability::ColorLogicOp,
         Capability::DepthTest,
@@ -128,7 +127,7 @@ void PipelineStateGL::applyBlend(const BlendState& next)
         cur.srcAlpha != next.srcAlpha || cur.dstAlpha != next.dstAlpha)
     {
         glBlendFuncSeparate(mapEnum(next.srcRGB), mapEnum(next.dstRGB),
-            mapEnum(next.srcAlpha), mapEnum(next.dstAlpha));
+                            mapEnum(next.srcAlpha), mapEnum(next.dstAlpha));
         getCheckError("glBlendFuncSeparate");
     }
 
@@ -183,7 +182,7 @@ void PipelineStateGL::applyStencil(const StencilState& next)
         cur.front.readMask != next.front.readMask)
     {
         glStencilFuncSeparate(GL_FRONT, mapEnum(next.front.func),
-            next.front.ref, next.front.readMask);
+                              next.front.ref, next.front.readMask);
         getCheckError("glStencilFuncSeparate(front)");
     }
 
@@ -192,7 +191,7 @@ void PipelineStateGL::applyStencil(const StencilState& next)
         cur.front.dppass != next.front.dppass)
     {
         glStencilOpSeparate(GL_FRONT, mapEnum(next.front.sfail),
-            mapEnum(next.front.dpfail), mapEnum(next.front.dppass));
+                            mapEnum(next.front.dpfail), mapEnum(next.front.dppass));
         getCheckError("glStencilOpSeparate(front)");
     }
 
@@ -208,7 +207,7 @@ void PipelineStateGL::applyStencil(const StencilState& next)
         cur.back.readMask != next.back.readMask)
     {
         glStencilFuncSeparate(GL_BACK, mapEnum(next.back.func),
-            next.back.ref, next.back.readMask);
+                              next.back.ref, next.back.readMask);
         getCheckError("glStencilFuncSeparate(back)");
     }
 
@@ -217,7 +216,7 @@ void PipelineStateGL::applyStencil(const StencilState& next)
         cur.back.dppass != next.back.dppass)
     {
         glStencilOpSeparate(GL_BACK, mapEnum(next.back.sfail),
-            mapEnum(next.back.dpfail), mapEnum(next.back.dppass));
+                            mapEnum(next.back.dpfail), mapEnum(next.back.dppass));
         getCheckError("glStencilOpSeparate(back)");
     }
 

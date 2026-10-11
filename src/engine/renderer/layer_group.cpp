@@ -5,14 +5,12 @@ using namespace medusa;
 //
 LayerGroup::LayerGroup()
 {
-
 }
 
 
 //
 LayerGroup::~LayerGroup()
 {
-
 }
 
 

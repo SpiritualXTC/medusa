@@ -29,7 +29,7 @@ static std::vector<uint32_t> defaultCharset()
 
 
 //
-template<>
+template <>
 bool IAssetReader::getInfo(const std::string& assetName, FontInfo& info)
 {
     auto config = getConfig();
@@ -43,7 +43,7 @@ bool IAssetReader::getInfo(const std::string& assetName, FontInfo& info)
 
 
 //
-template<>
+template <>
 std::shared_ptr<IFont> AssetManager::load(std::shared_ptr<IContext> context, const FontInfo& info, const FontOptions& options, std::shared_ptr<IAssetReader> reader)
 {
     std::unique_ptr<IGlyphGenerator> generator = IGlyphGenerator::create(options.technique);

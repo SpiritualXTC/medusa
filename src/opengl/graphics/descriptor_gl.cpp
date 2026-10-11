@@ -27,14 +27,12 @@ static void vertexAttribPointer(GLuint index, const DType& dtype, uint32_t strid
 DescriptorGL::DescriptorGL()
 {
     glGenVertexArrays(1, &_vao);
-
 }
 
 
 //
 DescriptorGL::~DescriptorGL()
 {
-
 }
 
 

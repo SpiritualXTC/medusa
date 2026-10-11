@@ -4,12 +4,10 @@ using namespace medusa;
 
 Keyboard::Keyboard()
 {
-
 }
 
 Keyboard::~Keyboard()
 {
-
 }
 
 bool Keyboard::handleEvents(const SDL_Event& evt)

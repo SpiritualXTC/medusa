@@ -14,21 +14,20 @@ TextureManager::TextureManager(std::weak_ptr<IContext> context, std::weak_ptr<IA
     : _context(context)
     , _assets(assets)
 {
-
 }
 
 
 //
 TextureManager::~TextureManager()
 {
-
 }
 
 
 //
 bool TextureManager::hasTexture(const std::string& name)
 {
-    return _textures.find(name) == _textures.end();;
+    return _textures.find(name) == _textures.end();
+    ;
 }
 
 

@@ -139,7 +139,8 @@ namespace medusa
 
 namespace std
 {
-    template <> struct hash<medusa::DType>
+    template <>
+    struct hash<medusa::DType>
     {
         std::size_t operator()(medusa::DType const& dtype) const noexcept
         {

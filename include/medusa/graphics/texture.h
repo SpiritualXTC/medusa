@@ -194,7 +194,6 @@ namespace medusa
         /// <param name="wrapMode"></param>
         /// <returns></returns>
         virtual bool setWrapR(TextureWrapMode wrapMode = TextureWrapMode::Repeat) = 0;
-
     };
 
     /*

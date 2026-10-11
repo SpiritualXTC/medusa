@@ -8,7 +8,7 @@ using namespace medusa;
 
 //
 Torus::Torus(float majorRadius, float minorRadius,
-    uint32_t majorSegments, uint32_t minorSegments)
+             uint32_t majorSegments, uint32_t minorSegments)
     : _majorRadius(majorRadius)
     , _minorRadius(minorRadius)
     , _majorSegments(majorSegments)
@@ -28,8 +28,8 @@ std::shared_ptr<Geometry> Torus::build(const Material& material) const
 {
     const uint32_t M = _majorSegments;   // longitude rings
     const uint32_t N = _minorSegments;   // tube cross-section rings
-    const float    R = _majorRadius;
-    const float    r = _minorRadius;
+    const float R = _majorRadius;
+    const float r = _minorRadius;
 
     // (M+1) * (N+1) vertices — duplicate the seam vertices so UVs wrap cleanly
     const uint32_t vertexCount = (M + 1) * (N + 1);
@@ -38,8 +38,8 @@ std::shared_ptr<Geometry> Torus::build(const Material& material) const
     std::vector<glm::vec3> positions;
     std::vector<glm::vec3> normals;
     std::vector<glm::vec2> uvs;
-    std::vector<uint32_t>  materialIndices;
-    std::vector<uint32_t>  indices;
+    std::vector<uint32_t> materialIndices;
+    std::vector<uint32_t> indices;
 
     positions.reserve(vertexCount);
     normals.reserve(vertexCount);
@@ -69,9 +69,7 @@ std::shared_ptr<Geometry> Torus::build(const Material& material) const
             const glm::vec3 radial(cosPhi, 0.0f, sinPhi);
 
             // Vertex position
-            glm::vec3 pos = tubeCenter
-                + r * cosTheta * radial
-                + r * sinTheta * glm::vec3(0.0f, 1.0f, 0.0f);
+            glm::vec3 pos = tubeCenter + r * cosTheta * radial + r * sinTheta * glm::vec3(0.0f, 1.0f, 0.0f);
 
             // Normal points away from the tube centreline
             glm::vec3 nrm = glm::normalize(pos - tubeCenter);
@@ -79,8 +77,7 @@ std::shared_ptr<Geometry> Torus::build(const Material& material) const
             // UV: u wraps around the main ring, v around the tube
             glm::vec2 uv(
                 static_cast<float>(i) / static_cast<float>(M),
-                static_cast<float>(j) / static_cast<float>(N)
-            );
+                static_cast<float>(j) / static_cast<float>(N));
 
             positions.push_back(pos);
             normals.push_back(nrm);

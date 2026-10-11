@@ -29,7 +29,6 @@ using namespace medusa::opengl;
 void APIENTRY debugMessageCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
 {
     logging::critical(fmt::format("GL Error: source={}, type={}, id={}, severity={}, msg={}", source, type, id, severity, message));
-
 }
 
 
@@ -205,7 +204,6 @@ std::shared_ptr<IDescriptor> ContextGL::createDescriptor()
     auto descriptor = std::make_shared<DescriptorGL>();
 
     return descriptor;
-
 }
 
 

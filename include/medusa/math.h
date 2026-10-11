@@ -1,6 +1,6 @@
 #pragma once
 
-#if ! defined(GLM_FORCE_RADIANS)
+#if !defined(GLM_FORCE_RADIANS)
 #define GLM_FORCE_RADIANS
 #endif
 

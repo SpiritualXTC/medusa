@@ -4,12 +4,10 @@ using namespace medusa;
 
 Mouse::Mouse()
 {
-
 }
 
 Mouse::~Mouse()
 {
-
 }
 
 bool Mouse::handleEvents(const SDL_Event& evt)

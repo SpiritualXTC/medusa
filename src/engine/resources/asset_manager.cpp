@@ -52,14 +52,12 @@ bool IAssetLocation::findAssets(std::list<std::string>& assets)
 AssetManager::AssetManager(std::shared_ptr<IContext> context)
     : _context(context)
 {
-
 }
 
 
 //
 AssetManager::~AssetManager()
 {
-
 }
 
 

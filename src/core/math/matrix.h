@@ -84,6 +84,7 @@ namespace medusa
 
             return matrix;
         }
+
     private:
         glm::vec3 _position{ 0.0f, 0.0f, 0.0f };
         glm::vec3 _rotation{ 0.0f, 0.0f, 0.0f };

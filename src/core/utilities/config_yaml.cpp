@@ -9,8 +9,10 @@ using namespace medusa;
 
 
 // TODO: Clean this up [AI: Gemini]
-void yaml_to_ptree(const YAML::Node& yaml_node, boost::property_tree::ptree& pt_node) {
-    switch (yaml_node.Type()) {
+void yaml_to_ptree(const YAML::Node& yaml_node, boost::property_tree::ptree& pt_node)
+{
+    switch (yaml_node.Type())
+    {
     case YAML::NodeType::Scalar: {
         // Assign the scalar value directly to the current node
         pt_node.put_value(yaml_node.as<std::string>());
@@ -18,7 +20,8 @@ void yaml_to_ptree(const YAML::Node& yaml_node, boost::property_tree::ptree& pt_
     }
     case YAML::NodeType::Map: {
         // Maps are represented as named child elements
-        for (auto it = yaml_node.begin(); it != yaml_node.end(); ++it) {
+        for (auto it = yaml_node.begin(); it != yaml_node.end(); ++it)
+        {
             std::string key = it->first.as<std::string>();
             boost::property_tree::ptree child;
             yaml_to_ptree(it->second, child);
@@ -28,7 +31,8 @@ void yaml_to_ptree(const YAML::Node& yaml_node, boost::property_tree::ptree& pt_
     }
     case YAML::NodeType::Sequence: {
         // Sequences/Arrays are represented as a list of unnamed children in PropertyTree
-        for (const auto& item : yaml_node) {
+        for (const auto& item : yaml_node)
+        {
             boost::property_tree::ptree child;
             yaml_to_ptree(item, child);
             pt_node.add_child("", child); // Use an empty string for array elements
@@ -73,12 +77,10 @@ std::shared_ptr<IConfig> ConfigYAML::loadFromString(const std::string& s)
 ConfigYAML::ConfigYAML(const IConfig::PTree& config)
     : _config(config)
 {
-
 }
 
 
 //
 ConfigYAML::~ConfigYAML()
 {
-
 }

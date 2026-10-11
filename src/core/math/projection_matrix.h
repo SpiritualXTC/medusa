@@ -57,7 +57,6 @@ namespace medusa
 
 
     private:
-
         // Target
         float _width = 1.0f;
         float _height = 1.0f;
@@ -114,7 +113,6 @@ namespace medusa
     private:
         float _fov = 1.0f;
         float _zoom = 1.0f;
-
     };
 
 
@@ -124,7 +122,6 @@ namespace medusa
     class OrthogonalMatrix : public ProjectionMatrix
     {
     public:
-
         // Set Orthogonal Matrix Size :: The Size is a multiplier as the orthogonal matrix is bounded [-aspect, aspect, -1, 1]
         inline OrthogonalMatrix& size(float size)
         {
@@ -157,7 +154,6 @@ namespace medusa
     class ScreenMatrix : public ProjectionMatrix
     {
     public:
-
     protected:
         // Calculates the Matrix
         glm::mat4 calculate() override

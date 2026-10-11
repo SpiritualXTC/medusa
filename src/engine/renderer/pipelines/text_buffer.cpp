@@ -24,7 +24,6 @@ TextBuffer::TextBuffer(std::shared_ptr<IContext> context, std::shared_ptr<IFont>
 //
 TextBuffer::~TextBuffer()
 {
-
 }
 
 
@@ -94,19 +93,16 @@ bool TextBuffer::sync()
 
 
 
-
 //
 DynamicText::DynamicText(std::shared_ptr<IContext> context, std::shared_ptr<IFont> font)
     : TextBuffer(context, font)
 {
-
 }
 
 
 //
 DynamicText::~DynamicText()
 {
-
 }
 
 
@@ -143,19 +139,16 @@ bool DynamicText::update()
 
 
 
-
 //
 StaticText::StaticText(std::shared_ptr<IContext> context, std::shared_ptr<IFont> font)
     : TextBuffer(context, font)
 {
-
 }
 
 
 //
 StaticText::~StaticText()
 {
-
 }
 
 

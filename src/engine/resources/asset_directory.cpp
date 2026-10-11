@@ -14,7 +14,6 @@ using namespace medusa;
 AssetDirectory::AssetDirectory(const std::string& path)
     : _path(path)
 {
-
 }
 
 
@@ -41,7 +40,8 @@ std::string AssetDirectory::readFile(const std::string& path)
 
     std::ostringstream ss;
     ss << file.rdbuf();
-    return ss.str();;
+    return ss.str();
+    ;
 }
 
 

@@ -14,7 +14,6 @@ namespace medusa
     class IAssetReader
     {
     public:
-
         /// <summary>
         /// Path associated with this reader
         /// </summary>

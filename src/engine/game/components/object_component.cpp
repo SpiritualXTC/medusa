@@ -7,14 +7,12 @@ using namespace medusa;
 ObjectComponent::ObjectComponent(std::shared_ptr<TransformBuffer> transformBuffer)
     : TransformComponent(transformBuffer)
 {
-
 }
 
 
 //
 ObjectComponent::~ObjectComponent()
 {
-
 }
 
 
@@ -41,7 +39,7 @@ bool ObjectComponent::addComponent(const std::string& name, std::shared_ptr<ICom
 //
 bool ObjectComponent::removeComponent(const std::string& name)
 {
-    if (! hasComponent(name))
+    if (!hasComponent(name))
         return false;
 
     _components.erase(name);

@@ -59,8 +59,8 @@ namespace medusa
             void applyRaster(const RasterState& next);
             void applyLogicOp(LogicOperation next);
 
-            PipelineState               _current;
-            std::stack<PipelineState>   _stack;
+            PipelineState _current;
+            std::stack<PipelineState> _stack;
         };
 
     }  // namespace opengl

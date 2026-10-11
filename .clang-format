@@ -1,0 +1,27 @@
+BasedOnStyle: Microsoft
+ColumnLimit: 0
+IndentWidth: 4
+UseTab: Never
+LineEnding: DeriveLF
+NamespaceIndentation: All
+AccessModifierOffset: -4
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+SortIncludes: Never
+IncludeBlocks: Preserve
+KeepEmptyLines:
+  AtStartOfBlock: true
+  AtEndOfFile: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AlignTrailingComments:
+  Kind: Leave
+PointerAlignment: Left
+FixNamespaceComments: false
+MaxEmptyLinesToKeep: 3
+SpacesInLineCommentPrefix:
+  Minimum: 0
+  Maximum: -1
+ReflowComments: false
+AlignOperands: DontAlign
+Cpp11BracedListStyle: false

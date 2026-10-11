@@ -73,7 +73,7 @@ namespace medusa
         /// <typeparam name="Q"></typeparam>
         /// <param name="data"></param>
         /// <param name="count"></param>
-        template<int I, typename T, glm::qualifier Q>
+        template <int I, typename T, glm::qualifier Q>
         void addVertexData(glm::vec<I, T, Q>* data, size_t count, AttributeLocation location)
         {
             DType dt = GLMDataType<glm::vec<I, T, Q>>();
@@ -156,6 +156,7 @@ namespace medusa
         const std::vector<std::shared_ptr<ITexture>>& getTextures() const { return _textures; }
         const std::vector<Material>& getMaterials() const { return _materials; }
         const std::vector<ModelData>& getModelData() const { return _modelData; }
+
     private:
         size_t _vertices = 0;
         size_t _stride = 0;

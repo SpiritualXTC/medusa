@@ -44,7 +44,7 @@ namespace medusa
     /// <param name="assetName"></param>
     /// <param name="info"></param>
     /// <returns></returns>
-    template<>
+    template <>
     bool IAssetReader::getInfo<TextureInfo>(const std::string& assetName, TextureInfo& info);
 
 
@@ -55,6 +55,6 @@ namespace medusa
     /// <param name="info"></param>
     /// <param name="reader"></param>
     /// <returns></returns>
-    template<>
+    template <>
     std::shared_ptr<ITexture> AssetManager::load(std::shared_ptr<IContext> context, const TextureInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader);
 }

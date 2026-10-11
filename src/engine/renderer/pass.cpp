@@ -11,14 +11,12 @@ using namespace medusa;
 Pass::Pass(std::shared_ptr<IShader> shader)
     : _shader(shader)
 {
-
 }
 
 
 //
 Pass::~Pass()
 {
-
 }
 
 

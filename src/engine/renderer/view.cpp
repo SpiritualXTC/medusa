@@ -23,7 +23,6 @@ View::View(std::shared_ptr<IContext> context, float left, float top, float width
 //
 View::~View()
 {
-
 }
 
 

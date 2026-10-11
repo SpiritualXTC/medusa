@@ -20,9 +20,7 @@ namespace medusa
         bool render();
 
     private:
-
         std::shared_ptr<IView> _view;
-
     };
 
 

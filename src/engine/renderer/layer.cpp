@@ -12,14 +12,12 @@ using namespace medusa;
 Layer::Layer(std::shared_ptr<IPipeline> pipeline)
     : _pipeline(pipeline)
 {
-
 }
 
 
 //
 Layer::~Layer()
 {
-
 }
 
 

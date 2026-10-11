@@ -12,10 +12,14 @@ namespace medusa
     class ViewMatrixComponent : public IComponent, public ViewMatrix
     {
     public:
-        ViewMatrixComponent() { }
+        ViewMatrixComponent() {}
         virtual ~ViewMatrixComponent() {}
 
-        bool update() override { calculate(); return true; }
+        bool update() override
+        {
+            calculate();
+            return true;
+        }
     };
 
     // TODO: Should their be an IProjectionMatrix
@@ -26,6 +30,10 @@ namespace medusa
         ProjectionMatrixComponent() {}
         virtual ~ProjectionMatrixComponent() {}
 
-        bool update() override { calculate(); return true; }
+        bool update() override
+        {
+            calculate();
+            return true;
+        }
     };
 }

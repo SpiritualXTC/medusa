@@ -171,7 +171,6 @@ namespace medusa
         std::vector<SubMesh> _submeshes;
 
         std::unordered_map<std::string, std::shared_ptr<MeshReference>> _refs;
-
     };
 
 }

@@ -29,7 +29,6 @@ namespace medusa
             bool renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect) override;
 
         private:
-
             size_t _stride = 0;
 
             GLHandle _vao = 0;

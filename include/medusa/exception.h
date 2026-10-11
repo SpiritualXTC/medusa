@@ -9,8 +9,8 @@ namespace medusa
     {
     public:
         explicit MedusaError(const std::string& msg) throw()
-            : std::runtime_error(msg.c_str()),
-            _message(msg)
+            : std::runtime_error(msg.c_str())
+            , _message(msg)
         {
             //
         }

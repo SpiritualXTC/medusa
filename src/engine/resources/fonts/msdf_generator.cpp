@@ -13,7 +13,6 @@ using namespace medusa;
 //
 MsdfGlyphGenerator::MsdfGlyphGenerator()
 {
-
 }
 
 

@@ -29,6 +29,5 @@ namespace medusa
 
 
     private:
-
     };
 }

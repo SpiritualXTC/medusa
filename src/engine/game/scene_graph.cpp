@@ -28,7 +28,6 @@ SceneGraph::SceneGraph(std::shared_ptr<SceneManager> manager)
 //
 SceneGraph::~SceneGraph()
 {
-
 }
 
 

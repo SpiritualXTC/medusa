@@ -75,7 +75,7 @@ public:
         file.open(filepath);
 
         std::string content((std::istreambuf_iterator<char>(file)),
-            (std::istreambuf_iterator<char>()));
+                            (std::istreambuf_iterator<char>()));
 
         load(shaderType, content);
     }
@@ -93,7 +93,6 @@ ShaderGL::ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL)
 //
 ShaderGL::~ShaderGL()
 {
-
 }
 
 
