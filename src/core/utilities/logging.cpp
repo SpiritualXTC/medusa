@@ -35,7 +35,7 @@ void spdlog::initialise()
 
 std::shared_ptr<spdlog::logger> spdlog::clone_default(const std::string& name)
 {
-    std::shared_ptr<spdlog::logger> logger = spdlog::default_logger()->clone(name.c_str());
+    std::shared_ptr<spdlog::logger> logger = spdlog::default_logger()->clone(name);
 
     return logger;
 }

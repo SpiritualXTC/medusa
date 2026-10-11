@@ -21,10 +21,10 @@ namespace medusa
             virtual ~ContextGL();
 
             // IContext
-            virtual std::shared_ptr<IWindow> window() override { return _window; }
+            std::shared_ptr<IWindow> window() override { return _window; }
 
-            virtual bool next() override;
-            virtual bool present() override;
+            bool next() override;
+            bool present() override;
 
             // Context States
             void setClearColour(float r, float g, float b, float a) override;

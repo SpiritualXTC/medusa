@@ -124,7 +124,7 @@ std::shared_ptr<ITexture> TextureLoader::loadTexture2D(std::shared_ptr<IContext>
     if (!rw)
     {
         SDL_Log("SDL_RWFromMem error: %s", SDL_GetError());
-        return NULL;
+        return nullptr;
     }
 
     //
@@ -132,7 +132,7 @@ std::shared_ptr<ITexture> TextureLoader::loadTexture2D(std::shared_ptr<IContext>
     if (!raw)
     {
         SDL_Log("IMG_Load_RW error: %s", IMG_GetError());
-        return NULL;
+        return nullptr;
     }
 
     // Convert to RGBA

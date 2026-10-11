@@ -49,7 +49,7 @@ public:
             glGetShaderiv(_handle, GL_INFO_LOG_LENGTH, &logLength);
 
             GLchar* log = new GLchar[logLength + 1];
-            glGetShaderInfoLog(_handle, logLength, NULL, log);
+            glGetShaderInfoLog(_handle, logLength, nullptr, log);
 
             logging::info(content);
             logging::error(log);
@@ -140,7 +140,7 @@ bool ShaderGL::linkShader()
         glGetProgramiv(_handle, GL_INFO_LOG_LENGTH, &logLength);
 
         GLchar* log = new GLchar[logLength + 1];
-        glGetProgramInfoLog(_handle, logLength, NULL, log);
+        glGetProgramInfoLog(_handle, logLength, nullptr, log);
 
         logging::error(log);
 

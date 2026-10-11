@@ -15,7 +15,7 @@ namespace medusa
             //
         }
 
-        virtual char const* what() const throw()
+        char const* what() const throw() override
         {
             return _message.c_str();
         }

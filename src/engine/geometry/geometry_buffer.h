@@ -41,13 +41,13 @@ namespace medusa
         /// <summary>
         /// Push an Instance
         /// </summary>
-        void pushInstance(size_t transformIndex);
+        void pushInstance(size_t transformIndex) override;
 
 
         /// <summary>
         /// Pop an Instance
         /// </summary>
-        void popInstance(size_t transformIndex);
+        void popInstance(size_t transformIndex) override;
 
 
         /// <summary>

@@ -34,7 +34,7 @@ bool IAssetReader::getInfo<ShaderInfo>(const std::string& assetName, ShaderInfo&
     {
         for (auto it = stateNode.begin(); it != stateNode.end(); ++it)
         {
-            std::string key = it->first.c_str();
+            std::string key = it->first;
             logging::error(fmt::format("Shader State Key: {}, {}", key, it->second.data()));
 
             state.insert({ it->first.c_str(), it->second.data() });
@@ -45,7 +45,7 @@ bool IAssetReader::getInfo<ShaderInfo>(const std::string& assetName, ShaderInfo&
     {
         for (auto it = enableNode.begin(); it != enableNode.end(); ++it)
         {
-            std::string cap = std::format("enable.{}", it->first.c_str());
+            std::string cap = std::format("enable.{}", it->first);
             logging::error(fmt::format("Shader State Cap: {}, {}", it->first.c_str(), it->second.data()));
             state.insert({ cap, it->second.data() });
         }
@@ -84,7 +84,7 @@ std::shared_ptr<IShader> AssetManager::load(std::shared_ptr<IContext> context, c
 
     shader->state(info.pipelineState);
 
-    for (auto [type, filename] : info.paths)
+    for (const auto& [type, filename] : info.paths)
     {
         std::string contents = reader->readFile(filename);
 
@@ -104,7 +104,7 @@ std::shared_ptr<IShader> ShaderLoader::loadShader(std::shared_ptr<IContext> cont
 
     shader->state(pipelineState);
 
-    for (auto [type, filename] : shaderFilenames)
+    for (const auto& [type, filename] : shaderFilenames)
     {
         shader->attachShader(type, filename);
     }

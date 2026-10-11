@@ -96,7 +96,7 @@ bool DescriptorGL::render(PrimitiveType primitiveType, size_t vertices, size_t i
     bind();
 
     if (indices)
-        glDrawElementsInstanced(pt, indices, GL_UNSIGNED_INT, 0, instances);
+        glDrawElementsInstanced(pt, indices, GL_UNSIGNED_INT, nullptr, instances);
     else
         glDrawArraysInstanced(pt, 0, vertices, instances);
 
@@ -115,7 +115,7 @@ bool DescriptorGL::renderIndirect(PrimitiveType primitiveType, std::shared_ptr<G
 
     indirect->bind();
 
-    glMultiDrawElementsIndirect(pt, GL_UNSIGNED_INT, (void*)0, indirect->elements(), indirect->stride());
+    glMultiDrawElementsIndirect(pt, GL_UNSIGNED_INT, nullptr, indirect->elements(), indirect->stride());
 
     indirect->unbind();
 

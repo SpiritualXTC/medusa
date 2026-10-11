@@ -36,11 +36,11 @@ namespace medusa
             bool setMininumLOD(float minLOD = -1000.0) override;
             bool setMaximumLOD(float maxLOD = 1000.0) override;
 
-            bool setSwizzleR(Swizzle swizzle = Swizzle::Red);
-            bool setSwizzleG(Swizzle swizzle = Swizzle::Green);
-            bool setSwizzleB(Swizzle swizzle = Swizzle::Blue);
-            bool setSwizzleA(Swizzle swizzle = Swizzle::Alpha);
-            bool setSwizzleRGBA(Swizzle sr = Swizzle::Red, Swizzle sg = Swizzle::Green, Swizzle sb = Swizzle::Blue, Swizzle sa = Swizzle::Alpha);
+            bool setSwizzleR(Swizzle swizzle = Swizzle::Red) override;
+            bool setSwizzleG(Swizzle swizzle = Swizzle::Green) override;
+            bool setSwizzleB(Swizzle swizzle = Swizzle::Blue) override;
+            bool setSwizzleA(Swizzle swizzle = Swizzle::Alpha) override;
+            bool setSwizzleRGBA(Swizzle sr = Swizzle::Red, Swizzle sg = Swizzle::Green, Swizzle sb = Swizzle::Blue, Swizzle sa = Swizzle::Alpha) override;
 
             bool setWrapS(TextureWrapMode wrapMode = TextureWrapMode::Repeat) override;
             bool setWrapT(TextureWrapMode wrapMode = TextureWrapMode::Repeat) override;

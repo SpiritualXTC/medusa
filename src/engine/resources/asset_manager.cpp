@@ -36,7 +36,7 @@ bool IAssetLocation::findAssets(std::list<std::string>& assets)
         {
             for (auto it = assetRoot.begin(); it != assetRoot.end(); ++it)
             {
-                std::string assetPath = std::format("{}.{}", nodePath, it->first.c_str());
+                std::string assetPath = std::format("{}.{}", nodePath, it->first);
                 logging::warn(fmt::format("Found Asset: {}", assetPath));
 
                 assets.push_back(assetPath);

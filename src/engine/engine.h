@@ -28,11 +28,11 @@ namespace medusa
         Engine();
         virtual ~Engine();
 
-        void run(std::shared_ptr<IApplication> application);
-        void quit();
+        void run(std::shared_ptr<IApplication> application) override;
+        void quit() override;
 
-        const inline std::shared_ptr<IWindow>& window() { return _window; }
-        const inline std::shared_ptr<IContext>& context() { return _context; }
+        const inline std::shared_ptr<IWindow>& window() override { return _window; }
+        const inline std::shared_ptr<IContext>& context() override { return _context; }
 
         const inline std::shared_ptr<ITiming>& timing() override { return _timing; }
         const inline std::shared_ptr<IAssets>& assets() override { return _assets; }
