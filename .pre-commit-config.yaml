@@ -23,12 +23,18 @@ repos:
       - id: clang-format
         types_or: [c++]
 
-  - repo: local
+  - repo: https://github.com/pocc/pre-commit-hooks
+    rev: v1.4.0
     hooks:
       - id: cppcheck
-        name: cppcheck
-        entry: powershell -NoProfile -ExecutionPolicy Bypass -File tools/cppcheck.ps1
-        language: system
+        args:
+          - --std=c++20
+          - --language=c++
+          - --enable=warning,performance,portability
+          - --inline-suppr
+          - --suppressions-list=.cppcheck-suppress
+          - -Iinclude
+          - -Isrc
         files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
 
   - repo: https://github.com/cpp-linter/cpp-linter-hooks
