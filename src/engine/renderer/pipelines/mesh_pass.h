@@ -3,7 +3,6 @@
 #include <medusa/medusa.h>
 #include <medusa/graphics_fwd.h>
 
-#include "pipeline.h"
 #include "../pass.h" // DO NOT WANT HERE :)
 
 namespace medusa
