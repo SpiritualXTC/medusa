@@ -31,9 +31,9 @@ repos:
         language: system
         files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
 
+  - repo: https://github.com/cpp-linter/cpp-linter-hooks
+    rev: v1.6.1
+    hooks:
       - id: clang-tidy
-        name: clang-tidy
-        entry: powershell -NoProfile -ExecutionPolicy Bypass -File tools/clang-tidy.ps1
-        language: system
+        args: [--version=22, --compile-commands=bin]
         files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
-        require_serial: true
