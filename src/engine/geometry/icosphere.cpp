@@ -31,8 +31,8 @@ namespace
     // Results are cached by an edge key so each unique edge produces exactly
     // one midpoint vertex, keeping the mesh manifold.
     static uint32_t midpoint(uint32_t a, uint32_t b,
-        std::vector<glm::vec3>& verts,
-        std::unordered_map<uint64_t, uint32_t>& cache)
+                             std::vector<glm::vec3>& verts,
+                             std::unordered_map<uint64_t, uint32_t>& cache)
     {
         // Order-independent edge key
         uint64_t lo = static_cast<uint64_t>(std::min(a, b));
@@ -68,9 +68,7 @@ namespace
     static bool crossesSeam(const glm::vec2& uvA, const glm::vec2& uvB, const glm::vec2& uvC)
     {
         auto crossesPair = [](float u0, float u1) { return std::abs(u0 - u1) > 0.5f; };
-        return crossesPair(uvA.x, uvB.x)
-            || crossesPair(uvB.x, uvC.x)
-            || crossesPair(uvA.x, uvC.x);
+        return crossesPair(uvA.x, uvB.x) || crossesPair(uvB.x, uvC.x) || crossesPair(uvA.x, uvC.x);
     }
 
 
@@ -81,10 +79,10 @@ namespace
     // Appends a duplicate of vertex srcIdx with a corrected U coordinate and
     // returns the index of the new vertex.
     static uint32_t duplicateSeamVertex(uint32_t srcIdx,
-        std::vector<glm::vec3>& positions,
-        std::vector<glm::vec3>& normals,
-        std::vector<glm::vec2>& uvs,
-        std::vector<uint32_t>& materialIndices)
+                                        std::vector<glm::vec3>& positions,
+                                        std::vector<glm::vec3>& normals,
+                                        std::vector<glm::vec2>& uvs,
+                                        std::vector<uint32_t>& materialIndices)
     {
         uint32_t newIdx = static_cast<uint32_t>(positions.size());
         positions.push_back(positions[srcIdx]);
@@ -126,12 +124,16 @@ std::shared_ptr<Geometry> Icosphere::build(const Material& material) const
     verts.push_back(glm::normalize(glm::vec3(-t, 0.0f, 1.0f)));
 
     // ------------------------------------------------------------------ base icosahedron faces (CCW)
-    struct Tri { uint32_t a, b, c; };
+    struct Tri
+    {
+        uint32_t a, b, c;
+    };
 
     std::vector<Tri> faces;
     faces.reserve(20);
 
     // 5 faces around vertex 0
+    // clang-format off
     faces.push_back({ 0, 11,  5 });
     faces.push_back({ 0,  5,  1 });
     faces.push_back({ 0,  1,  7 });
@@ -158,6 +160,7 @@ std::shared_ptr<Geometry> Icosphere::build(const Material& material) const
     faces.push_back({ 6, 2, 10 });
     faces.push_back({ 8, 6,  7 });
     faces.push_back({ 9, 8,  1 });
+    // clang-format on
 
     // ------------------------------------------------------------------ subdivision
     for (uint32_t pass = 0; pass < _subdivisions; ++pass)
@@ -188,8 +191,8 @@ std::shared_ptr<Geometry> Icosphere::build(const Material& material) const
     std::vector<glm::vec3> positions;
     std::vector<glm::vec3> normals;
     std::vector<glm::vec2> uvs;
-    std::vector<uint32_t>  materialIndices;
-    std::vector<uint32_t>  indexBuffer;
+    std::vector<uint32_t> materialIndices;
+    std::vector<uint32_t> indexBuffer;
 
     positions.reserve(verts.size());
     normals.reserve(verts.size());
@@ -229,19 +232,18 @@ std::shared_ptr<Geometry> Icosphere::build(const Material& material) const
 
         // For each corner: if its U is on the low side (< 0.5) it needs a
         // duplicate with U wrapped to the high side.
-        auto resolveSeamVertex = [&](uint32_t idx) -> uint32_t
-            {
-                if (uvs[idx].x >= 0.5f)
-                    return idx;  // already on the correct side
+        auto resolveSeamVertex = [&](uint32_t idx) -> uint32_t {
+            if (uvs[idx].x >= 0.5f)
+                return idx;  // already on the correct side
 
-                auto it = seamCache.find(idx);
-                if (it != seamCache.end())
-                    return it->second;
+            auto it = seamCache.find(idx);
+            if (it != seamCache.end())
+                return it->second;
 
-                uint32_t dup = duplicateSeamVertex(idx, positions, normals, uvs, materialIndices);
-                seamCache.insert({ idx, dup });
-                return dup;
-            };
+            uint32_t dup = duplicateSeamVertex(idx, positions, normals, uvs, materialIndices);
+            seamCache.insert({ idx, dup });
+            return dup;
+        };
 
         indexBuffer.push_back(resolveSeamVertex(tri.a));
         indexBuffer.push_back(resolveSeamVertex(tri.b));

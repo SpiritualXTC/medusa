@@ -157,7 +157,9 @@ size_t StaticText::addText(const std::string& s, const glm::mat4& transform, con
 {
     size_t id = _nextId++;
 
-    _entries.insert({ id, { s, transform, colour } });
+    _entries.insert({
+        id, { s, transform, colour }
+    });
     _dirty = true;
 
     return id;

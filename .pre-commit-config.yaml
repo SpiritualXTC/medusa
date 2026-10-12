@@ -22,8 +22,6 @@ repos:
     hooks:
       - id: clang-format
         types_or: [c++]
-        # Hand-aligned tables
-        exclude: ^(src/engine/geometry/(teapot|cube|cylinder|icosphere)\.cpp|src/engine/resources/pipeline_state_parser\.cpp|src/opengl/gl\.cpp|include/medusa/renderer/pipeline_state\.h)$
 
   - repo: local
     hooks:

@@ -17,7 +17,7 @@ bool IAssetReader::getInfo<ShaderInfo>(const std::string& assetName, ShaderInfo&
 {
     // Load a new Shader. No References!
     std::unordered_map<ShaderType, std::string> keys{
-        { ShaderType::VertexShader, "vertex" },
+        { ShaderType::VertexShader,   "vertex"   },
         { ShaderType::FragmentShader, "fragment" },
         { ShaderType::GeometryShader, "geometry" },
     };

@@ -25,3 +25,4 @@ SpacesInLineCommentPrefix:
 ReflowComments: false
 AlignOperands: DontAlign
 Cpp11BracedListStyle: false
+AlignArrayOfStructures: Left
