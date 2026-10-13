@@ -5,6 +5,7 @@
 
 #include <medusa/graphics.h>
 #include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex.h>
 
 #include <core/utilities/uuid.h>
 #include <engine/geometry/geometry.h>
@@ -232,7 +233,7 @@ std::shared_ptr<MeshReference> GeometryBuffer::referenceMesh(const std::string& 
 
 
 //
-std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
+std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor(const IShader& shader)
 {
     // TODO: This should be combine a few "pipeline" related things
     auto context = _context.lock();
@@ -244,12 +245,8 @@ std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
     _vertices->bind();
     _indices->bind();
 
-    // Add descriptors ... this not a flexible version :)
-    desc->addDescription(types::FloatV3, _vertices->stride(), AttributeLocation::Position);
-    desc->addDescription(types::FloatV3, _vertices->stride(), AttributeLocation::Normal);
-    desc->addDescription(types::FloatV2, _vertices->stride(), AttributeLocation::TextureDiffuse);
-
-    desc->addDescription(types::Int, _vertices->stride(), AttributeLocation::MaterialIndex);
+    // struct Vertex has the same layout as MeshVertex (until the buffer stores MeshVertex directly)
+    MeshVertex::format().describe(*desc, shader);
 
     desc->unbind();
 

@@ -31,12 +31,6 @@ namespace medusa
         MaterialIndex = 0x08,
     };
 
-    enum class InstanceAttributeLocation
-    {
-        // Transforms
-        TransformIndex = 0x09,
-    };
-
 
     /// <summary>
     ///
@@ -74,6 +68,27 @@ namespace medusa
 
 
         virtual size_t getUniformBlockSize(const std::string& name) = 0;
+
+
+        /// <summary>
+        /// Location of a vertex input, or -1 if the shader does not use it
+        /// </summary>
+        virtual int32_t attributeLocation(const std::string& name) const = 0;
+
+        /// <summary>
+        /// Names of the active vertex inputs. Built-in inputs are not included
+        /// </summary>
+        virtual std::vector<std::string> attributes() const = 0;
+
+        /// <summary>
+        /// Location of a uniform, or -1 if the shader does not use it
+        /// </summary>
+        virtual int32_t uniformLocation(const std::string& name) const = 0;
+
+        /// <summary>
+        /// Names of the active uniforms
+        /// </summary>
+        virtual std::vector<std::string> uniforms() const = 0;
 
 
         // TODO: Should be handled by UBO's

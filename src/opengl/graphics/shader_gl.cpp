@@ -186,6 +186,79 @@ size_t ShaderGL::getUniformBlockSize(const std::string& name)
 }
 
 
+// Names of the active resources of a program interface (GL_PROGRAM_INPUT, GL_UNIFORM, ...)
+static std::vector<std::string> resourceNames(GLHandle program, GLenum programInterface)
+{
+    GLint count = 0;
+    glGetProgramInterfaceiv(program, programInterface, GL_ACTIVE_RESOURCES, &count);
+
+    std::vector<std::string> names;
+
+    for (GLint i = 0; i < count; ++i)
+    {
+        char name[256] = { '\0' };
+        GLsizei len = 0;
+
+        glGetProgramResourceName(program, programInterface, i, sizeof(name), &len, name);
+
+        names.emplace_back(name, len);
+    }
+
+    return names;
+}
+
+
+//
+int32_t ShaderGL::attributeLocation(const std::string& name) const
+{
+    return glGetAttribLocation(_handle, name.c_str());
+}
+
+
+//
+std::vector<std::string> ShaderGL::attributes() const
+{
+    GLint count = 0;
+    glGetProgramInterfaceiv(_handle, GL_PROGRAM_INPUT, GL_ACTIVE_RESOURCES, &count);
+
+    std::vector<std::string> names;
+
+    for (GLint i = 0; i < count; ++i)
+    {
+        // Built-in inputs (gl_VertexID, gl_InstanceID, ...) have no location, they are internal to the shader
+        const GLenum property = GL_LOCATION;
+        GLint location = -1;
+        glGetProgramResourceiv(_handle, GL_PROGRAM_INPUT, i, 1, &property, 1, nullptr, &location);
+
+        if (location == -1)
+            continue;
+
+        char name[256] = { '\0' };
+        GLsizei len = 0;
+
+        glGetProgramResourceName(_handle, GL_PROGRAM_INPUT, i, sizeof(name), &len, name);
+
+        names.emplace_back(name, len);
+    }
+
+    return names;
+}
+
+
+//
+int32_t ShaderGL::uniformLocation(const std::string& name) const
+{
+    return glGetUniformLocation(_handle, name.c_str());
+}
+
+
+//
+std::vector<std::string> ShaderGL::uniforms() const
+{
+    return resourceNames(_handle, GL_UNIFORM);
+}
+
+
 //
 bool ShaderGL::bindBuffer(const std::string& name, std::shared_ptr<MemoryView> view)
 {

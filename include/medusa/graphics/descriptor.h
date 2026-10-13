@@ -26,8 +26,10 @@ namespace medusa
         virtual ~IDescriptor() {}
 
 
-        virtual bool addDescription(const DType& dtype, uint32_t stride, AttributeLocation attributeLocation) = 0;
-        virtual bool addInstanceAttribute(const DType& dtype, uint32_t stride, InstanceAttributeLocation instanceAttributeLocation) = 0;
+        /// <summary>
+        /// Describe one attribute of the currently bound buffer. divisor = 1 for per-instance data
+        /// </summary>
+        virtual bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) = 0;
 
 
         virtual bool bind() = 0;

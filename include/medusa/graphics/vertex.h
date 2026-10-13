@@ -1,6 +1,7 @@
 #pragma once
 
 #include <medusa/medusa.h>
+#include <medusa/graphics_fwd.h>
 
 #include <cstddef>
 #include <string_view>
@@ -94,7 +95,7 @@ namespace medusa
             };
         };
 
-        struct Material
+        struct MaterialIndex
         {
             using type = uint32_t;
             static constexpr std::string_view name = "a_materialIndex";
@@ -102,8 +103,22 @@ namespace medusa
             template <typename Derived>
             struct mixin
             {
-                auto& material() { return static_cast<Derived*>(this)->template get<Material>(); }
-                const auto& material() const { return static_cast<const Derived*>(this)->template get<Material>(); }
+                auto& materialIndex() { return static_cast<Derived*>(this)->template get<MaterialIndex>(); }
+                const auto& materialIndex() const { return static_cast<const Derived*>(this)->template get<MaterialIndex>(); }
+            };
+        };
+
+        // Per-instance: index into the world transform buffer
+        struct WorldIndex
+        {
+            using type = uint32_t;
+            static constexpr std::string_view name = "a_worldIndex";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& worldIndex() { return static_cast<Derived*>(this)->template get<WorldIndex>(); }
+                const auto& worldIndex() const { return static_cast<const Derived*>(this)->template get<WorldIndex>(); }
             };
         };
 
@@ -149,10 +164,20 @@ namespace medusa
             return nullptr;
         }
 
+        // Add each attribute the shader uses to the descriptor, located by name.
+        // The buffer holding this format's data must be bound. divisor = 1 for per-instance data.
+        // TODO: Refactor so the descriptor is built from the format (e.g. desc->add<MeshVertex>()), rather than the format describing itself into a descriptor
+        void describe(IDescriptor& desc, const IShader& shader, uint32_t divisor = 0) const;
+
     private:
         uint32_t _stride;
         std::vector<VertexAttribute> _attributes;
     };
+
+
+    // Logs a warning for each shader input that none of the formats provide.
+    // Returns true if every input is provided.
+    bool checkInputs(const IShader& shader, std::initializer_list<const VertexFormat*> formats);
 
 
     // =========================================================================
@@ -185,7 +210,7 @@ namespace medusa
         template <std::size_t Index, typename Tag>
         struct FieldWrapper
         {
-            typename Tag::type value{};
+            Tag::type value{};
         };
 
 
@@ -331,8 +356,21 @@ namespace medusa
 
         static constexpr std::size_t slot_count = sizeof...(Tags);
 
+        // -----------------------------------------------------------------------
         // get<Index>() -- access by declaration index
-        using StorageBase::get;
+        // -----------------------------------------------------------------------
+
+        template <std::size_t I>
+        auto& get()
+        {
+            return StorageBase::template get<I>();
+        }
+
+        template <std::size_t I>
+        const auto& get() const
+        {
+            return StorageBase::template get<I>();
+        }
 
 
         // -----------------------------------------------------------------------
@@ -377,13 +415,13 @@ namespace medusa
 
     /// <summary>
     /// Standard mesh vertex: position, normal, UV, material index.
-    /// Provides named accessors: position(), normal(), uv(), material().
+    /// Provides named accessors: position(), normal(), uv(), materialIndex().
     /// </summary>
     using MeshVertex = VertexLayout<
         attr::Position,
         attr::Normal,
         attr::UV,
-        attr::Material>;
+        attr::MaterialIndex>;
 
     /// <summary>
     /// Minimal position-only vertex, e.g. for depth or shadow passes.
@@ -399,5 +437,12 @@ namespace medusa
     using ColouredVertex = VertexLayout<
         attr::Position,
         attr::Colour>;
+
+    /// <summary>
+    /// Per-instance data: index into the world transform buffer.
+    /// Provides named accessor: worldIndex().
+    /// </summary>
+    using TransformInstance = VertexLayout<
+        attr::WorldIndex>;
 
 } // namespace medusa
