@@ -38,6 +38,5 @@ namespace medusa
         virtual bool renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect) = 0;
 
     private:
-
     };
 }

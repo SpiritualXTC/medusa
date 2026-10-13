@@ -1,3 +1,5 @@
+exclude: ^(vcpkg_installed|bin|media|\.vs)/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0 # Use the latest stable version
@@ -12,14 +14,30 @@ repos:
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.5
     hooks:
-      - id: forbid-tabs  # Forbid files containing tabs to be committed
       - id: remove-tabs
 
-  #- repo: https://github.com/bmorcos/pre-commit-hooks-cpp
-  #  rev: master # Or a specific commit/tag for stability
-  #  hooks:
-      # - id: clang-format
-      #  args: [--style=Google] # Or your preferred style
-      #- id: cpplint
-      # - id: cppcheck
-      #  args: [--enable=warning]
+  - repo: https://github.com/pocc/pre-commit-hooks
+    rev: v1.4.0
+    hooks:
+      - id: cppcheck
+        args:
+          - --std=c++20
+          - --language=c++
+          - --enable=warning,performance,portability
+          - --inline-suppr
+          - --suppressions-list=.cppcheck-suppress
+          - -Iinclude
+          - -Isrc
+        files: ^(src|test)/.*\.cpp$|^medusa\.cpp$
+
+  - repo: https://github.com/cpp-linter/cpp-linter-hooks
+    rev: v1.6.1
+    hooks:
+      # Matches the clang-format bundled with Visual Studio
+      - id: clang-format
+        args: [--version=22.1.3, --style=file]
+        types_or: [c++]
+
+      - id: clang-tidy
+        args: [--version=22, --compile-commands=bin]
+        files: ^(src|test)/.*\.cpp$|^medusa\.cpp$

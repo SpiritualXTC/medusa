@@ -52,7 +52,7 @@ namespace medusa
         /// Unknown or malformed entries are logged and counted.
         /// </summary>
         static uint32_t apply(PipelineState& state,
-            const std::unordered_map<std::string, std::string>& pairs);
+                              const std::unordered_map<std::string, std::string>& pairs);
 
     private:
         // Normalise a string to lowercase for case-insensitive comparison

@@ -31,12 +31,11 @@ void spdlog::initialise()
     spdlog::set_default_logger(l);
 
     spdlog::info("Logging initialised");
-
 }
 
 std::shared_ptr<spdlog::logger> spdlog::clone_default(const std::string& name)
 {
-    std::shared_ptr<spdlog::logger> logger = spdlog::default_logger()->clone(name.c_str());
+    std::shared_ptr<spdlog::logger> logger = spdlog::default_logger()->clone(name);
 
     return logger;
 }

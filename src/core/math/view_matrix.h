@@ -91,10 +91,18 @@ namespace medusa
         }
 
         // Locks the Camera
-        inline ViewMatrix& lock() { _lockFlags = Lock; }
+        inline ViewMatrix& lock()
+        {
+            _lockFlags = Lock;
+            return *this;
+        }
 
         // Unlocks the Camera
-        inline ViewMatrix& unlock() { _lockFlags = Unlock; }
+        inline ViewMatrix& unlock()
+        {
+            _lockFlags = Unlock;
+            return *this;
+        }
 
     protected:
         glm::mat4 calculate() override

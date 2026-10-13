@@ -15,7 +15,7 @@ namespace medusa
         Window(uint32_t width, uint32_t height);
         virtual ~Window();
 
-        virtual bool handleEvents(const SDL_Event& evt);
+        bool handleEvents(const SDL_Event& evt) override;
 
         virtual SDL_Window* handle() const = 0;
 
@@ -29,6 +29,5 @@ namespace medusa
 
 
     private:
-
     };
 }

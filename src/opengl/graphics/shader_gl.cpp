@@ -49,13 +49,15 @@ public:
             glGetShaderiv(_handle, GL_INFO_LOG_LENGTH, &logLength);
 
             GLchar* log = new GLchar[logLength + 1];
-            glGetShaderInfoLog(_handle, logLength, NULL, log);
+            glGetShaderInfoLog(_handle, logLength, nullptr, log);
 
             logging::info(content);
             logging::error(log);
 
             delete[] log;
         }
+
+        return compiled == GL_TRUE;
     }
 
     const inline GLHandle handle() const { return _handle; }
@@ -75,7 +77,7 @@ public:
         file.open(filepath);
 
         std::string content((std::istreambuf_iterator<char>(file)),
-            (std::istreambuf_iterator<char>()));
+                            (std::istreambuf_iterator<char>()));
 
         load(shaderType, content);
     }
@@ -93,7 +95,6 @@ ShaderGL::ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL)
 //
 ShaderGL::~ShaderGL()
 {
-
 }
 
 
@@ -139,7 +140,7 @@ bool ShaderGL::linkShader()
         glGetProgramiv(_handle, GL_INFO_LOG_LENGTH, &logLength);
 
         GLchar* log = new GLchar[logLength + 1];
-        glGetProgramInfoLog(_handle, logLength, NULL, log);
+        glGetProgramInfoLog(_handle, logLength, nullptr, log);
 
         logging::error(log);
 

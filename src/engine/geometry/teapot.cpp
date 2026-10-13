@@ -38,6 +38,7 @@ namespace
     // -------------------------------------------------------------------------
     // Patch index table - 1-based, row-major (4 rows x 4 columns per patch).
     // -------------------------------------------------------------------------
+    // clang-format off
     static const uint32_t kPatchIndices[kNumPatches][16] =
     {
         // Rim (4 patches)
@@ -87,17 +88,19 @@ namespace
         { 270,270,270,270,300,305,306,279,297,303,304,275,294,301,302,271 },
 
     };
+    // clang-format on
 
     static_assert(sizeof(kPatchIndices) / sizeof(kPatchIndices[0]) == kNumPatches,
-        "kPatchIndices row count does not match kNumPatches");
+                  "kPatchIndices row count does not match kNumPatches");
     static_assert(sizeof(kPatchIndices[0]) / sizeof(kPatchIndices[0][0]) == 16,
-        "each patch must have exactly 16 control point indices");
+                  "each patch must have exactly 16 control point indices");
 
 
     // -------------------------------------------------------------------------
     // Control points - original Newell Z-up coordinates (x, y, z).
     // Converted to Y-up inside build() as: out = (x*S, z*S, y*S).
     // -------------------------------------------------------------------------
+    // clang-format off
     static const float kControlPoints[kNumControlPoints][3] =
     {
         { 1.4f            , 0.0f         , 2.4f          },  // 1
@@ -407,9 +410,10 @@ namespace
         { 0.798f          , -1.425f      , 0.0f          },  // 305
         { 1.425f          , -0.798f      , 0.0f          },  // 306
     };
+    // clang-format on
 
     static_assert(sizeof(kControlPoints) / sizeof(kControlPoints[0]) == kNumControlPoints,
-        "kControlPoints entry count does not match kNumControlPoints");
+                  "kControlPoints entry count does not match kNumControlPoints");
 
 
     // -------------------------------------------------------------------------
@@ -439,7 +443,7 @@ namespace
     // cp[16]: 16 control points in row-major order (row = constant u).
     // -------------------------------------------------------------------------
     static void evalPatch(const glm::vec3 cp[16], float u, float v,
-        glm::vec3& pos, glm::vec3& normal)
+                          glm::vec3& pos, glm::vec3& normal)
     {
         float bu[4], bv[4], dbu[4], dbv[4];
         bernstein3(u, bu);
@@ -462,7 +466,7 @@ namespace
         }
 
         glm::vec3 cross = glm::cross(dpu, dpv);
-        float     len = glm::length(cross);
+        float len = glm::length(cross);
         normal = (len > 1e-6f) ? cross / len : glm::vec3(0.0f, 1.0f, 0.0f);
     }
 
@@ -476,7 +480,7 @@ namespace
 std::shared_ptr<Geometry> Teapot::build(const Material& material) const
 {
     const uint32_t res = std::max(_resolution, 2u);
-    const float    S = _scale;
+    const float S = _scale;
 
     // Convert Z-up control points to Y-up: (x, y, z) -> (x*S, z*S, y*S)
     std::vector<glm::vec3> ctrlPts(kNumControlPoints);
@@ -485,15 +489,14 @@ std::shared_ptr<Geometry> Teapot::build(const Material& material) const
         ctrlPts[i] = glm::vec3(
             kControlPoints[i][0] * S,
             kControlPoints[i][2] * S,
-            kControlPoints[i][1] * S
-        );
+            kControlPoints[i][1] * S);
     }
 
     std::vector<glm::vec3> positions;
     std::vector<glm::vec3> normals;
     std::vector<glm::vec2> uvs;
-    std::vector<uint32_t>  materialIndices;
-    std::vector<uint32_t>  indexBuffer;
+    std::vector<uint32_t> materialIndices;
+    std::vector<uint32_t> indexBuffer;
 
     const uint32_t vertsPerPatch = (res + 1) * (res + 1);
     const uint32_t idxPerPatch = res * res * 6;

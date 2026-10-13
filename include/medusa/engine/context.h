@@ -152,6 +152,5 @@ namespace medusa
         virtual std::shared_ptr<ITexture> createTexture() = 0;
 
     private:
-
     };
 }

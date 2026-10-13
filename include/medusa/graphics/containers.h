@@ -21,7 +21,7 @@ namespace medusa
             memory()->allocate(sizeof(S), ptr);
         }
 
-        virtual ~GenericBuffer(){}
+        virtual ~GenericBuffer() {}
 
         inline S& data() { return _data; }
         const inline S& data() const { return _data; }
@@ -32,7 +32,6 @@ namespace medusa
         }
 
     private:
-
         S _data;
     };
 
@@ -260,8 +259,6 @@ namespace medusa
 
 
 
-
-
     /// <summary>
     /// Array view of memory, with elements getting a name
     /// </summary>
@@ -272,8 +269,6 @@ namespace medusa
         GenericMap(std::shared_ptr<IMemory> mem)
             : GenericArray<S>(mem)
         {
-
-
         }
 
         /// <summary>
@@ -369,7 +364,6 @@ namespace medusa
         VertexBuffer(std::shared_ptr<IMemory> mem)
             : GenericArray<Vertex>(mem)
         {
-
         }
 
         const size_t vertices() const { return this->elements(); }
@@ -382,7 +376,6 @@ namespace medusa
         IndexBuffer(std::shared_ptr<IMemory> mem)
             : GenericArray<uint32_t>(mem)
         {
-
         }
 
         const size_t indices() const { return this->elements(); }

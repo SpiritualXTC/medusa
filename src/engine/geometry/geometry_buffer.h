@@ -41,13 +41,13 @@ namespace medusa
         /// <summary>
         /// Push an Instance
         /// </summary>
-        void pushInstance(size_t transformIndex);
+        void pushInstance(size_t transformIndex) override;
 
 
         /// <summary>
         /// Pop an Instance
         /// </summary>
-        void popInstance(size_t transformIndex);
+        void popInstance(size_t transformIndex) override;
 
 
         /// <summary>
@@ -155,7 +155,7 @@ namespace medusa
 
 
         inline std::vector<SubMesh>& submesh() { return _submeshes; }
-        inline std::unordered_map<std::string, std::shared_ptr<MeshReference>> meshRefs() { return _refs; }
+        inline const std::unordered_map<std::string, std::shared_ptr<MeshReference>>& meshRefs() { return _refs; }
 
     private:
         std::weak_ptr<IContext> _context;
@@ -171,7 +171,6 @@ namespace medusa
         std::vector<SubMesh> _submeshes;
 
         std::unordered_map<std::string, std::shared_ptr<MeshReference>> _refs;
-
     };
 
 }

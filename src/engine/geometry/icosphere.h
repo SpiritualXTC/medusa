@@ -27,7 +27,7 @@ namespace medusa
         virtual ~Icosphere();
 
         // Accessors
-        const inline float    radius()       const { return _radius; }
+        const inline float radius() const { return _radius; }
         const inline uint32_t subdivisions() const { return _subdivisions; }
 
         // Mutators
@@ -37,7 +37,7 @@ namespace medusa
         std::shared_ptr<Geometry> build(const Material& material) const override;
 
     private:
-        float    _radius;
+        float _radius;
         uint32_t _subdivisions;
     };
 }

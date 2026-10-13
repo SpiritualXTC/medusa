@@ -26,7 +26,7 @@ namespace medusa
         virtual ~Keyboard();
 
         //
-        virtual bool handleEvents(const SDL_Event& evt);
+        bool handleEvents(const SDL_Event& evt) override;
 
 
         // Event Handlers

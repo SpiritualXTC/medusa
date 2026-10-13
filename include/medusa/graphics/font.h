@@ -110,8 +110,10 @@ namespace medusa
     {
         switch (technique)
         {
-        case FontTechnique::Bitmap: return "bitmap";
-        case FontTechnique::MSDF: return "msdf";
+        case FontTechnique::Bitmap:
+            return "bitmap";
+        case FontTechnique::MSDF:
+            return "msdf";
         }
         return "unknown";
     }

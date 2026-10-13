@@ -20,13 +20,13 @@ namespace medusa
         Model(std::shared_ptr<Geometry> geometry);
         virtual ~Model();
 
-        const std::vector<std::shared_ptr<ITexture>>& getTextures() const { return _textures; }
-        const std::vector<Material>& getMaterials() const { return _materials; }
-        const std::vector<ModelData>& getModelData() const { return _modelData; }
+        const std::vector<std::shared_ptr<ITexture>>& getTextures() const override { return _textures; }
+        const std::vector<Material>& getMaterials() const override { return _materials; }
+        const std::vector<ModelData>& getModelData() const override { return _modelData; }
 
 
-        const std::vector<Vertex>& getVertices() const { return _vertices; }
-        const std::vector<uint32_t>& getIndices() const { return _indices; }
+        const std::vector<Vertex>& getVertices() const override { return _vertices; }
+        const std::vector<uint32_t>& getIndices() const override { return _indices; }
 
     private:
         std::vector<Vertex> _vertices;

@@ -15,7 +15,6 @@ namespace medusa
         explicit Cube(const glm::vec3& dimensions)
             : Cube(dimensions.x, dimensions.y, dimensions.z)
         {
-
         }
 
 
@@ -33,7 +32,6 @@ namespace medusa
         std::shared_ptr<Geometry> build(const Material& material) const override;
 
     private:
-
         float _width;
         float _height;
         float _depth;

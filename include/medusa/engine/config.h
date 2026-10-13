@@ -40,13 +40,13 @@ namespace medusa
             return parentNode.get_child(key, _empty);
         }
 
-        template<typename T>
+        template <typename T>
         const T value(const std::string& key, T defaultValue)
         {
             return value<T>(key, root(), defaultValue);
         }
 
-        template<typename T>
+        template <typename T>
         const T value(const std::string& key, const PTree& parentNode, T defaultValue)
         {
             boost::optional<const PTree&> n = parentNode.get_child_optional(key);
@@ -59,6 +59,5 @@ namespace medusa
 
     private:
         PTree _empty;
-
     };
 }

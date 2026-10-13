@@ -18,7 +18,7 @@ namespace medusa
 
         bool addPass(std::shared_ptr<IPass> pass);
 
-        bool render();
+        bool render() override;
 
     private:
         std::vector<std::shared_ptr<IPass>> _passes;

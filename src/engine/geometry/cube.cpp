@@ -8,6 +8,7 @@ using namespace medusa;
 
 static std::vector<glm::vec3> cube_positions(float w, float h, float d)
 {
+    // clang-format off
     std::vector<glm::vec3> position
     {
         // Pos Z - FRONT
@@ -23,6 +24,7 @@ static std::vector<glm::vec3> cube_positions(float w, float h, float d)
         // Neg Y - BOTTOM
         { -1, -1, -1 },{ 1, -1, -1 },{ -1, -1, 1 },{ 1, -1, 1 },
     };
+    // clang-format on
 
     glm::vec3 size{ w * 0.5f, h * 0.5f, d * 0.5f };
 
@@ -35,6 +37,7 @@ static std::vector<glm::vec3> cube_positions(float w, float h, float d)
 
 static std::vector<glm::vec3> cube_normals()
 {
+    // clang-format off
     std::vector<glm::vec3> normal
     {
         // Pos Z - FRONT
@@ -50,6 +53,7 @@ static std::vector<glm::vec3> cube_normals()
         // Neg Y - BOTTOM
         {0, -1, 0}, {0, -1, 0}, {0, -1, 0}, {0, -1, 0},
     };
+    // clang-format on
 
     return normal;
 }
@@ -57,6 +61,7 @@ static std::vector<glm::vec3> cube_normals()
 
 static std::vector<glm::vec2> cube_texture_coords()
 {
+    // clang-format off
     std::vector<glm::vec2> texture
     {
         {1, 1}, {0, 1}, {1, 0}, {0, 0},
@@ -66,6 +71,7 @@ static std::vector<glm::vec2> cube_texture_coords()
         {1, 1}, {0, 1}, {1, 0}, {0, 0},
         {1, 1}, {0, 1}, {1, 0}, {0, 0},
     };
+    // clang-format on
 
     return texture;
 }
@@ -101,14 +107,12 @@ Cube::Cube(float width, float height, float depth)
     , _height(height)
     , _depth(depth)
 {
-
 }
 
 
 //
 Cube::~Cube()
 {
-
 }
 
 

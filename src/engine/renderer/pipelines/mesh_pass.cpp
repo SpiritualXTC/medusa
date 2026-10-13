@@ -32,7 +32,6 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 //
 MeshPass::~MeshPass()
 {
-
 }
 
 

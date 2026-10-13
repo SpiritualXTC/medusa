@@ -21,7 +21,6 @@ namespace medusa
         bool update() override;
 
     private:
-
         std::unordered_map<std::string, std::shared_ptr<IComponent>> _components;
     };
 }

@@ -43,6 +43,5 @@ namespace medusa
         double _timing = 0.0;
 
         CHRONO::time_point _last;
-
     };
 }

@@ -24,10 +24,10 @@ namespace medusa
         virtual ~Torus();
 
         // Accessors
-        const inline float    majorRadius()    const { return _majorRadius; }
-        const inline float    minorRadius()    const { return _minorRadius; }
-        const inline uint32_t majorSegments()  const { return _majorSegments; }
-        const inline uint32_t minorSegments()  const { return _minorSegments; }
+        const inline float majorRadius() const { return _majorRadius; }
+        const inline float minorRadius() const { return _minorRadius; }
+        const inline uint32_t majorSegments() const { return _majorSegments; }
+        const inline uint32_t minorSegments() const { return _minorSegments; }
 
         // Mutators
         inline void majorRadius(float r) { _majorRadius = r; }
@@ -38,8 +38,8 @@ namespace medusa
         std::shared_ptr<Geometry> build(const Material& material) const override;
 
     private:
-        float    _majorRadius;
-        float    _minorRadius;
+        float _majorRadius;
+        float _minorRadius;
         uint32_t _majorSegments;
         uint32_t _minorSegments;
     };

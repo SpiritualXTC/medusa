@@ -8,7 +8,7 @@ namespace medusa
     {
     public:
         ISceneGraph() {}
-        virtual ~ISceneGraph(){ }
+        virtual ~ISceneGraph() {}
 
 
         virtual bool update() = 0;

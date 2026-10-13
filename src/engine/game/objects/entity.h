@@ -22,7 +22,7 @@ namespace medusa
 
         bool update() override
         {
-            return  T::update() & ObjectComponent::update();
+            return T::update() & ObjectComponent::update();
         }
 
     private:

@@ -26,7 +26,6 @@ Font::Font(std::shared_ptr<IContext> context, const std::string& name, FontTechn
 //
 Font::~Font()
 {
-
 }
 
 

@@ -53,11 +53,11 @@ Engine::Engine()
 
 
     // Register Window Events
-    _window->onClose.connect([this](CloseEvent&) {this->quit(); });
+    _window->onClose.connect([this](CloseEvent&) { this->quit(); });
 
     // Register timing events [temp]
     // TODO: Replace with ITiming subscribe/unsubscribe once the interface exposes it
-    timing->onSecond.connect([](int fps) {logging::debug("FPS: {0}", fps); });
+    timing->onSecond.connect([](int fps) { logging::debug("FPS: {0}", fps); });
 }
 
 
@@ -65,7 +65,6 @@ Engine::Engine()
 Engine::~Engine()
 {
     logging::info("Quit Application");
-
 }
 
 
@@ -119,7 +118,6 @@ void Engine::quit()
     logging::info("event quitting");
     this->_running = false;
 }
-
 
 
 

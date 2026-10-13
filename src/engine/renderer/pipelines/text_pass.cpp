@@ -31,7 +31,6 @@ TextPass::TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> 
 //
 TextPass::~TextPass()
 {
-
 }
 
 

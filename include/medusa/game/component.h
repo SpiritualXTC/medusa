@@ -4,8 +4,7 @@
 
 namespace medusa
 {
-    union ComponentBitField
-    {
+    union ComponentBitField {
         struct field
         {
             uint8_t component : 1;

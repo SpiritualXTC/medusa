@@ -1,0 +1,33 @@
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-throwing-static-initialization,
+  -bugprone-exception-escape,
+  -bugprone-reserved-identifier,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-derived-method-shadowing-base-method,
+  -bugprone-crtp-constructor-accessibility,
+  -bugprone-integer-division,
+  performance-*,
+  -performance-enum-size,
+  -performance-unnecessary-value-param,
+  -performance-no-int-to-ptr,
+  -performance-avoid-endl,
+  modernize-use-override,
+  modernize-use-nullptr,
+  readability-redundant-*,
+  -readability-redundant-inline-specifier,
+  -readability-redundant-access-specifiers,
+  -readability-redundant-control-flow,
+  misc-unused-using-decls
+CheckOptions:
+  modernize-use-override.IgnoreDestructors: true
+HeaderFilterRegex: '.*[\\/](include|src)[\\/].*'
+WarningsAsErrors: ''
+# clang can't parse these MSVC-targeted third-party headers as-is
+ExtraArgs:
+  - '-D__PRFCHWINTRIN_H'
+  - '-DFMT_CONSTEVAL='

@@ -13,7 +13,6 @@ Timing::Timing()
 //
 Timing::~Timing()
 {
-
 }
 
 

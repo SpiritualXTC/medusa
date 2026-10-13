@@ -22,7 +22,6 @@ namespace medusa
         const PTree& root() const override { return _config; }
 
     private:
-
         PTree _config;
     };
 }

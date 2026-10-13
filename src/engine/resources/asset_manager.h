@@ -61,7 +61,7 @@ namespace medusa
         /// </summary>
         /// <param name="reader"></param>
         /// <returns></returns>
-        bool registerReader(std::shared_ptr<IAssetReader> reader);
+        bool registerReader(std::shared_ptr<IAssetReader> reader) override;
 
 
         /// <summary>

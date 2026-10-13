@@ -8,14 +8,12 @@ using namespace medusa;
 //
 MultiView::MultiView()
 {
-
 }
 
 
 //
 MultiView::~MultiView()
 {
-
 }
 
 

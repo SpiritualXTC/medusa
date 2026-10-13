@@ -6,23 +6,22 @@
 
 namespace medusa
 {
-	/// <summary>
-	///
-	/// </summary>
-	class IEventHandler
-	{
-	public:
-		//
-		IEventHandler() {}
+    /// <summary>
+    ///
+    /// </summary>
+    class IEventHandler
+    {
+    public:
+        //
+        IEventHandler() {}
 
-		//
-		virtual ~IEventHandler() {}
+        //
+        virtual ~IEventHandler() {}
 
-		//
-		virtual bool handleEvents(const SDL_Event& evt) = 0;
+        //
+        virtual bool handleEvents(const SDL_Event& evt) = 0;
 
-	private:
-
-	};
+    private:
+    };
 
 }

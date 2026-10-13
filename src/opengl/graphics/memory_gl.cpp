@@ -60,9 +60,12 @@ bool MemoryGL::allocate(size_t size, const void* ptr)
 //
 bool MemoryGL::write(size_t offset, size_t size, const void* ptr)
 {
-    if (_size == 0) return false;
-    if (offset + size > _size) return false;
-    if (ptr == nullptr) return false;
+    if (_size == 0)
+        return false;
+    if (offset + size > _size)
+        return false;
+    if (ptr == nullptr)
+        return false;
 
     // Update Buffer Data
     glBindBuffer(_bufferType, _handle);
@@ -76,9 +79,12 @@ bool MemoryGL::write(size_t offset, size_t size, const void* ptr)
 //
 bool MemoryGL::read(size_t offset, size_t size, void* ptr)
 {
-    if (_size == 0) return false;
-    if (offset + size > _size) return false;
-    if (ptr == nullptr) return false;
+    if (_size == 0)
+        return false;
+    if (offset + size > _size)
+        return false;
+    if (ptr == nullptr)
+        return false;
 
     glBindBuffer(_bufferType, _handle);
     glGetBufferSubData(_bufferType, offset, size, ptr);

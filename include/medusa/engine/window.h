@@ -8,45 +8,44 @@
 
 namespace medusa
 {
-	// Window Events
-	struct CloseEvent
-	{
-
-	};
-
-
-	struct ResizeEvent
-	{
-		uint32_t width;
-		uint32_t height;
-	};
+    // Window Events
+    struct CloseEvent
+    {
+    };
 
 
-	// Event Definitions
-	typedef boost::signals2::signal<void(ResizeEvent&)> OnResize;
-	typedef boost::signals2::signal<void(CloseEvent&)> OnClose;
+    struct ResizeEvent
+    {
+        uint32_t width;
+        uint32_t height;
+    };
 
 
-	/// <summary>
-	///
-	/// </summary>
-	class IWindow : public medusa::IEventHandler
-	{
-	public:
-		IWindow() {}
-		virtual ~IWindow() {}
-
-		//
-		virtual glm::ivec2 getDisplaySize() const = 0;
-
-		//
-		virtual void setTitle(const std::string& title) = 0;
+    // Event Definitions
+    typedef boost::signals2::signal<void(ResizeEvent&)> OnResize;
+    typedef boost::signals2::signal<void(CloseEvent&)> OnClose;
 
 
-		// Signals
-		OnResize onResize;
-		OnClose onClose;
+    /// <summary>
+    ///
+    /// </summary>
+    class IWindow : public medusa::IEventHandler
+    {
+    public:
+        IWindow() {}
+        virtual ~IWindow() {}
 
-	private:
-	};
+        //
+        virtual glm::ivec2 getDisplaySize() const = 0;
+
+        //
+        virtual void setTitle(const std::string& title) = 0;
+
+
+        // Signals
+        OnResize onResize;
+        OnClose onClose;
+
+    private:
+    };
 }

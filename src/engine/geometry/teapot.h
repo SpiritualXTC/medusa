@@ -25,16 +25,16 @@ namespace medusa
 
         // Accessors
         const inline uint32_t resolution() const { return _resolution; }
-        const inline float    scale()       const { return _scale; }
+        const inline float scale() const { return _scale; }
 
         // Mutators
         inline void resolution(uint32_t r) { _resolution = r; }
-        inline void scale(float s)         { _scale      = s; }
+        inline void scale(float s) { _scale = s; }
 
         std::shared_ptr<Geometry> build(const Material& material) const override;
 
     private:
         uint32_t _resolution;
-        float    _scale;
+        float _scale;
     };
 }

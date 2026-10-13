@@ -21,6 +21,7 @@ namespace medusa
         virtual void popInstance(size_t transformIndex) = 0;
 
         virtual size_t instances() const = 0;
+
     private:
     };
 
@@ -44,7 +45,6 @@ namespace medusa
         virtual bool renderBatch(size_t instances = 0) = 0;
 
     private:
-
     };
 
 

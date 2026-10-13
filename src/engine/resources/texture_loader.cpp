@@ -13,7 +13,7 @@ using namespace medusa::loaders;
 
 
 
-template<>
+template <>
 bool IAssetReader::getInfo<TextureInfo>(const std::string& assetName, TextureInfo& info)
 {
     auto config = getConfig();
@@ -26,15 +26,13 @@ bool IAssetReader::getInfo<TextureInfo>(const std::string& assetName, TextureInf
 }
 
 
-template<>
+template <>
 std::shared_ptr<ITexture> AssetManager::load(std::shared_ptr<IContext> context, const TextureInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader)
 {
     std::vector<uint8_t> buffer = reader->readBinary(info.filename);
     std::shared_ptr<ITexture> texture = loaders::TextureLoader::loadTexture2D(context, buffer);
     return texture;
 }
-
-
 
 
 
@@ -46,7 +44,7 @@ static SDL_Surface* toRGBA(SDL_Surface* surface)
         return surface; // Already correct, no conversion needed
 
     SDL_Surface* converted = SDL_ConvertSurfaceFormat(surface, SDL_PIXELFORMAT_RGBA32, 0);
-    if (! converted)
+    if (!converted)
     {
         logging::error(fmt::format("TextureLoader: SDL format conversion failed: {}", SDL_GetError()));
     }
@@ -103,7 +101,7 @@ std::shared_ptr<ITexture> TextureLoader::loadTexture2D(std::shared_ptr<IContext>
     // Create the texture
     std::shared_ptr<ITexture> texture = context->createTexture();
     bool result = texture->create(rgba->pixels, width, height, TextureFormat::RGBA8);
-    if (! result)
+    if (!result)
     {
         logging::error(fmt::format("TextureLoader: ITexture::create() failed for `{}`", filename));
     }
@@ -126,7 +124,7 @@ std::shared_ptr<ITexture> TextureLoader::loadTexture2D(std::shared_ptr<IContext>
     if (!rw)
     {
         SDL_Log("SDL_RWFromMem error: %s", SDL_GetError());
-        return NULL;
+        return nullptr;
     }
 
     //
@@ -134,7 +132,7 @@ std::shared_ptr<ITexture> TextureLoader::loadTexture2D(std::shared_ptr<IContext>
     if (!raw)
     {
         SDL_Log("IMG_Load_RW error: %s", IMG_GetError());
-        return NULL;
+        return nullptr;
     }
 
     // Convert to RGBA

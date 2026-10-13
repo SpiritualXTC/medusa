@@ -28,7 +28,7 @@ bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::sha
 
 
 //
-template<>
+template <>
 bool IAssetReader::getInfo(const std::string& assetName, ModelInfo& info)
 {
     auto config = getConfig();
@@ -42,7 +42,7 @@ bool IAssetReader::getInfo(const std::string& assetName, ModelInfo& info)
 
 
 //
-template<>
+template <>
 std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, const ModelInfo& info, const NoAssetOptions& options, std::shared_ptr<IAssetReader> reader)
 {
 

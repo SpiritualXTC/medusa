@@ -12,14 +12,12 @@ using namespace medusa;
 //
 Geometry::Geometry()
 {
-
 }
 
 
 //
 Geometry::~Geometry()
 {
-
 }
 
 
@@ -33,7 +31,7 @@ void Geometry::addVertexData(void* data, DType& dt, size_t count, AttributeLocat
     size_t size = count * dt.size();
     std::vector<uint8_t> vector((uint8_t*)data, (uint8_t*)data + size);
 
-    GeometryData g{ dt, count, std::move(vector), location};
+    GeometryData g{ dt, count, std::move(vector), location };
 
     // Maximum length of the array
     if (g.count >= _vertices)

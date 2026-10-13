@@ -38,7 +38,7 @@ namespace medusa
 
 
             /* Get Handle of a Uniform  */
-            const GLint getUniformHandle(const std::string & name) const
+            const GLint getUniformHandle(const std::string& name) const
             {
                 return glGetUniformLocation(handle(), name.c_str());
             }

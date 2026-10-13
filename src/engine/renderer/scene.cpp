@@ -9,14 +9,12 @@ using namespace medusa;
 Scene::Scene(std::shared_ptr<IView> view)
     : _view(view)
 {
-
 }
 
 
 //
 Scene::~Scene()
 {
-
 }
 
 

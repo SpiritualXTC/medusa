@@ -16,13 +16,11 @@ namespace medusa
         virtual ~Scene();
 
 
-        bool update(float ft);
-        bool render();
+        bool update(float ft) override;
+        bool render() override;
 
     private:
-
         std::shared_ptr<IView> _view;
-
     };
 
 

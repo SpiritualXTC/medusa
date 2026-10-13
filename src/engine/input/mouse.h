@@ -46,7 +46,7 @@ namespace medusa
         Mouse();
         virtual ~Mouse();
 
-        virtual bool handleEvents(const SDL_Event& evt);
+        bool handleEvents(const SDL_Event& evt) override;
 
         OnMouseDown onMouseDown;
         OnMouseUp onMouseUp;

@@ -6,7 +6,6 @@ using namespace medusa;
 //
 Model::Model()
 {
-
 }
 
 
@@ -26,5 +25,4 @@ Model::Model(std::shared_ptr<Geometry> geometry)
 //
 Model::~Model()
 {
-
 }

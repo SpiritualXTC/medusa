@@ -19,14 +19,12 @@ using namespace medusa;
 //
 MeshReference::MeshReference(std::shared_ptr<IContext> context)
 {
-
 }
 
 
 //
 MeshReference::~MeshReference()
 {
-
 }
 
 
@@ -68,7 +66,6 @@ GeometryInstance::GeometryInstance(std::shared_ptr<GeometryBuffer> geometryBuffe
 //
 GeometryInstance::~GeometryInstance()
 {
-
 }
 
 
@@ -146,8 +143,6 @@ GeometryBuffer::GeometryBuffer(std::shared_ptr<IContext> context)
 //
 GeometryBuffer::~GeometryBuffer()
 {
-
-
 }
 
 

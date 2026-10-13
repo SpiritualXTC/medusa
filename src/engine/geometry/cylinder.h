@@ -21,30 +21,30 @@ namespace medusa
     class Cylinder : public IGeometryBuilder
     {
     public:
-        Cylinder(float    radius   = 1.0f,
-                 float    height   = 2.0f,
+        Cylinder(float radius = 1.0f,
+                 float height = 2.0f,
                  uint32_t segments = 32,
-                 uint32_t stacks   = 1);
+                 uint32_t stacks = 1);
 
         virtual ~Cylinder();
 
         // Accessors
-        const inline float    radius()   const { return _radius; }
-        const inline float    height()   const { return _height; }
+        const inline float radius() const { return _radius; }
+        const inline float height() const { return _height; }
         const inline uint32_t segments() const { return _segments; }
-        const inline uint32_t stacks()   const { return _stacks; }
+        const inline uint32_t stacks() const { return _stacks; }
 
         // Mutators
-        inline void radius(float r)       { _radius   = r; }
-        inline void height(float h)       { _height   = h; }
-        inline void segments(uint32_t s)  { _segments = s; }
-        inline void stacks(uint32_t s)    { _stacks   = s; }
+        inline void radius(float r) { _radius = r; }
+        inline void height(float h) { _height = h; }
+        inline void segments(uint32_t s) { _segments = s; }
+        inline void stacks(uint32_t s) { _stacks = s; }
 
         std::shared_ptr<Geometry> build(const Material& material) const override;
 
     protected:
-        float    _radius;
-        float    _height;
+        float _radius;
+        float _height;
         uint32_t _segments;
         uint32_t _stacks;
     };
@@ -67,11 +67,11 @@ namespace medusa
     class Tube : public Cylinder
     {
     public:
-        Tube(float    outerRadius = 1.0f,
-             float    innerRadius = 0.5f,
-             float    height      = 2.0f,
-             uint32_t segments    = 32,
-             uint32_t stacks      = 1);
+        Tube(float outerRadius = 1.0f,
+             float innerRadius = 0.5f,
+             float height = 2.0f,
+             uint32_t segments = 32,
+             uint32_t stacks = 1);
 
         virtual ~Tube();
 
@@ -80,7 +80,7 @@ namespace medusa
         const inline float innerRadius() const { return _innerRadius; }
 
         // Mutators
-        inline void outerRadius(float r) { _radius      = r; }
+        inline void outerRadius(float r) { _radius = r; }
         inline void innerRadius(float r) { _innerRadius = r; }
 
         std::shared_ptr<Geometry> build(const Material& material) const override;

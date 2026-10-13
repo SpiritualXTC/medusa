@@ -38,14 +38,12 @@ FontAtlas::FontAtlas(uint32_t pageSize, uint32_t spacing)
     : _pageSize(pageSize)
     , _spacing(spacing)
 {
-
 }
 
 
 //
 FontAtlas::~FontAtlas()
 {
-
 }
 
 

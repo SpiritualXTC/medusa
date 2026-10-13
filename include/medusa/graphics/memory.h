@@ -17,14 +17,13 @@ namespace medusa
         // Binding
         virtual bool bind() const = 0;
         virtual bool unbind() const = 0;
-
     };
 
 
     /// <summary>
     /// Interface for a block of memory
     /// </summary>
-    class IMemory: public IMemoryView
+    class IMemory : public IMemoryView
     {
     public:
         IMemory(BufferType bufferType, BufferUsage usage, ResourceIndex index = -1)
@@ -32,7 +31,6 @@ namespace medusa
             , _usage(usage)
             , _index(index)
         {
-
         }
 
         virtual ~IMemory() {}
@@ -115,7 +113,7 @@ namespace medusa
 
         inline const BufferType type() const { return _memory->type(); }
         inline const BufferUsage usage() const { return _memory->usage(); }
-        inline const  ResourceIndex index() const { return _memory->index(); }
+        inline const ResourceIndex index() const { return _memory->index(); }
         inline const void* handle() const { return _memory->handle(); }
 
 
@@ -152,7 +150,6 @@ namespace medusa
         } // needed?
 
     private:
-
         std::shared_ptr<IMemory> _memory;
     };
 }  // namespace medusa

@@ -14,15 +14,15 @@ namespace medusa
 
     struct BlendState
     {
-        BlendFunction   srcRGB = BlendFunction::One;
-        BlendFunction   dstRGB = BlendFunction::Zero;
-        BlendFunction   srcAlpha = BlendFunction::One;
-        BlendFunction   dstAlpha = BlendFunction::Zero;
-        BlendEquation   equation = BlendEquation::Add;
-        float           colorR = 0.0f;
-        float           colorG = 0.0f;
-        float           colorB = 0.0f;
-        float           colorA = 0.0f;
+        BlendFunction srcRGB = BlendFunction::One;
+        BlendFunction dstRGB = BlendFunction::Zero;
+        BlendFunction srcAlpha = BlendFunction::One;
+        BlendFunction dstAlpha = BlendFunction::Zero;
+        BlendEquation equation = BlendEquation::Add;
+        float colorR = 0.0f;
+        float colorG = 0.0f;
+        float colorB = 0.0f;
+        float colorA = 0.0f;
 
         bool operator==(const BlendState& o) const
         {
@@ -39,9 +39,9 @@ namespace medusa
 
     struct DepthState
     {
-        Function    func = Function::Less;
-        double      depthNear = 0.0;
-        double      depthFar = 1.0;
+        Function func = Function::Less;
+        double depthNear = 0.0;
+        double depthFar = 1.0;
 
         bool operator==(const DepthState& o) const
         {
@@ -54,13 +54,13 @@ namespace medusa
 
     struct StencilFaceState
     {
-        Function            func = Function::Always;
-        int32_t             ref = 0;
-        uint32_t            readMask = 0xFFFFFFFF;
-        uint32_t            writeMask = 0xFFFFFFFF;
-        StencilOperation    sfail = StencilOperation::Keep;
-        StencilOperation    dpfail = StencilOperation::Keep;
-        StencilOperation    dppass = StencilOperation::Keep;
+        Function func = Function::Always;
+        int32_t ref = 0;
+        uint32_t readMask = 0xFFFFFFFF;
+        uint32_t writeMask = 0xFFFFFFFF;
+        StencilOperation sfail = StencilOperation::Keep;
+        StencilOperation dpfail = StencilOperation::Keep;
+        StencilOperation dppass = StencilOperation::Keep;
 
         bool operator==(const StencilFaceState& o) const
         {
@@ -76,8 +76,8 @@ namespace medusa
 
     struct StencilState
     {
-        StencilFaceState    front;
-        StencilFaceState    back;
+        StencilFaceState front;
+        StencilFaceState back;
 
         bool operator==(const StencilState& o) const
         {
@@ -90,13 +90,13 @@ namespace medusa
 
     struct RasterState
     {
-        CullMode        cullMode = CullMode::Back;
-        FaceDirection   frontFace = FaceDirection::CounterClockWise;
-        PolygonMode     polygonMode = PolygonMode::Fill;
-        float           polygonOffsetFactor = 0.0f;
-        float           polygonOffsetUnits = 0.0f;
-        float           lineWidth = 1.0f;
-        float           pointSize = 1.0f;
+        CullMode cullMode = CullMode::Back;
+        FaceDirection frontFace = FaceDirection::CounterClockWise;
+        PolygonMode polygonMode = PolygonMode::Fill;
+        float polygonOffsetFactor = 0.0f;
+        float polygonOffsetUnits = 0.0f;
+        float lineWidth = 1.0f;
+        float pointSize = 1.0f;
 
         bool operator==(const RasterState& o) const
         {
@@ -173,7 +173,11 @@ namespace medusa
         /// <summary>
         /// Replaces the entire blend state.
         /// </summary>
-        inline PipelineState& blend(const BlendState& state) { _blend = state; return *this; }
+        inline PipelineState& blend(const BlendState& state)
+        {
+            _blend = state;
+            return *this;
+        }
 
         /// <summary>
         /// Sets source and destination blend factors for both colour and alpha channels.
@@ -189,7 +193,7 @@ namespace medusa
         /// Sets source and destination blend factors separately for colour and alpha channels.
         /// </summary>
         inline PipelineState& blendFuncSeparate(BlendFunction srcRGB, BlendFunction dstRGB,
-            BlendFunction srcAlpha, BlendFunction dstAlpha)
+                                                BlendFunction srcAlpha, BlendFunction dstAlpha)
         {
             _blend.srcRGB = srcRGB;
             _blend.dstRGB = dstRGB;
@@ -232,7 +236,11 @@ namespace medusa
         /// <summary>
         /// Replaces the entire depth state.
         /// </summary>
-        inline PipelineState& depth(const DepthState& state) { _depth = state; return *this; }
+        inline PipelineState& depth(const DepthState& state)
+        {
+            _depth = state;
+            return *this;
+        }
 
         /// <summary>
         /// Sets the depth comparison function.
@@ -267,7 +275,11 @@ namespace medusa
         /// <summary>
         /// Replaces the entire stencil state.
         /// </summary>
-        inline PipelineState& stencil(const StencilState& state) { _stencil = state; return *this; }
+        inline PipelineState& stencil(const StencilState& state)
+        {
+            _stencil = state;
+            return *this;
+        }
 
         /// <summary>
         /// Sets the stencil comparison function, reference value, and read mask for both faces.
@@ -285,15 +297,17 @@ namespace medusa
         /// for the specified face(s).
         /// </summary>
         inline PipelineState& stencilFuncSeparate(FaceSelector face, Function func,
-            int32_t ref, uint32_t mask)
+                                                  int32_t ref, uint32_t mask)
         {
             auto apply = [&](StencilFaceState& f) {
                 f.func = func;
                 f.ref = ref;
                 f.readMask = mask;
-                };
-            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack) apply(_stencil.front);
-            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack) apply(_stencil.back);
+            };
+            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack)
+                apply(_stencil.front);
+            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack)
+                apply(_stencil.back);
             return *this;
         }
 
@@ -301,8 +315,8 @@ namespace medusa
         /// Sets the stencil operations for both faces.
         /// </summary>
         inline PipelineState& stencilOp(StencilOperation sfail,
-            StencilOperation dpfail,
-            StencilOperation dppass)
+                                        StencilOperation dpfail,
+                                        StencilOperation dppass)
         {
             _stencil.front.sfail = _stencil.back.sfail = sfail;
             _stencil.front.dpfail = _stencil.back.dpfail = dpfail;
@@ -314,17 +328,19 @@ namespace medusa
         /// Sets the stencil operations for the specified face(s).
         /// </summary>
         inline PipelineState& stencilOpSeparate(FaceSelector face,
-            StencilOperation sfail,
-            StencilOperation dpfail,
-            StencilOperation dppass)
+                                                StencilOperation sfail,
+                                                StencilOperation dpfail,
+                                                StencilOperation dppass)
         {
             auto apply = [&](StencilFaceState& f) {
                 f.sfail = sfail;
                 f.dpfail = dpfail;
                 f.dppass = dppass;
-                };
-            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack) apply(_stencil.front);
-            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack) apply(_stencil.back);
+            };
+            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack)
+                apply(_stencil.front);
+            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack)
+                apply(_stencil.back);
             return *this;
         }
 
@@ -342,8 +358,10 @@ namespace medusa
         /// </summary>
         inline PipelineState& stencilMaskSeparate(FaceSelector face, uint32_t mask)
         {
-            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack) _stencil.front.writeMask = mask;
-            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack) _stencil.back.writeMask = mask;
+            if (face == FaceSelector::Front || face == FaceSelector::FrontAndBack)
+                _stencil.front.writeMask = mask;
+            if (face == FaceSelector::Back || face == FaceSelector::FrontAndBack)
+                _stencil.back.writeMask = mask;
             return *this;
         }
 
@@ -360,7 +378,11 @@ namespace medusa
         /// <summary>
         /// Replaces the entire rasterisation state.
         /// </summary>
-        inline PipelineState& raster(const RasterState& state) { _raster = state; return *this; }
+        inline PipelineState& raster(const RasterState& state)
+        {
+            _raster = state;
+            return *this;
+        }
 
         /// <summary>
         /// Sets the face culling mode.
@@ -437,12 +459,12 @@ namespace medusa
         }
 
     private:
-        std::unordered_set<Capability>  _capabilities;
-        BlendState                      _blend;
-        DepthState                      _depth;
-        StencilState                    _stencil;
-        RasterState                     _raster;
-        LogicOperation                  _logicOp = LogicOperation::Copy;
+        std::unordered_set<Capability> _capabilities;
+        BlendState _blend;
+        DepthState _depth;
+        StencilState _stencil;
+        RasterState _raster;
+        LogicOperation _logicOp = LogicOperation::Copy;
     };
 
 }  // namespace medusa
