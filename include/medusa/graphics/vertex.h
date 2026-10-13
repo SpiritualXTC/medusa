@@ -22,7 +22,7 @@ namespace medusa
     // A tag names one vertex attribute and is used as a template argument to
     // VertexLayout. It must provide:
     //   using type = ...;                              -- glm vector or scalar
-    //   static constexpr std::string_view name = ...;  -- shader input is "a_" + name
+    //   static constexpr std::string_view name = ...;  -- the shader input name, e.g. "a_position"
     //
     // An optional mixin member template injects named accessor methods into
     // the final VertexLayout struct via CRTP. If omitted, no named accessor is
@@ -33,7 +33,7 @@ namespace medusa
     //   struct Tangent
     //   {
     //       using type = glm::vec3;
-    //       static constexpr std::string_view name = "tangent";
+    //       static constexpr std::string_view name = "a_tangent";
     //   };
     //
     //   using MyVertex = VertexLayout<attr::Position, Tangent>;
@@ -45,7 +45,7 @@ namespace medusa
         struct Position
         {
             using type = glm::vec3;
-            static constexpr std::string_view name = "position";
+            static constexpr std::string_view name = "a_position";
 
             template <typename Derived>
             struct mixin
@@ -58,7 +58,7 @@ namespace medusa
         struct Normal
         {
             using type = glm::vec3;
-            static constexpr std::string_view name = "normal";
+            static constexpr std::string_view name = "a_normal";
 
             template <typename Derived>
             struct mixin
@@ -71,7 +71,7 @@ namespace medusa
         struct UV
         {
             using type = glm::vec2;
-            static constexpr std::string_view name = "uv";
+            static constexpr std::string_view name = "a_uv";
 
             template <typename Derived>
             struct mixin
@@ -84,7 +84,7 @@ namespace medusa
         struct Colour
         {
             using type = glm::vec4;
-            static constexpr std::string_view name = "colour";
+            static constexpr std::string_view name = "a_colour";
 
             template <typename Derived>
             struct mixin
@@ -97,7 +97,7 @@ namespace medusa
         struct Material
         {
             using type = uint32_t;
-            static constexpr std::string_view name = "material";
+            static constexpr std::string_view name = "a_material";
 
             template <typename Derived>
             struct mixin
