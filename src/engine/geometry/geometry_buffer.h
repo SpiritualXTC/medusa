@@ -6,6 +6,7 @@
 #include <medusa/containers_fwd.h>
 
 #include <medusa/graphics/mesh.h>
+#include <medusa/graphics/model.h>
 
 #include <core/utilities/logging.h>
 
@@ -164,7 +165,7 @@ namespace medusa
 
 
         // Geometry Data
-        std::shared_ptr<VertexBuffer> _vertices;
+        std::shared_ptr<VertexBuffer<ModelVertex>> _vertices;
         std::shared_ptr<IndexBuffer> _indices;
 
         std::vector<SubMesh> _submeshes;

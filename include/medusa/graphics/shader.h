@@ -21,16 +21,6 @@ namespace medusa
     };
 
 
-    enum class AttributeLocation
-    {
-        Position = 0x00,
-        Normal = 0x01,
-        TextureDiffuse = 0x02,
-        Colour = 0x04,
-
-        MaterialIndex = 0x08,
-    };
-
 
     /// <summary>
     ///

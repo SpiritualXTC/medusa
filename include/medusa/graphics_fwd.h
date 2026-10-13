@@ -11,7 +11,6 @@
 
 namespace medusa
 {
-    class IMesh;
     class IShader;
     class IModel;
 

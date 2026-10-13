@@ -2,7 +2,7 @@
 
 #include <medusa/medusa.h>
 #include <medusa/graphics/model.h>
-#include <medusa/graphics/shader.h>   // ?Need
+#include <medusa/graphics/vertex.h>
 
 #include <medusa/math.h>
 
@@ -18,8 +18,6 @@ namespace medusa
         size_t count;                   // Number of elements in array
 
         std::vector<uint8_t> data;
-
-        AttributeLocation location;
     };
 
 
@@ -34,19 +32,26 @@ namespace medusa
 
 
         /// <summary>
-        ///
+        /// Add Vertex Data for the named attribute
         /// </summary>
-        /// <returns></returns>
-        inline size_t stride() const { return _stride; }
-
-
-        /// <summary>
-        /// Add Vertex Data
-        /// </summary>
+        /// <param name="name"></param>
         /// <param name="data"></param>
         /// <param name="dt"></param>
         /// <param name="count"></param>
-        void addVertexData(void* data, DType& dt, size_t count, AttributeLocation location);
+        void addVertexData(const std::string& name, const void* data, const DType& dt, size_t count);
+
+
+        /// <summary>
+        /// Add Vertex Data for an attribute tag, e.g. addVertexData<attr::Normal>(normals.data(), count)
+        /// </summary>
+        /// <typeparam name="Tag"></typeparam>
+        /// <param name="data"></param>
+        /// <param name="count"></param>
+        template <typename Tag>
+        void addVertexData(const Tag::type* data, size_t count)
+        {
+            addVertexData(std::string(Tag::name), data, detail::dataType<typename Tag::type>(), count);
+        }
 
 
         /// <summary>
@@ -58,70 +63,36 @@ namespace medusa
 
 
         /// <summary>
-        ///
+        /// Interleave into buffer, placing each attribute at its offset in the format.
+        /// Attributes the geometry doesn't have are left untouched; attributes the format doesn't have are ignored.
+        /// buffer must hold vertices() * format.stride() bytes
         /// </summary>
+        /// <param name="format"></param>
         /// <param name="buffer"></param>
-        /// <param name="stride"></param>
-        void interleave(uint8_t* buffer, size_t stride = 0);
+        void interleave(const VertexFormat& format, uint8_t* buffer) const;
 
 
         /// <summary>
-        /// Add GLM Typed data
+        /// Interleave into a vector of vertex layout V
         /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <typeparam name="I"></typeparam>
-        /// <typeparam name="Q"></typeparam>
-        /// <param name="data"></param>
-        /// <param name="count"></param>
-        template <int I, typename T, glm::qualifier Q>
-        void addVertexData(glm::vec<I, T, Q>* data, size_t count, AttributeLocation location)
-        {
-            DType dt = GLMDataType<glm::vec<I, T, Q>>();
-            addVertexData(data, dt, count, location);
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="data"></param>
-        /// <param name="count"></param>
-        /// <param name="elements"></param>
-        template <typename T>
-        void addVertexData(T* data, size_t count, size_t elements, AttributeLocation location)
-        {
-            DType dt = ScalarDataType<T>(elements);
-            addVertexData(data, dt, count, location);
-        }
-
-        /// <summary>
-        /// Interleave using a typed structure
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="buffer"></param>
+        /// <typeparam name="V"></typeparam>
         /// <returns></returns>
-        template <typename T>
-        std::vector<T> interleave(std::vector<T>& buffer)
+        template <typename V>
+        std::vector<V> interleave() const
         {
-            interleave((uint8_t*)&buffer[0], sizeof(T));
+            std::vector<V> buffer(_vertices);
+
+            interleave(V::format(), reinterpret_cast<uint8_t*>(buffer.data()));
 
             return buffer;
         }
 
+
         /// <summary>
-        /// Interleave using a typed structure, interally created
+        /// Number of vertices (length of the longest attribute)
         /// </summary>
-        /// <typeparam name="T"></typeparam>
         /// <returns></returns>
-        template <typename T>
-        std::vector<T> interleave()
-        {
-            std::vector<T> buffer(_vertices);
-
-            interleave<T>(buffer);
-
-            return buffer;
-        }
+        inline size_t vertices() const { return _vertices; }
 
 
         /// <summary>
@@ -159,11 +130,9 @@ namespace medusa
 
     private:
         size_t _vertices = 0;
-        size_t _stride = 0;
-        std::vector<GeometryData> _geometry;
         std::vector<uint32_t> _indices;
 
-        std::unordered_map<AttributeLocation, GeometryData> _geometryData;
+        std::unordered_map<std::string, GeometryData> _geometryData;
 
 
         std::vector<std::shared_ptr<ITexture>> _textures;

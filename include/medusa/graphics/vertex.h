@@ -166,7 +166,7 @@ namespace medusa
 
         // Add each attribute the shader uses to the descriptor, located by name.
         // The buffer holding this format's data must be bound. divisor = 1 for per-instance data.
-        // TODO: Refactor so the descriptor is built from the format (e.g. desc->add<MeshVertex>()), rather than the format describing itself into a descriptor
+        // TODO: Refactor so the descriptor is built from the format (e.g. desc->add<ModelVertex>()), rather than the format describing itself into a descriptor
         void describe(IDescriptor& desc, const IShader& shader, uint32_t divisor = 0) const;
 
     private:
@@ -412,16 +412,6 @@ namespace medusa
     // =========================================================================
     // Convenience aliases
     // =========================================================================
-
-    /// <summary>
-    /// Standard mesh vertex: position, normal, UV, material index.
-    /// Provides named accessors: position(), normal(), uv(), materialIndex().
-    /// </summary>
-    using MeshVertex = VertexLayout<
-        attr::Position,
-        attr::Normal,
-        attr::UV,
-        attr::MaterialIndex>;
 
     /// <summary>
     /// Minimal position-only vertex, e.g. for depth or shadow passes.

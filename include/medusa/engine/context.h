@@ -128,9 +128,10 @@ namespace medusa
         /// </summary>
         /// <param name="usage"></param>
         /// <returns></returns>
-        std::shared_ptr<VertexBuffer> createVertexBuffer(BufferUsage usage)
+        template <typename V>
+        std::shared_ptr<VertexBuffer<V>> createVertexBuffer(BufferUsage usage)
         {
-            return std::make_shared<VertexBuffer>(createMemory(BufferType::Array, usage));
+            return std::make_shared<VertexBuffer<V>>(createMemory(BufferType::Array, usage));
         }
 
 
