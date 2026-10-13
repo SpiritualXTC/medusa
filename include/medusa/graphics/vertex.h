@@ -97,7 +97,7 @@ namespace medusa
         struct Material
         {
             using type = uint32_t;
-            static constexpr std::string_view name = "a_material";
+            static constexpr std::string_view name = "a_materialIndex";
 
             template <typename Derived>
             struct mixin
