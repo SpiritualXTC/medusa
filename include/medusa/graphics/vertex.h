@@ -1,10 +1,9 @@
 #pragma once
 
 #include <medusa/medusa.h>
-#include <medusa/graphics/shader.h>
-#include <medusa/graphics/descriptor.h>
 
 #include <cstddef>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 
@@ -18,125 +17,142 @@
 namespace medusa
 {
     // =========================================================================
-    // AttributeSlot
+    // Attribute tags
     //
-    // Associates a data type T with a compile-time AttributeLocation binding
-    // point. Used as template arguments to VertexLayout.
+    // A tag names one vertex attribute and is used as a template argument to
+    // VertexLayout. It must provide:
+    //   using type = ...;                              -- glm vector or scalar
+    //   static constexpr std::string_view name = ...;  -- shader input is "a_" + name
     //
-    // An optional Mixin template parameter injects named accessor methods into
-    // the final VertexLayout struct via CRTP. If omitted, no named accessors
-    // are generated for that slot -- the generic get<L>() / get<I>() forms
-    // remain available regardless.
+    // An optional mixin member template injects named accessor methods into
+    // the final VertexLayout struct via CRTP. If omitted, no named accessor is
+    // generated -- the generic get<Tag>() / get<I>() forms remain available.
     //
-    // The Mixin template signature must be:
-    //   template <typename Derived> struct MyMixin { ... };
+    // Example -- custom attribute without a named accessor:
     //
-    // Example -- slot with a named accessor:
-    //
-    //   template <typename Derived>
-    //   struct PositionMixin {
-    //       auto& position()             { return static_cast<Derived*>(this)->template get<AttributeLocation::Position>(); }
-    //       const auto& position() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::Position>(); }
+    //   struct Tangent
+    //   {
+    //       using type = glm::vec3;
+    //       static constexpr std::string_view name = "tangent";
     //   };
     //
-    //   using MyVertex = VertexLayout<
-    //       AttributeSlot<glm::vec3, AttributeLocation::Position, PositionMixin>,
-    //       AttributeSlot<glm::vec2, AttributeLocation::TextureDiffuse>   // no named accessor
-    //   >;
+    //   using MyVertex = VertexLayout<attr::Position, Tangent>;
     //
     // =========================================================================
 
-    // Sentinel: default mixin that injects nothing.
-    template <typename Derived>
-    struct NoMixin
+    namespace attr
     {
-    };
-
-    template <typename T, AttributeLocation L, template <typename> class Mixin = NoMixin>
-    struct AttributeSlot
-    {
-        using type = T;
-        static constexpr AttributeLocation location = L;
-
-        template <typename Derived>
-        using mixin = Mixin<Derived>;
-    };
-
-
-    // =========================================================================
-    // Built-in mixins for standard AttributeLocation values
-    //
-    // Provided for convenience. Use them as the third argument to AttributeSlot
-    // or define your own following the same pattern.
-    //
-    // Custom locations (e.g. multiple UV sets, per-vertex tangents) can define
-    // their own mixins without touching VertexLayout at all.
-    // =========================================================================
-
-    namespace mixins
-    {
-        template <typename Derived>
         struct Position
         {
-            auto& position() { return static_cast<Derived*>(this)->template get<AttributeLocation::Position>(); }
-            const auto& position() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::Position>(); }
+            using type = glm::vec3;
+            static constexpr std::string_view name = "position";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& position() { return static_cast<Derived*>(this)->template get<Position>(); }
+                const auto& position() const { return static_cast<const Derived*>(this)->template get<Position>(); }
+            };
         };
 
-        template <typename Derived>
         struct Normal
         {
-            auto& normal() { return static_cast<Derived*>(this)->template get<AttributeLocation::Normal>(); }
-            const auto& normal() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::Normal>(); }
+            using type = glm::vec3;
+            static constexpr std::string_view name = "normal";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& normal() { return static_cast<Derived*>(this)->template get<Normal>(); }
+                const auto& normal() const { return static_cast<const Derived*>(this)->template get<Normal>(); }
+            };
         };
 
-        template <typename Derived>
-        struct TextureDiffuse
+        struct UV
         {
-            auto& uv() { return static_cast<Derived*>(this)->template get<AttributeLocation::TextureDiffuse>(); }
-            const auto& uv() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::TextureDiffuse>(); }
+            using type = glm::vec2;
+            static constexpr std::string_view name = "uv";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& uv() { return static_cast<Derived*>(this)->template get<UV>(); }
+                const auto& uv() const { return static_cast<const Derived*>(this)->template get<UV>(); }
+            };
         };
 
-        template <typename Derived>
         struct Colour
         {
-            auto& colour() { return static_cast<Derived*>(this)->template get<AttributeLocation::Colour>(); }
-            const auto& colour() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::Colour>(); }
+            using type = glm::vec4;
+            static constexpr std::string_view name = "colour";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& colour() { return static_cast<Derived*>(this)->template get<Colour>(); }
+                const auto& colour() const { return static_cast<const Derived*>(this)->template get<Colour>(); }
+            };
         };
 
-        template <typename Derived>
-        struct MaterialIndex
+        struct Material
         {
-            auto& material() { return static_cast<Derived*>(this)->template get<AttributeLocation::MaterialIndex>(); }
-            const auto& material() const { return static_cast<const Derived*>(this)->template get<AttributeLocation::MaterialIndex>(); }
+            using type = uint32_t;
+            static constexpr std::string_view name = "material";
+
+            template <typename Derived>
+            struct mixin
+            {
+                auto& material() { return static_cast<Derived*>(this)->template get<Material>(); }
+                const auto& material() const { return static_cast<const Derived*>(this)->template get<Material>(); }
+            };
         };
 
-    } // namespace mixins
+    } // namespace attr
 
 
     // =========================================================================
-    // Convenience slot aliases
+    // VertexFormat
     //
-    // Pre-wired with the matching mixin. Use these directly, or use the raw
-    // AttributeSlot<T, L> form when a named accessor is not needed.
+    // Runtime description of a vertex layout: one entry per attribute with its
+    // name, data type and byte offset, plus the stride of a whole vertex.
     // =========================================================================
 
-    template <typename T = glm::vec3>
-    using PositionSlot = AttributeSlot<T, AttributeLocation::Position, mixins::Position>;
+    struct VertexAttribute
+    {
+        std::string_view name;
+        DType dtype;
+        uint32_t offset;
+    };
 
-    template <typename T = glm::vec3>
-    using NormalSlot = AttributeSlot<T, AttributeLocation::Normal, mixins::Normal>;
+    class VertexFormat
+    {
+    public:
+        VertexFormat(uint32_t stride, std::vector<VertexAttribute> attributes)
+            : _stride(stride)
+            , _attributes(std::move(attributes))
+        {
+        }
 
-    template <typename T = glm::vec2>
-    using UVSlot = AttributeSlot<T, AttributeLocation::TextureDiffuse, mixins::TextureDiffuse>;
+        inline uint32_t stride() const { return _stride; }
 
-    template <typename T = glm::vec4>
-    using ColourSlot = AttributeSlot<T, AttributeLocation::Colour, mixins::Colour>;
+        inline const std::vector<VertexAttribute>& attributes() const { return _attributes; }
 
-    template <typename T = uint32_t>
-    using MaterialSlot = AttributeSlot<T, AttributeLocation::MaterialIndex, mixins::MaterialIndex>;
+        // Returns nullptr if the format has no attribute with this name
+        const VertexAttribute* find(std::string_view name) const
+        {
+            for (auto& a : _attributes)
+            {
+                if (a.name == name)
+                    return &a;
+            }
 
+            return nullptr;
+        }
 
-    using Position3 = AttributeSlot<glm::vec3, AttributeLocation::Position, mixins::Position>;
+    private:
+        uint32_t _stride;
+        std::vector<VertexAttribute> _attributes;
+    };
 
 
     // =========================================================================
@@ -162,62 +178,62 @@ namespace medusa
         };
 
 
-        // One base class per slot, each holding a single typed value.
-        // The (Index, Slot) pair makes each base unique even if two slots
-        // share the same type T, avoiding the "duplicate base" ambiguity.
+        // One base class per tag, each holding a single typed value.
+        // The (Index, Tag) pair makes each base unique even if two tags
+        // share the same type, avoiding the "duplicate base" ambiguity.
 
-        template <std::size_t Index, typename Slot>
+        template <std::size_t Index, typename Tag>
         struct FieldWrapper
         {
-            typename Slot::type value{};
+            typename Tag::type value{};
         };
 
 
-        // VertexStorage: inherits from one FieldWrapper per slot.
+        // VertexStorage: inherits from one FieldWrapper per tag.
 
-        template <typename ISeq, typename... Slots>
+        template <typename ISeq, typename... Tags>
         struct VertexStorage;
 
-        template <std::size_t... Is, typename... Slots>
-        struct VertexStorage<IndexSeq<Is...>, Slots...>
-            : FieldWrapper<Is, Slots>...
+        template <std::size_t... Is, typename... Tags>
+        struct VertexStorage<IndexSeq<Is...>, Tags...>
+            : FieldWrapper<Is, Tags>...
         {
             template <std::size_t I>
             auto& get()
             {
-                using SlotT = std::tuple_element_t<I, std::tuple<Slots...>>;
-                return FieldWrapper<I, SlotT>::value;
+                using TagT = std::tuple_element_t<I, std::tuple<Tags...>>;
+                return FieldWrapper<I, TagT>::value;
             }
 
             template <std::size_t I>
             const auto& get() const
             {
-                using SlotT = std::tuple_element_t<I, std::tuple<Slots...>>;
-                return FieldWrapper<I, SlotT>::value;
+                using TagT = std::tuple_element_t<I, std::tuple<Tags...>>;
+                return FieldWrapper<I, TagT>::value;
             }
         };
 
 
-        // Find the slot index for a given AttributeLocation.
+        // Find the declaration index of a tag.
 
-        template <AttributeLocation L, std::size_t I, typename... Slots>
-        struct SlotIndex;
+        inline constexpr std::size_t npos = static_cast<std::size_t>(-1);
 
-        template <AttributeLocation L, std::size_t I, typename Head, typename... Tail>
-        struct SlotIndex<L, I, Head, Tail...>
+        template <typename Tag, typename... Tags>
+        constexpr std::size_t tagIndex()
         {
-            static constexpr std::size_t value =
-                (Head::location == L) ? I : SlotIndex<L, I + 1, Tail...>::value;
-        };
+            constexpr bool matches[] = { std::is_same_v<Tag, Tags>... };
 
-        template <AttributeLocation L, std::size_t I>
-        struct SlotIndex<L, I>
-        {
-            static constexpr std::size_t value = static_cast<std::size_t>(-1);
-        };
+            for (std::size_t i = 0; i < sizeof...(Tags); ++i)
+            {
+                if (matches[i])
+                    return i;
+            }
+
+            return npos;
+        }
 
 
-        // DType for a slot's data type: glm vectors or scalars.
+        // DType for a tag's data type: glm vectors or scalars.
 
         template <typename T>
         inline DType dataType()
@@ -229,44 +245,55 @@ namespace medusa
         }
 
 
-        // Describe one slot into an IDescriptor.
+        // MixinBase: inherits Tag::mixin<Derived> when the tag has one,
+        // otherwise it is an empty base. The Index keeps each base unique.
 
-        template <typename Slot>
-        inline void describeSlot(IDescriptor& desc, uint32_t stride)
+        template <typename Tag, typename Derived>
+        concept HasMixin = requires { typename Tag::template mixin<Derived>; };
+
+        template <std::size_t Index, typename Derived, typename Tag>
+        struct MixinBase
         {
-            DType dt = dataType<typename Slot::type>();
-            desc.addDescription(dt, stride, Slot::location);
-        }
+        };
 
-        template <typename... Slots>
-        inline void describeAll(IDescriptor& desc, uint32_t stride)
-        {
-            (void)std::initializer_list<int>{ (describeSlot<Slots>(desc, stride), 0)... };
-        }
-
-
-        // MixinBase: inherits Slot::mixin<Derived> for each slot.
-        // The Index keeps each base unique when several slots share a mixin
-        // (e.g. NoMixin). When the mixin is empty, this is an empty base.
-
-        template <std::size_t Index, typename Derived, typename Slot>
-        struct MixinBase : Slot::template mixin<Derived>
+        template <std::size_t Index, typename Derived, typename Tag>
+            requires HasMixin<Tag, Derived>
+        struct MixinBase<Index, Derived, Tag> : Tag::template mixin<Derived>
         {
         };
 
 
-        // VertexMixins: inherits from every slot's mixin.
+        // VertexMixins: inherits from every tag's mixin.
         // This is separated from VertexStorage so that the two inheritance
         // chains never share bases, avoiding any diamond ambiguity.
 
-        template <typename Derived, typename ISeq, typename... Slots>
+        template <typename Derived, typename ISeq, typename... Tags>
         struct MEDUSA_EMPTY_BASES VertexMixins;
 
-        template <typename Derived, std::size_t... Is, typename... Slots>
-        struct VertexMixins<Derived, IndexSeq<Is...>, Slots...>
-            : MixinBase<Is, Derived, Slots>...
+        template <typename Derived, std::size_t... Is, typename... Tags>
+        struct VertexMixins<Derived, IndexSeq<Is...>, Tags...>
+            : MixinBase<Is, Derived, Tags>...
         {
         };
+
+
+        // Build a VertexFormat, measuring each offset from a real instance.
+
+        template <typename Layout, typename... Tags, std::size_t... Is>
+        VertexFormat makeFormat(IndexSeq<Is...>)
+        {
+            Layout v;
+            const auto* base = reinterpret_cast<const std::byte*>(&v);
+
+            auto offset = [base](const auto& field) {
+                return static_cast<uint32_t>(reinterpret_cast<const std::byte*>(&field) - base);
+            };
+
+            std::vector<VertexAttribute> attributes;
+            (attributes.push_back({ Tags::name, dataType<typename Tags::type>(), offset(v.template get<Is>()) }), ...);
+
+            return VertexFormat(static_cast<uint32_t>(sizeof(Layout)), std::move(attributes));
+        }
 
     } // namespace detail
 
@@ -275,102 +302,102 @@ namespace medusa
     // VertexLayout
     //
     // A tightly-packed, non-virtual struct whose members are determined by the
-    // AttributeSlot parameter pack. Slots may appear in any order; there is no
+    // attribute tag parameter pack. Tags may appear in any order; there is no
     // required ordering. OpenGL guarantees at least 16 generic vertex attributes,
-    // so up to 16 slots are supported.
+    // so up to 16 tags are supported.
     //
     // Member access:
-    //   v.get<AttributeLocation::Position>()   -- by location (any slot order)
-    //   v.get<0>()                              -- by declaration index
-    //   v.position()                            -- named, if PositionSlot used
+    //   v.get<attr::Position>()   -- by tag (any order)
+    //   v.get<0>()                -- by declaration index
+    //   v.position()              -- named, if the tag provides a mixin
     //
-    // Registering with a descriptor:
-    //   VertexLayout<...>::describe(descriptor)
+    // Runtime description:
+    //   VertexLayout<...>::format()
     //
     // =========================================================================
 
-    template <typename... Slots>
+    template <typename... Tags>
     struct MEDUSA_EMPTY_BASES VertexLayout
-        : detail::VertexStorage<typename detail::MakeIndexSeq<sizeof...(Slots)>::type, Slots...>,
-          detail::VertexMixins<VertexLayout<Slots...>, typename detail::MakeIndexSeq<sizeof...(Slots)>::type, Slots...>
+        : detail::VertexStorage<typename detail::MakeIndexSeq<sizeof...(Tags)>::type, Tags...>,
+          detail::VertexMixins<VertexLayout<Tags...>, typename detail::MakeIndexSeq<sizeof...(Tags)>::type, Tags...>
     {
-        static_assert(sizeof...(Slots) >= 1,
-                      "VertexLayout requires at least one AttributeSlot");
-        static_assert(sizeof...(Slots) <= 16,
-                      "VertexLayout supports at most 16 AttributeSlots");
+        static_assert(sizeof...(Tags) >= 1,
+                      "VertexLayout requires at least one attribute");
+        static_assert(sizeof...(Tags) <= 16,
+                      "VertexLayout supports at most 16 attributes");
 
         using StorageBase = detail::VertexStorage<
-            typename detail::MakeIndexSeq<sizeof...(Slots)>::type, Slots...>;
+            typename detail::MakeIndexSeq<sizeof...(Tags)>::type, Tags...>;
 
-        static constexpr std::size_t slot_count = sizeof...(Slots);
+        static constexpr std::size_t slot_count = sizeof...(Tags);
 
         // get<Index>() -- access by declaration index
         using StorageBase::get;
 
 
         // -----------------------------------------------------------------------
-        // get<Location>() -- access by AttributeLocation, order-independent
+        // get<Tag>() -- access by attribute tag, order-independent
         // -----------------------------------------------------------------------
 
-        template <AttributeLocation L>
+        template <typename Tag>
         auto& get()
         {
-            constexpr std::size_t idx = detail::SlotIndex<L, 0, Slots...>::value;
-            static_assert(idx != static_cast<std::size_t>(-1),
-                          "VertexLayout: no slot with the requested AttributeLocation");
+            constexpr std::size_t idx = detail::tagIndex<Tag, Tags...>();
+            static_assert(idx != detail::npos,
+                          "VertexLayout: no attribute with the requested tag");
             return StorageBase::template get<idx>();
         }
 
-        template <AttributeLocation L>
+        template <typename Tag>
         const auto& get() const
         {
-            constexpr std::size_t idx = detail::SlotIndex<L, 0, Slots...>::value;
-            static_assert(idx != static_cast<std::size_t>(-1),
-                          "VertexLayout: no slot with the requested AttributeLocation");
+            constexpr std::size_t idx = detail::tagIndex<Tag, Tags...>();
+            static_assert(idx != detail::npos,
+                          "VertexLayout: no attribute with the requested tag");
             return StorageBase::template get<idx>();
         }
 
 
         // -----------------------------------------------------------------------
-        // describe() -- register all vertex attributes with an IDescriptor
+        // format() -- runtime description of this layout
         // -----------------------------------------------------------------------
 
-        static void describe(IDescriptor& desc)
+        static const VertexFormat& format()
         {
-            detail::describeAll<Slots...>(desc, static_cast<uint32_t>(sizeof(VertexLayout)));
+            static const VertexFormat fmt =
+                detail::makeFormat<VertexLayout, Tags...>(typename detail::MakeIndexSeq<sizeof...(Tags)>::type{});
+            return fmt;
         }
     };
 
 
-    //// =========================================================================
-    //// Convenience aliases
-    //// =========================================================================
+    // =========================================================================
+    // Convenience aliases
+    // =========================================================================
 
-    ///// <summary>
-    ///// Standard mesh vertex: position, normal, UV, material index.
-    ///// Provides named accessors: position(), normal(), uv(), material().
-    ///// </summary>
+    /// <summary>
+    /// Standard mesh vertex: position, normal, UV, material index.
+    /// Provides named accessors: position(), normal(), uv(), material().
+    /// </summary>
     using MeshVertex = VertexLayout<
-        PositionSlot<>,
-        NormalSlot<>,
-        UVSlot<>,
-        MaterialSlot<>>;
+        attr::Position,
+        attr::Normal,
+        attr::UV,
+        attr::Material>;
 
-    ///// <summary>
-    ///// Minimal position-only vertex, e.g. for depth or shadow passes.
-    ///// Provides named accessor: position().
-    ///// </summary>
-    //using PositionVertex = VertexLayout<
-    //    PositionSlot<>
-    //>;
+    /// <summary>
+    /// Minimal position-only vertex, e.g. for depth or shadow passes.
+    /// Provides named accessor: position().
+    /// </summary>
+    using PositionVertex = VertexLayout<
+        attr::Position>;
 
-    ///// <summary>
-    ///// Position + colour vertex, e.g. for debug geometry or UI.
-    ///// Provides named accessors: position(), colour().
-    ///// </summary>
-    //using ColouredVertex = VertexLayout<
-    //    PositionSlot<>,
-    //    ColourSlot<>
-    //>;
+    /// <summary>
+    /// Position + colour vertex, e.g. for debug geometry or UI.
+    /// Provides named accessors: position(), colour().
+    /// </summary>
+    using ColouredVertex = VertexLayout<
+        attr::Position,
+        attr::Colour>;
 
 } // namespace medusa
