@@ -226,7 +226,7 @@ std::shared_ptr<MeshReference> GeometryBuffer::referenceMesh(const std::string& 
 
 
 //
-std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor(const IShader& shader)
+std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
 {
     // TODO: This should be combine a few "pipeline" related things
     auto context = _context.lock();
@@ -238,7 +238,7 @@ std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor(const IShader& sha
     _vertices->bind();
     _indices->bind();
 
-    ModelVertex::format().describe(*desc, shader);
+    ModelVertex::format().describe(*desc);
 
     desc->unbind();
 

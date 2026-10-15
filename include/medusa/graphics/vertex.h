@@ -23,6 +23,7 @@ namespace medusa
         {
             using type = glm::vec3;
             static constexpr std::string_view name = "a_position";
+            static constexpr uint32_t location = 0;
 
             template <typename Derived>
             struct mixin
@@ -36,6 +37,7 @@ namespace medusa
         {
             using type = glm::vec3;
             static constexpr std::string_view name = "a_normal";
+            static constexpr uint32_t location = 1;
 
             template <typename Derived>
             struct mixin
@@ -49,6 +51,7 @@ namespace medusa
         {
             using type = glm::vec2;
             static constexpr std::string_view name = "a_uv";
+            static constexpr uint32_t location = 2;
 
             template <typename Derived>
             struct mixin
@@ -62,6 +65,7 @@ namespace medusa
         {
             using type = glm::vec4;
             static constexpr std::string_view name = "a_colour";
+            static constexpr uint32_t location = 3;
 
             template <typename Derived>
             struct mixin
@@ -75,6 +79,7 @@ namespace medusa
         {
             using type = uint32_t;
             static constexpr std::string_view name = "a_materialIndex";
+            static constexpr uint32_t location = 10;
 
             template <typename Derived>
             struct mixin
@@ -89,6 +94,7 @@ namespace medusa
         {
             using type = uint32_t;
             static constexpr std::string_view name = "a_worldIndex";
+            static constexpr uint32_t location = 14;
 
             template <typename Derived>
             struct mixin
@@ -105,12 +111,13 @@ namespace medusa
     // VertexFormat
     //
     // Runtime description of a vertex layout: one entry per attribute with its
-    // name, data type and byte offset, plus the stride of a whole vertex.
+    // name, layout location, data type and byte offset, plus the stride of a whole vertex.
     // =========================================================================
 
     struct VertexAttribute
     {
         std::string_view name;
+        uint32_t location;
         DType dtype;
         uint32_t offset;
     };
@@ -140,10 +147,10 @@ namespace medusa
             return nullptr;
         }
 
-        // Add each attribute the shader uses to the descriptor, located by name.
+        // Add each attribute to the descriptor at its layout location.
         // The buffer holding this format's data must be bound. divisor = 1 for per-instance data.
         // TODO: Refactor so the descriptor is built from the format (e.g. desc->add<ModelVertex>()), rather than the format describing itself into a descriptor
-        void describe(IDescriptor& desc, const IShader& shader, uint32_t divisor = 0) const;
+        void describe(IDescriptor& desc, uint32_t divisor = 0) const;
 
     private:
         uint32_t _stride;
@@ -286,7 +293,7 @@ namespace medusa
             };
 
             std::vector<VertexAttribute> attributes;
-            (attributes.push_back({ Tags::name, dataType<typename Tags::type>(), offset(v.template get<Is>()) }), ...);
+            (attributes.push_back({ Tags::name, Tags::location, dataType<typename Tags::type>(), offset(v.template get<Is>()) }), ...);
 
             return VertexFormat(static_cast<uint32_t>(sizeof(Layout)), std::move(attributes));
         }

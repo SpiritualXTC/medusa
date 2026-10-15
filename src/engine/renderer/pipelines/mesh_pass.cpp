@@ -20,11 +20,11 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     auto instanceMap = _instance->instanceMap();
 
-    _descriptor = _instance->geometryBuffer()->createDescriptor(*shader);
+    _descriptor = _instance->geometryBuffer()->createDescriptor();
 
     _descriptor->bind();
     instanceMap->bind();
-    TransformInstance::format().describe(*_descriptor, *shader, 1);
+    TransformInstance::format().describe(*_descriptor, 1);
     _descriptor->unbind();
     instanceMap->unbind();
 

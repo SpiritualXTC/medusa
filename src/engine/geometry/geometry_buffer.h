@@ -144,8 +144,8 @@ namespace medusa
 
         std::shared_ptr<MeshReference> referenceMesh(const std::string& name);
 
-        // Create a descriptor from the current geometry, with the attributes the shader uses
-        std::shared_ptr<IDescriptor> createDescriptor(const IShader& shader);
+        // Create a descriptor from the current geometry
+        std::shared_ptr<IDescriptor> createDescriptor();
 
         // Create a view-local instance of the geometry
         std::shared_ptr<GeometryInstance> createInstance();
