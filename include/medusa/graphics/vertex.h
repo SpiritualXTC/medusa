@@ -147,11 +147,6 @@ namespace medusa
             return nullptr;
         }
 
-        // Add each attribute to the descriptor at its layout location.
-        // The buffer holding this format's data must be bound. divisor = 1 for per-instance data.
-        // TODO: Refactor so the descriptor is built from the format (e.g. desc->add<ModelVertex>()), rather than the format describing itself into a descriptor
-        void describe(IDescriptor& desc, uint32_t divisor = 0) const;
-
     private:
         uint32_t _stride;
         std::vector<VertexAttribute> _attributes;

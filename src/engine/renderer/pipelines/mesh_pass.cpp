@@ -24,7 +24,7 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     _descriptor->bind();
     instanceMap->bind();
-    TransformInstance::format().describe(*_descriptor, 1);
+    _descriptor->addVertexFormat(TransformInstance::format(), 1);
     _descriptor->unbind();
     instanceMap->unbind();
 

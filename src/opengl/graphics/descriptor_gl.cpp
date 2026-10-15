@@ -3,6 +3,7 @@
 #include <format>
 
 #include <medusa/graphics/containers.h>
+#include <medusa/graphics/vertex.h>
 
 #include <core/utilities/logging.h>
 
@@ -48,6 +49,17 @@ bool DescriptorGL::addAttribute(const DType& dtype, uint32_t stride, uint32_t of
     getCheckError();
 
     _locations.insert(location);
+
+    return true;
+}
+
+
+//
+bool DescriptorGL::addVertexFormat(const VertexFormat& format, uint32_t divisor)
+{
+    // TODO: Should be in a base class
+    for (auto& a : format.attributes())
+        addAttribute(a.dtype, format.stride(), a.offset, a.location, divisor);
 
     return true;
 }

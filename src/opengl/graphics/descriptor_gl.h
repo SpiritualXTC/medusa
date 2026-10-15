@@ -21,6 +21,8 @@ namespace medusa
 
             bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) override;
 
+            bool addVertexFormat(const VertexFormat& format, uint32_t divisor = 0) override;
+
             bool hasAttribute(uint32_t location) const override;
 
             bool bind() override;

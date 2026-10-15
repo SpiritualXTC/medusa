@@ -238,7 +238,7 @@ std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
     _vertices->bind();
     _indices->bind();
 
-    ModelVertex::format().describe(*desc);
+    desc->addVertexFormat(ModelVertex::format());
 
     desc->unbind();
 
