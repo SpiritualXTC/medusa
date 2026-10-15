@@ -31,6 +31,7 @@ bool Pass::render()
 //
 bool Pass::validate(const std::shared_ptr<IDescriptor>& descriptor) const
 {
+    // TODO: May move validate() to IShader, and provide a base Shader.h/.cpp
     bool provided = true;
 
     for (auto& input : _shader->attributes())
