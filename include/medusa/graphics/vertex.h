@@ -17,30 +17,6 @@
 
 namespace medusa
 {
-    // =========================================================================
-    // Attribute tags
-    //
-    // A tag names one vertex attribute and is used as a template argument to
-    // VertexLayout. It must provide:
-    //   using type = ...;                              -- glm vector or scalar
-    //   static constexpr std::string_view name = ...;  -- the shader input name, e.g. "a_position"
-    //
-    // An optional mixin member template injects named accessor methods into
-    // the final VertexLayout struct via CRTP. If omitted, no named accessor is
-    // generated -- the generic get<Tag>() / get<I>() forms remain available.
-    //
-    // Example -- custom attribute without a named accessor:
-    //
-    //   struct Tangent
-    //   {
-    //       using type = glm::vec3;
-    //       static constexpr std::string_view name = "a_tangent";
-    //   };
-    //
-    //   using MyVertex = VertexLayout<attr::Position, Tangent>;
-    //
-    // =========================================================================
-
     namespace attr
     {
         struct Position
