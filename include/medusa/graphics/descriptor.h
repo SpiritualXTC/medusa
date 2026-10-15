@@ -31,6 +31,11 @@ namespace medusa
         /// </summary>
         virtual bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) = 0;
 
+        /// <summary>
+        /// True if an attribute has been added at this location
+        /// </summary>
+        virtual bool hasAttribute(uint32_t location) const = 0;
+
 
         virtual bool bind() = 0;
         virtual bool unbind() = 0;

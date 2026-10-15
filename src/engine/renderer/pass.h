@@ -16,6 +16,11 @@ namespace medusa
 
         const inline std::shared_ptr<IShader> shader() override { return _shader; }
 
+    protected:
+        // Logs a warning for each shader input the descriptor does not provide.
+        // Returns true if every input is provided.
+        bool validate(const std::shared_ptr<IDescriptor>& descriptor) const;
+
     private:
         std::shared_ptr<IShader> _shader;
     };

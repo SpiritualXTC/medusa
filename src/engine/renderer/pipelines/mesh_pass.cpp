@@ -28,7 +28,7 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
     _descriptor->unbind();
     instanceMap->unbind();
 
-    checkInputs(*shader, { &ModelVertex::format(), &TransformInstance::format() });
+    validate(_descriptor);
 }
 
 

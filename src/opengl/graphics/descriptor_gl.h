@@ -1,6 +1,7 @@
 #pragma once
 
 #include <list>
+#include <set>
 
 #include <medusa/graphics/enum.h>
 #include <medusa/graphics/descriptor.h>
@@ -20,6 +21,8 @@ namespace medusa
 
             bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) override;
 
+            bool hasAttribute(uint32_t location) const override;
+
             bool bind() override;
             bool unbind() override;
 
@@ -29,6 +32,8 @@ namespace medusa
 
         private:
             GLHandle _vao = 0;
+
+            std::set<uint32_t> _locations;
         };
     }
 }

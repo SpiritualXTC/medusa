@@ -151,11 +151,6 @@ namespace medusa
     };
 
 
-    // Logs a warning for each shader input that none of the formats provide.
-    // Returns true if every input is provided.
-    bool checkInputs(const IShader& shader, std::initializer_list<const VertexFormat*> formats);
-
-
     // =========================================================================
     // Internal storage machinery
     // =========================================================================

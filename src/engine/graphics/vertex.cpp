@@ -24,31 +24,3 @@ void VertexFormat::describe(IDescriptor& desc, const IShader& shader, uint32_t d
         desc.addAttribute(a.dtype, _stride, a.offset, (uint32_t)location, divisor);
     }
 }
-
-
-//
-bool medusa::checkInputs(const IShader& shader, std::initializer_list<const VertexFormat*> formats)
-{
-    bool provided = true;
-
-    for (auto& input : shader.attributes())
-    {
-        bool found = false;
-        for (auto* format : formats)
-        {
-            if (format->find(input))
-            {
-                found = true;
-                break;
-            }
-        }
-
-        if (!found)
-        {
-            logging::warn("Shader input `{}` is not provided by any vertex format", input);
-            provided = false;
-        }
-    }
-
-    return provided;
-}

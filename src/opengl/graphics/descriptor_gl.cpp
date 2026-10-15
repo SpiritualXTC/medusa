@@ -47,7 +47,16 @@ bool DescriptorGL::addAttribute(const DType& dtype, uint32_t stride, uint32_t of
 
     getCheckError();
 
+    _locations.insert(location);
+
     return true;
+}
+
+
+//
+bool DescriptorGL::hasAttribute(uint32_t location) const
+{
+    return _locations.count(location) > 0;
 }
 
 
