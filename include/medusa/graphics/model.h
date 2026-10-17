@@ -2,10 +2,21 @@
 
 #include <medusa/medusa.h>
 #include <medusa/graphics_fwd.h>
-#include <medusa/graphics/containers.h> // TODO: Used for struct Vertex... this should support variant
+#include <medusa/graphics/vertex.h>
 
 namespace medusa
 {
+    /// <summary>
+    /// Standard model vertex: position, normal, UV, material index.
+    /// Provides named accessors: position(), normal(), uv(), materialIndex().
+    /// </summary>
+    using ModelVertex = VertexLayout<
+        attr::Position,
+        attr::Normal,
+        attr::UV,
+        attr::MaterialIndex>;
+
+
     /// <summary>
     ///
     /// </summary>
@@ -28,7 +39,7 @@ namespace medusa
         IModel() {}
         virtual ~IModel() {}
 
-        virtual const std::vector<Vertex>& getVertices() const = 0;
+        virtual const std::vector<ModelVertex>& getVertices() const = 0;
         virtual const std::vector<uint32_t>& getIndices() const = 0;
 
         virtual const std::vector<std::shared_ptr<ITexture>>& getTextures() const = 0;

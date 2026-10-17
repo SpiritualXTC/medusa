@@ -5,6 +5,7 @@
 
 #include <medusa/graphics.h>
 #include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex.h>
 
 #include <core/utilities/uuid.h>
 #include <engine/geometry/geometry.h>
@@ -135,7 +136,7 @@ GeometryBuffer::GeometryBuffer(std::shared_ptr<IContext> context)
     : _context(context)
 {
     // Create global geometry buffers
-    _vertices = context->createVertexBuffer(BufferUsage::StaticDraw);
+    _vertices = context->createVertexBuffer<ModelVertex>(BufferUsage::StaticDraw);
     _indices = context->createIndexBuffer(BufferUsage::StaticDraw);
 }
 
@@ -160,9 +161,7 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
 {
     std::shared_ptr<MeshReference> ref = std::make_shared<MeshReference>(_context.lock());
 
-    // TODO: The interleave here, needs to use ONLY what the geometry expects.
-    //std::vector<Vertex> vertices = model->interleave<Vertex>();
-    std::vector<Vertex> vertices = model->getVertices();
+    std::vector<ModelVertex> vertices = model->getVertices();
     std::vector<uint32_t> indices = model->getIndices();
     auto& modelData = model->getModelData();
     auto& textureData = model->getTextures();
@@ -173,14 +172,9 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
     size_t indexOffset = _indices->elements();
     size_t materialsOffset = materials->elements(); // MaterialBuffer needs to be here :(
 
-    // Size mismatch
-    // TODO: This needs to be enforced with variable type vertex structures
-    //if (model->stride() != _vertices->stride())
-        //throw MedusaError("Invalid Stride");
-
     // Update Material Index (Dis is a hacky mc hack)
     for (auto& v : vertices)
-        v.material += materialsOffset;
+        v.materialIndex() += (uint32_t)materialsOffset;
 
     // Add textures to the manager
     auto uuid = UUID();
@@ -244,12 +238,7 @@ std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
     _vertices->bind();
     _indices->bind();
 
-    // Add descriptors ... this not a flexible version :)
-    desc->addDescription(types::FloatV3, _vertices->stride(), AttributeLocation::Position);
-    desc->addDescription(types::FloatV3, _vertices->stride(), AttributeLocation::Normal);
-    desc->addDescription(types::FloatV2, _vertices->stride(), AttributeLocation::TextureDiffuse);
-
-    desc->addDescription(types::Int, _vertices->stride(), AttributeLocation::MaterialIndex);
+    desc->addVertexFormat(ModelVertex::format());
 
     desc->unbind();
 

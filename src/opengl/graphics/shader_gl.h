@@ -33,6 +33,12 @@ namespace medusa
 
             size_t getUniformBlockSize(const std::string& name) override;
 
+            int32_t attributeLocation(const std::string& name) const override;
+            std::vector<std::string> attributes() const override;
+
+            int32_t uniformLocation(const std::string& name) const override;
+            std::vector<std::string> uniforms() const override;
+
 
             bool bindBuffer(const std::string& name, std::shared_ptr<MemoryView> view) override;
 

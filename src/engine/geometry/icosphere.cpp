@@ -253,10 +253,10 @@ std::shared_ptr<Geometry> Icosphere::build(const Material& material) const
     // ------------------------------------------------------------------ populate Geometry
     auto geo = std::make_shared<Geometry>();
 
-    geo->addVertexData(positions.data(), positions.size(), 1, AttributeLocation::Position);
-    geo->addVertexData(normals.data(), normals.size(), 1, AttributeLocation::Normal);
-    geo->addVertexData(uvs.data(), uvs.size(), 1, AttributeLocation::TextureDiffuse);
-    geo->addVertexData(materialIndices.data(), materialIndices.size(), 1, AttributeLocation::MaterialIndex);
+    geo->addVertexData<attr::Position>(positions.data(), positions.size());
+    geo->addVertexData<attr::Normal>(normals.data(), normals.size());
+    geo->addVertexData<attr::UV>(uvs.data(), uvs.size());
+    geo->addVertexData<attr::MaterialIndex>(materialIndices.data(), materialIndices.size());
 
     geo->addIndexData(indexBuffer.data(), indexBuffer.size());
 

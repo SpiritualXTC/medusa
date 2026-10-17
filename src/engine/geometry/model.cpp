@@ -13,7 +13,7 @@ Model::Model()
 Model::Model(std::shared_ptr<Geometry> geometry)
 {
     // Just copy everything...
-    _vertices = geometry->interleave<Vertex>();
+    _vertices = geometry->interleave<ModelVertex>();
     _indices = geometry->getIndices();
 
     _materials = geometry->getMaterials();

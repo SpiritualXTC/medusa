@@ -345,24 +345,12 @@ namespace medusa
 
     /// Specialisations
 
-    struct Vertex
-    {
-        glm::vec3 position;
-        glm::vec3 normal;
-        glm::vec2 texture;
-        uint32_t material;
-    };
-
-
-
-    //template<typename V>
-    // TODO: This should be able to to handle any Vertex
-    //  -- The problem is the association of a vertex structure alongside the geometry construction
-    class VertexBuffer : public GenericArray<Vertex>
+    template <typename V>
+    class VertexBuffer : public GenericArray<V>
     {
     public:
         VertexBuffer(std::shared_ptr<IMemory> mem)
-            : GenericArray<Vertex>(mem)
+            : GenericArray<V>(mem)
         {
         }
 

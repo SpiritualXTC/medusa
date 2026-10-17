@@ -128,13 +128,13 @@ std::shared_ptr<Geometry> Cube::build(const Material& material) const
 
     const size_t vertexCount = positions.size(); // 24
 
-    model->addVertexData(positions.data(), vertexCount, AttributeLocation::Position);
-    model->addVertexData(normals.data(), vertexCount, AttributeLocation::Normal);
-    model->addVertexData(uvs.data(), vertexCount, AttributeLocation::TextureDiffuse);
+    model->addVertexData<attr::Position>(positions.data(), vertexCount);
+    model->addVertexData<attr::Normal>(normals.data(), vertexCount);
+    model->addVertexData<attr::UV>(uvs.data(), vertexCount);
 
     // All vertices reference material slot 0
     std::vector<uint32_t> materialIndices(vertexCount, 0);
-    model->addVertexData(materialIndices.data(), vertexCount, 1, AttributeLocation::MaterialIndex);
+    model->addVertexData<attr::MaterialIndex>(materialIndices.data(), vertexCount);
 
     model->addIndexData(indices.data(), indices.size());
 

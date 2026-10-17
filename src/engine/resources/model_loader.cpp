@@ -302,19 +302,19 @@ bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::sha
             p *= 0.1f;
         }
 
-        geometry->addVertexData(position.data(), position.size(), AttributeLocation::Position);
+        geometry->addVertexData<attr::Position>(position.data(), position.size());
     }
 
     // Normals
     if (normals.size())
-        geometry->addVertexData(normals.data(), normals.size(), AttributeLocation::Normal);
+        geometry->addVertexData<attr::Normal>(normals.data(), normals.size());
 
     // Texture Coords
     if (textureCoords.size())
-        geometry->addVertexData(textureCoords.data(), textureCoords.size(), AttributeLocation::TextureDiffuse);
+        geometry->addVertexData<attr::UV>(textureCoords.data(), textureCoords.size());
 
     // Material Indexing
-    geometry->addVertexData(materialIndices.data(), materialIndices.size(), 1, AttributeLocation::MaterialIndex);
+    geometry->addVertexData<attr::MaterialIndex>(materialIndices.data(), materialIndices.size());
 
     // Face indices
     if (indices.size())

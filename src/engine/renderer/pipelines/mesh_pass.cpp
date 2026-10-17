@@ -3,6 +3,7 @@
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/descriptor.h>
 #include <medusa/graphics/containers.h>
+#include <medusa/graphics/vertex.h>
 
 #include <engine/geometry/geometry_buffer.h>
 
@@ -23,9 +24,11 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     _descriptor->bind();
     instanceMap->bind();
-    _descriptor->addInstanceAttribute(medusa::types::Int, sizeof(uint32_t), InstanceAttributeLocation::TransformIndex);
+    _descriptor->addVertexFormat(TransformInstance::format(), 1);
     _descriptor->unbind();
     instanceMap->unbind();
+
+    validate(_descriptor);
 }
 
 

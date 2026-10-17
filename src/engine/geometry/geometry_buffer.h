@@ -6,6 +6,7 @@
 #include <medusa/containers_fwd.h>
 
 #include <medusa/graphics/mesh.h>
+#include <medusa/graphics/model.h>
 
 #include <core/utilities/logging.h>
 
@@ -144,7 +145,6 @@ namespace medusa
         std::shared_ptr<MeshReference> referenceMesh(const std::string& name);
 
         // Create a descriptor from the current geometry
-        //  TODO: Allow creating a descriptor using only a subset of the geometry
         std::shared_ptr<IDescriptor> createDescriptor();
 
         // Create a view-local instance of the geometry
@@ -165,7 +165,7 @@ namespace medusa
 
 
         // Geometry Data
-        std::shared_ptr<VertexBuffer> _vertices;
+        std::shared_ptr<VertexBuffer<ModelVertex>> _vertices;
         std::shared_ptr<IndexBuffer> _indices;
 
         std::vector<SubMesh> _submeshes;

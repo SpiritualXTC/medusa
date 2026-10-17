@@ -274,10 +274,10 @@ std::shared_ptr<Geometry> Cylinder::build(const Material& material) const
     // ------------------------------------------------------------------ populate Geometry
     auto geo = std::make_shared<Geometry>();
 
-    geo->addVertexData(mb.positions.data(), mb.positions.size(), 1, AttributeLocation::Position);
-    geo->addVertexData(mb.normals.data(), mb.normals.size(), 1, AttributeLocation::Normal);
-    geo->addVertexData(mb.uvs.data(), mb.uvs.size(), 1, AttributeLocation::TextureDiffuse);
-    geo->addVertexData(mb.materialIndices.data(), mb.materialIndices.size(), 1, AttributeLocation::MaterialIndex);
+    geo->addVertexData<attr::Position>(mb.positions.data(), mb.positions.size());
+    geo->addVertexData<attr::Normal>(mb.normals.data(), mb.normals.size());
+    geo->addVertexData<attr::UV>(mb.uvs.data(), mb.uvs.size());
+    geo->addVertexData<attr::MaterialIndex>(mb.materialIndices.data(), mb.materialIndices.size());
 
     geo->addIndexData(mb.indices.data(), mb.indices.size());
 
@@ -390,10 +390,10 @@ std::shared_ptr<Geometry> Tube::build(const Material& material) const
     // ------------------------------------------------------------------ populate Geometry
     auto geo = std::make_shared<Geometry>();
 
-    geo->addVertexData(mb.positions.data(), mb.positions.size(), 1, AttributeLocation::Position);
-    geo->addVertexData(mb.normals.data(), mb.normals.size(), 1, AttributeLocation::Normal);
-    geo->addVertexData(mb.uvs.data(), mb.uvs.size(), 1, AttributeLocation::TextureDiffuse);
-    geo->addVertexData(mb.materialIndices.data(), mb.materialIndices.size(), 1, AttributeLocation::MaterialIndex);
+    geo->addVertexData<attr::Position>(mb.positions.data(), mb.positions.size());
+    geo->addVertexData<attr::Normal>(mb.normals.data(), mb.normals.size());
+    geo->addVertexData<attr::UV>(mb.uvs.data(), mb.uvs.size());
+    geo->addVertexData<attr::MaterialIndex>(mb.materialIndices.data(), mb.materialIndices.size());
 
     geo->addIndexData(mb.indices.data(), mb.indices.size());
 

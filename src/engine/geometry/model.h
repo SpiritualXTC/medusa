@@ -4,8 +4,6 @@
 #include <medusa/graphics/model.h>
 #include <medusa/graphics/material.h>
 
-#include <medusa/graphics/containers.h> // TODO: Remove (included for struct Vertex)
-
 
 #include <engine/geometry/geometry.h>
 
@@ -25,11 +23,11 @@ namespace medusa
         const std::vector<ModelData>& getModelData() const override { return _modelData; }
 
 
-        const std::vector<Vertex>& getVertices() const override { return _vertices; }
+        const std::vector<ModelVertex>& getVertices() const override { return _vertices; }
         const std::vector<uint32_t>& getIndices() const override { return _indices; }
 
     private:
-        std::vector<Vertex> _vertices;
+        std::vector<ModelVertex> _vertices;
         std::vector<uint32_t> _indices;
 
         std::vector<std::shared_ptr<ITexture>> _textures;

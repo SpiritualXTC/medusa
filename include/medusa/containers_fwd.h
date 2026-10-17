@@ -12,7 +12,7 @@ namespace medusa
     class GenericMap;
 
     // Specialisations:
-    // TODO: VertexBuffer should be templated
+    template <typename V>
     class VertexBuffer;
     class IndexBuffer;
 

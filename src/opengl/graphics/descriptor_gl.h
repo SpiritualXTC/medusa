@@ -1,6 +1,7 @@
 #pragma once
 
 #include <list>
+#include <set>
 
 #include <medusa/graphics/enum.h>
 #include <medusa/graphics/descriptor.h>
@@ -18,8 +19,11 @@ namespace medusa
             DescriptorGL();
             virtual ~DescriptorGL();
 
-            bool addDescription(const DType& dtype, uint32_t stride, AttributeLocation attributeLocation) override;
-            bool addInstanceAttribute(const DType& dtype, uint32_t stride, InstanceAttributeLocation instanceAttributeLocation) override;
+            bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) override;
+
+            bool addVertexFormat(const VertexFormat& format, uint32_t divisor = 0) override;
+
+            bool hasAttribute(uint32_t location) const override;
 
             bool bind() override;
             bool unbind() override;
@@ -29,11 +33,9 @@ namespace medusa
             bool renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect) override;
 
         private:
-            size_t _stride = 0;
-
             GLHandle _vao = 0;
 
-            size_t _instanceStride = 0;
+            std::set<uint32_t> _locations;
         };
     }
 }

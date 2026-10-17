@@ -3,6 +3,7 @@
 #include <format>
 
 #include <medusa/graphics/containers.h>
+#include <medusa/graphics/vertex.h>
 
 #include <core/utilities/logging.h>
 
@@ -37,36 +38,37 @@ DescriptorGL::~DescriptorGL()
 
 
 //
-bool DescriptorGL::addDescription(const DType& dtype, uint32_t stride, AttributeLocation attributeLocation)
+bool DescriptorGL::addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor)
 {
-    GLuint index = (uint32_t)attributeLocation;
+    vertexAttribPointer(location, dtype, stride, offset);
+    glEnableVertexAttribArray(location);
 
-    vertexAttribPointer(index, dtype, stride, _stride);
-    glEnableVertexAttribArray(index);
+    if (divisor)
+        glVertexAttribDivisor(location, divisor);
 
-    _stride += dtype.size();
+    getCheckError();
+
+    _locations.insert(location);
 
     return true;
 }
 
 
-bool DescriptorGL::addInstanceAttribute(const DType& dtype, uint32_t stride, InstanceAttributeLocation instanceAttributeLocation)
+//
+bool DescriptorGL::addVertexFormat(const VertexFormat& format, uint32_t divisor)
 {
-    GLuint index = (uint32_t)instanceAttributeLocation;
-
-    glEnableVertexAttribArray(index);
-    vertexAttribPointer(index, dtype, stride, _instanceStride); // TODO: instance ptr offset
-
-    glVertexAttribDivisor(index, 1);
-
-    logging::warn(fmt::format("Instance Attribute: location={} size={} elements={} offset={}", (int)instanceAttributeLocation, dtype.size(), dtype.elements(), _instanceStride));
-
-    _instanceStride += dtype.size();
-
-    getCheckError();
-
+    // TODO: Should be in a base class
+    for (auto& a : format.attributes())
+        addAttribute(a.dtype, format.stride(), a.offset, a.location, divisor);
 
     return true;
+}
+
+
+//
+bool DescriptorGL::hasAttribute(uint32_t location) const
+{
+    return _locations.count(location) > 0;
 }
 
 
