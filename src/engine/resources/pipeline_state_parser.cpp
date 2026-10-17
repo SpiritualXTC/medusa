@@ -107,13 +107,10 @@ bool medusa::fromString(const std::string& s, Capability& out)
         { "depthtest",                  Capability::DepthTest                  },
         { "stenciltest",                Capability::StencilTest                },
         { "scissortest",                Capability::ScissorTest                },
-        { "alphatest",                  Capability::AlphaTest                  },
         { "cullface",                   Capability::CullFace                   },
         { "polygonoffsetfill",          Capability::PolygonOffsetFill          },
         { "polygonoffsetline",          Capability::PolygonOffsetLine          },
         { "polygonoffsetpoint",         Capability::PolygonOffsetPoint         },
-        { "linesmooth",                 Capability::LineSmooth                 },
-        { "polygonsmooth",              Capability::PolygonSmooth              },
         { "multisample",                Capability::Multisample                },
         { "samplealphatocoverage",      Capability::SampleAlphaToCoverage      },
         { "samplealphatoone",           Capability::SampleAlphaToOne           },
@@ -122,13 +119,8 @@ bool medusa::fromString(const std::string& s, Capability& out)
         { "primitiverestart",           Capability::PrimitiveRestart           },
         { "primitiverestartfixedindex", Capability::PrimitiveRestartFixedIndex },
         { "rasterizerdiscard",          Capability::RasterizerDiscard          },
-        { "framebuffersrgb",            Capability::FramebufferSRGB            },
-        { "dither",                     Capability::Dither                     },
         { "depthclamp",                 Capability::DepthClamp                 },
-        { "texturecubemapseamless",     Capability::TextureCubeMapSeamless     },
         { "programpointsize",           Capability::ProgramPointSize           },
-        { "debugoutput",                Capability::DebugOutput                },
-        { "debugoutputsynchronous",     Capability::DebugOutputSynchronous     },
     };
 
     auto it = map.find(lower(s));

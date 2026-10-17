@@ -70,13 +70,10 @@ void PipelineStateGL::applyCapabilities(const PipelineState& next)
         Capability::DepthTest,
         Capability::StencilTest,
         Capability::ScissorTest,
-        Capability::AlphaTest,
         Capability::CullFace,
         Capability::PolygonOffsetFill,
         Capability::PolygonOffsetLine,
         Capability::PolygonOffsetPoint,
-        Capability::LineSmooth,
-        Capability::PolygonSmooth,
         Capability::Multisample,
         Capability::SampleAlphaToCoverage,
         Capability::SampleAlphaToOne,
@@ -85,13 +82,8 @@ void PipelineStateGL::applyCapabilities(const PipelineState& next)
         Capability::PrimitiveRestart,
         Capability::PrimitiveRestartFixedIndex,
         Capability::RasterizerDiscard,
-        Capability::FramebufferSRGB,
-        Capability::Dither,
         Capability::DepthClamp,
-        Capability::TextureCubeMapSeamless,
         Capability::ProgramPointSize,
-        Capability::DebugOutput,
-        Capability::DebugOutputSynchronous,
     };
 
     for (Capability cap : kAllCapabilities)

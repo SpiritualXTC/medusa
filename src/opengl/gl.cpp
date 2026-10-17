@@ -247,15 +247,12 @@ namespace medusa
                 { Capability::DepthTest,                  GL_DEPTH_TEST                    },
                 { Capability::StencilTest,                GL_STENCIL_TEST                  },
                 { Capability::ScissorTest,                GL_SCISSOR_TEST                  },
-                { Capability::AlphaTest,                  GL_ALPHA_TEST                    },
 
                 // Rasterisation
                 { Capability::CullFace,                   GL_CULL_FACE                     },
                 { Capability::PolygonOffsetFill,          GL_POLYGON_OFFSET_FILL           },
                 { Capability::PolygonOffsetLine,          GL_POLYGON_OFFSET_LINE           },
                 { Capability::PolygonOffsetPoint,         GL_POLYGON_OFFSET_POINT          },
-                { Capability::LineSmooth,                 GL_LINE_SMOOTH                   },
-                { Capability::PolygonSmooth,              GL_POLYGON_SMOOTH                },
                 { Capability::Multisample,                GL_MULTISAMPLE                   },
                 { Capability::SampleAlphaToCoverage,      GL_SAMPLE_ALPHA_TO_COVERAGE      },
                 { Capability::SampleAlphaToOne,           GL_SAMPLE_ALPHA_TO_ONE           },
@@ -267,16 +264,9 @@ namespace medusa
                 { Capability::PrimitiveRestartFixedIndex, GL_PRIMITIVE_RESTART_FIXED_INDEX },
                 { Capability::RasterizerDiscard,          GL_RASTERIZER_DISCARD            },
 
-                // Framebuffer / output
-                { Capability::FramebufferSRGB,            GL_FRAMEBUFFER_SRGB              },
-                { Capability::Dither,                     GL_DITHER                        },
-
                 // Miscellaneous
                 { Capability::DepthClamp,                 GL_DEPTH_CLAMP                   },
-                { Capability::TextureCubeMapSeamless,     GL_TEXTURE_CUBE_MAP_SEAMLESS     },
                 { Capability::ProgramPointSize,           GL_PROGRAM_POINT_SIZE            },
-                { Capability::DebugOutput,                GL_DEBUG_OUTPUT                  },
-                { Capability::DebugOutputSynchronous,     GL_DEBUG_OUTPUT_SYNCHRONOUS      },
             };
             return _gl_map(items, cap);
         }

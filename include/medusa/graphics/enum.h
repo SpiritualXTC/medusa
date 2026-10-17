@@ -15,15 +15,12 @@ namespace medusa
         DepthTest,
         StencilTest,
         ScissorTest,
-        AlphaTest,
 
         // Rasterisation
         CullFace,
         PolygonOffsetFill,
         PolygonOffsetLine,
         PolygonOffsetPoint,
-        LineSmooth,
-        PolygonSmooth,
         Multisample,
         SampleAlphaToCoverage,
         SampleAlphaToOne,
@@ -35,16 +32,9 @@ namespace medusa
         PrimitiveRestartFixedIndex,
         RasterizerDiscard,
 
-        // Framebuffer / output
-        FramebufferSRGB,
-        Dither,
-
         // Miscellaneous
         DepthClamp,
-        TextureCubeMapSeamless,
         ProgramPointSize,
-        DebugOutput,
-        DebugOutputSynchronous,
     };
 
 
