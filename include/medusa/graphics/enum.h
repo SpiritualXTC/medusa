@@ -53,13 +53,8 @@ namespace medusa
         Points,
         Lines,
         LineStrip,
-        LineLoop,
-        Polygon,
-        Quads,
-        QuadStrip,
         Triangles,
         TriangleStrip,
-        TriangleFan,
     };
 
 

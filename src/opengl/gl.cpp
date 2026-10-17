@@ -105,16 +105,9 @@ namespace medusa
 
                 { PrimitiveType::Lines,         GL_LINES          },
                 { PrimitiveType::LineStrip,     GL_LINE_STRIP     },
-                { PrimitiveType::LineLoop,      GL_LINE_LOOP      },
-
-                { PrimitiveType::Polygon,       GL_POLYGON        },
-
-                { PrimitiveType::Quads,         GL_QUADS          },
-                { PrimitiveType::QuadStrip,     GL_QUAD_STRIP     },
 
                 { PrimitiveType::Triangles,     GL_TRIANGLES      },
                 { PrimitiveType::TriangleStrip, GL_TRIANGLE_STRIP },
-                { PrimitiveType::TriangleFan,   GL_TRIANGLE_FAN   },
             };
             return _gl_map(items, primitiveType);
         }
