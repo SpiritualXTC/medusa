@@ -46,8 +46,8 @@ bool TextPass::render()
 
     s->bind();
 
-    // One call to render them all
-    _descriptor->render(PrimitiveType::Points, characters);
+    // One call to render them all (6 vertices per character)
+    _descriptor->render(PrimitiveType::Triangles, characters * 6);
 
     s->unbind();
 
