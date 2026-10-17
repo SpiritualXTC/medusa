@@ -5,7 +5,7 @@
 #include <medusa/game/component.h>
 #include <medusa/game/transform.h>
 
-#include <core/math/matrix.h>
+#include <medusa/math/matrix.h>
 
 
 namespace medusa
