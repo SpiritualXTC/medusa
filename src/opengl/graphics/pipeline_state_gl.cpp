@@ -52,6 +52,7 @@ void PipelineStateGL::apply(const PipelineState& next)
     applyStencil(next.stencil());
     applyRaster(next.raster());
     applyLogicOp(next.logicOp());
+    applyColourMask(next.colourMask());
 
     _current = next;
 }
@@ -158,6 +159,12 @@ void PipelineStateGL::applyDepth(const DepthState& next)
     {
         glDepthFunc(mapEnum(next.func));
         getCheckError("glDepthFunc");
+    }
+
+    if (cur.write != next.write)
+    {
+        glDepthMask(next.write ? GL_TRUE : GL_FALSE);
+        getCheckError("glDepthMask");
     }
 
     if ((cur.depthNear != next.depthNear) || (cur.depthFar != next.depthFar))
@@ -286,4 +293,20 @@ void PipelineStateGL::applyLogicOp(LogicOperation next)
 
     glLogicOp(mapEnum(next));
     getCheckError("glLogicOp");
+}
+
+
+// ---------------------------------------------------------------------------
+// Colour write mask
+// ---------------------------------------------------------------------------
+
+void PipelineStateGL::applyColourMask(ColourMask next)
+{
+    if (_current.colourMask() == next)
+        return;
+
+    auto channel = [next](ColourMask c) { return (next & c) != ColourMask::None ? GL_TRUE : GL_FALSE; };
+
+    glColorMask(channel(ColourMask::Red), channel(ColourMask::Green), channel(ColourMask::Blue), channel(ColourMask::Alpha));
+    getCheckError("glColorMask");
 }

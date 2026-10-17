@@ -320,6 +320,46 @@ bool medusa::fromString(const std::string& s, FaceSelector& out)
 }
 
 
+// "none", "all", or any combination of the channel letters r, g, b, a (e.g. "rgb")
+bool medusa::fromString(const std::string& s, ColourMask& out)
+{
+    static const std::unordered_map<char, ColourMask> channels{
+        { 'r', ColourMask::Red   },
+        { 'g', ColourMask::Green },
+        { 'b', ColourMask::Blue  },
+        { 'a', ColourMask::Alpha },
+    };
+
+    const std::string l = lower(s);
+
+    if (l == "none")
+    {
+        out = ColourMask::None;
+        return true;
+    }
+    if (l == "all")
+    {
+        out = ColourMask::All;
+        return true;
+    }
+    if (l.empty())
+        return false;
+
+    ColourMask mask = ColourMask::None;
+
+    for (char c : l)
+    {
+        auto it = channels.find(c);
+        if (it == channels.end())
+            return false;
+        mask = mask | it->second;
+    }
+
+    out = mask;
+    return true;
+}
+
+
 // ---------------------------------------------------------------------------
 // PipelineStateParser::apply
 // ---------------------------------------------------------------------------
@@ -488,6 +528,17 @@ uint32_t PipelineStateParser::apply(PipelineState& state,
                 continue;
             }
             state.depthFunc(f);
+            continue;
+        }
+        if (key == "depthwrite")
+        {
+            bool b{};
+            if (!parseBool(val, b))
+            {
+                ++errors;
+                continue;
+            }
+            state.depthWrite(b);
             continue;
         }
         if (key == "depthnear")
@@ -695,6 +746,22 @@ uint32_t PipelineStateParser::apply(PipelineState& state,
                 continue;
             }
             state.logicOp(op);
+            continue;
+        }
+
+        // ----------------------------------------------------------------
+        // Colour write mask
+        // ----------------------------------------------------------------
+        if (key == "colourmask")
+        {
+            ColourMask mask{};
+            if (!fromString(val, mask))
+            {
+                logging::warn("PipelineStateParser: bad ColourMask `{}`", val);
+                ++errors;
+                continue;
+            }
+            state.colourMask(mask);
             continue;
         }
 

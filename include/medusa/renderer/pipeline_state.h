@@ -40,12 +40,13 @@ namespace medusa
     struct DepthState
     {
         Function func = Function::Less;
+        bool write = true;
         double depthNear = 0.0;
         double depthFar = 1.0;
 
         bool operator==(const DepthState& o) const
         {
-            return func == o.func && depthNear == o.depthNear && depthFar == o.depthFar;
+            return func == o.func && write == o.write && depthNear == o.depthNear && depthFar == o.depthFar;
         }
 
         bool operator!=(const DepthState& o) const { return !(*this == o); }
@@ -248,6 +249,15 @@ namespace medusa
         inline PipelineState& depthFunc(Function func)
         {
             _depth.func = func;
+            return *this;
+        }
+
+        /// <summary>
+        /// Sets whether passing fragments write to the depth buffer. Independent of the depth test.
+        /// </summary>
+        inline PipelineState& depthWrite(bool write)
+        {
+            _depth.write = write;
             return *this;
         }
 
@@ -458,6 +468,25 @@ namespace medusa
             return *this;
         }
 
+
+        // -------------------------------------------------------------------
+        // Colour write mask
+        // -------------------------------------------------------------------
+
+        /// <summary>
+        /// Returns the colour channels written to the render target.
+        /// </summary>
+        inline ColourMask colourMask() const { return _colourMask; }
+
+        /// <summary>
+        /// Sets the colour channels written to the render target.
+        /// </summary>
+        inline PipelineState& colourMask(ColourMask mask)
+        {
+            _colourMask = mask;
+            return *this;
+        }
+
     private:
         std::unordered_set<Capability> _capabilities;
         BlendState _blend;
@@ -465,6 +494,7 @@ namespace medusa
         StencilState _stencil;
         RasterState _raster;
         LogicOperation _logicOp = LogicOperation::Copy;
+        ColourMask _colourMask = ColourMask::All;
     };
 
 }  // namespace medusa

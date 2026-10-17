@@ -117,6 +117,30 @@ namespace medusa
         AlphaSaturate,
     };
 
+    /// <summary>
+    /// Colour channels written to the render target. Combine with |
+    /// </summary>
+    enum class ColourMask
+    {
+        None = 0,
+        Red = 1 << 0,
+        Green = 1 << 1,
+        Blue = 1 << 2,
+        Alpha = 1 << 3,
+        All = Red | Green | Blue | Alpha,
+    };
+
+    inline constexpr ColourMask operator|(ColourMask a, ColourMask b)
+    {
+        return static_cast<ColourMask>(static_cast<int>(a) | static_cast<int>(b));
+    }
+
+    inline constexpr ColourMask operator&(ColourMask a, ColourMask b)
+    {
+        return static_cast<ColourMask>(static_cast<int>(a) & static_cast<int>(b));
+    }
+
+
     enum class StencilOperation
     {
         Zero,

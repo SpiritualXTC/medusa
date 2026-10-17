@@ -58,6 +58,7 @@ namespace medusa
             void applyStencil(const StencilState& next);
             void applyRaster(const RasterState& next);
             void applyLogicOp(LogicOperation next);
+            void applyColourMask(ColourMask next);
 
             PipelineState _current;
             std::stack<PipelineState> _stack;

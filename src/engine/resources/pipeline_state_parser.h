@@ -24,6 +24,7 @@ namespace medusa
     bool fromString(const std::string& s, PolygonMode& out);
     bool fromString(const std::string& s, LogicOperation& out);
     bool fromString(const std::string& s, FaceSelector& out);
+    bool fromString(const std::string& s, ColourMask& out);
 
     std::string lower(const std::string& s);
 
