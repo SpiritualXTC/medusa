@@ -98,6 +98,9 @@ ContextGL::ContextGL(std::shared_ptr<IConfig> config)
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glDebugMessageCallback(debugMessageCallback, this);
 
+    // Match GLM_FORCE_DEPTH_ZERO_TO_ONE: clip depth is 0..1, as in Vulkan/Metal
+    glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE);
+
     int major, minor;
     SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &major);
     SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minor);
