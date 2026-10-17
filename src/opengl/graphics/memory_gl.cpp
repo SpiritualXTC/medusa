@@ -90,7 +90,7 @@ bool MemoryGL::read(size_t offset, size_t size, void* ptr)
     glGetBufferSubData(_bufferType, offset, size, ptr);
     glBindBuffer(_bufferType, 0);
 
-    return false;
+    return true;
 }
 
 
