@@ -5,11 +5,13 @@
 
 #include <core/utilities/config_yaml.h>
 #include <core/utilities/logging.h>
-#include <core/utilities/timing.h>
+
 #include <engine/events.h>
 #include <engine/window.h>
 #include <engine/input/mouse.h>
 #include <engine/input/keyboard.h>
+#include <engine/utilities/timing.h>
+
 #include <opengl/context_gl.h>
 
 
