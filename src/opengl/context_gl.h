@@ -3,9 +3,7 @@
 #include <SDL.h>
 
 #include <medusa/engine_fwd.h>
-#include <medusa/engine/context.h>
-
-#include "window_gl.h"
+#include <engine/core/context.h>
 
 
 namespace medusa
@@ -14,14 +12,18 @@ namespace medusa
     {
         class PipelineStateGL;
 
-        class ContextGL : public IContext, public std::enable_shared_from_this<ContextGL>
+        class ContextGL : public Context, public std::enable_shared_from_this<ContextGL>
         {
         public:
-            ContextGL(std::shared_ptr<IConfig> config);
+            ContextGL();
             virtual ~ContextGL();
 
             // IContext
             std::shared_ptr<IWindow> window() override { return _window; }
+
+            // Context
+            uint32_t setup() override;
+            bool create(const std::shared_ptr<IConfig>& config, const std::shared_ptr<Window>& window) override;
 
             bool next() override;
             bool present() override;
@@ -35,17 +37,15 @@ namespace medusa
 
             // Factory
             std::shared_ptr<IMemory> createMemory(BufferType bufferType, BufferUsage usage) override;
-
-
             std::shared_ptr<IShader> createShader() override;
             std::shared_ptr<IDescriptor> createDescriptor() override;
-            //std::shared_ptr<IMesh> create_mesh() override;
             std::shared_ptr<ITexture> createTexture() override;
 
         private:
             SDL_GLContext _context = nullptr;
+            SDL_Window* _windowHandle = nullptr;
 
-            std::shared_ptr<WindowGL> _window;
+            std::shared_ptr<IWindow> _window;
 
             std::unordered_map<BufferType, ResourceIndex> _binding;
 

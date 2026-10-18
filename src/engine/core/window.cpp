@@ -2,9 +2,9 @@
 
 #include <iostream>
 
-
-
 #include <medusa/exception.h>
+#include <medusa/engine/config.h>
+
 #include <core/utilities/logging.h>
 
 
@@ -13,35 +13,27 @@ using namespace medusa;
 
 
 //
-Window::Window(uint32_t width, uint32_t height)
+Window::Window(std::shared_ptr<IConfig> config, uint32_t sdlPlatformFlag)
 {
+    // TODO: Validate the platform flag
 
-    /*
+    int width = config->value<int>("medusa.window.width", 800);
+    int height = config->value<int>("medusa.window.height", 600);
+
     // Create SDL Window
-    _window = SDL_CreateWindow("Medusa Test", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    _window = SDL_CreateWindow("Medusa Test", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, sdlPlatformFlag | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (_window == nullptr)
         throw MedusaError("Unable to Create SDL Window");
-    */
 }
 
 
 //
 Window::~Window()
 {
-    /*
     // Destroy SDL Window
     if (_window != nullptr)
         SDL_DestroyWindow(_window);
     _window = nullptr;
-    */
-}
-
-
-// Quit SDL
-void Window::close()
-{
-    // Terminate SDL
-    SDL_Quit();
 }
 
 
@@ -50,7 +42,6 @@ void Window::setTitle(const std::string& title)
 {
     SDL_SetWindowTitle(handle(), title.c_str());
 }
-
 
 
 // Handle Window Events
@@ -75,4 +66,16 @@ bool Window::handleEvents(const SDL_Event& evt)
     }
 
     return true;
+}
+
+
+//
+glm::ivec2 Window::getDisplaySize() const
+{
+    // Get the Drawable section of the window
+    int width = 0;
+    int height = 0;
+    SDL_GetWindowSizeInPixels(handle(), &width, &height);
+
+    return glm::ivec2(width, height);
 }

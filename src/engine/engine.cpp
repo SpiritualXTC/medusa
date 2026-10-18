@@ -2,17 +2,18 @@
 
 #include <medusa/app.h>
 #include <medusa/renderer/scene.h>
+#include <medusa/engine/window.h>
+#include <medusa/engine/context.h>
 
 #include <core/utilities/config_yaml.h>
 #include <core/utilities/logging.h>
 
+#include <engine/core/platform.h>
+
 #include <engine/events.h>
-#include <engine/window.h>
 #include <engine/input/mouse.h>
 #include <engine/input/keyboard.h>
 #include <engine/utilities/timing.h>
-
-#include <opengl/context_gl.h>
 
 
 using namespace medusa;
@@ -29,20 +30,24 @@ Engine::Engine()
     // Events
     _events = std::make_shared<Events>();
 
+    // Platform
+    // TODO: Better Selector. Load from config, and/or select best
+    _platform = std::make_shared<Platform>(PlatformBackend::OpenGL);
+
     // Timing
     auto timing = std::make_shared<Timing>();
     _timing = timing;
 
-    // Graphics context
-    _context = std::make_shared<opengl::ContextGL>(_config);
-    _window = _context->window();
+    // Window & Graphics context
+    auto [window, context] = _platform->createContext(_config);
+    _window = window;
+    _context = context;
 
     // Create Resource Database
     _assets = std::make_shared<AssetManager>(_context);
 
-    // compute context
-
     // Input Devices
+    // TODO: Enumerate via Platform
     _keyboard = std::make_shared<Keyboard>();
     _mouse = std::make_shared<Mouse>();
 

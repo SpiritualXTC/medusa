@@ -18,6 +18,7 @@ namespace medusa
 
     class IScene;
 
+    class Platform;
 
     /// <summary>
     ///
@@ -57,13 +58,14 @@ namespace medusa
         bool _running = false;
 
         std::shared_ptr<IConfig> _config;
-        std::shared_ptr<AssetManager> _assets;
 
         std::shared_ptr<ITiming> _timing;
 
+        std::shared_ptr<Platform> _platform;  // Abstraction? -- Should probably be only used internally by Engine anyway
         std::shared_ptr<Events> _events;
         std::shared_ptr<IWindow> _window;
         std::shared_ptr<IContext> _context;
+        std::shared_ptr<AssetManager> _assets;
 
         // Input :: Could be an array, as some of these are optional depending on the platform
         std::shared_ptr<Mouse> _mouse;

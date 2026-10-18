@@ -3,8 +3,9 @@
 #include <core/utilities/logging.h>
 
 #include <medusa/engine/context.h>
+#include <medusa/engine/window.h>
+
 #include <medusa/renderer/layer.h>
-#include <engine/window.h>
 
 using namespace medusa;
 
