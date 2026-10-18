@@ -27,6 +27,7 @@ namespace medusa
 
             bool next() override;
             bool present() override;
+            void resize(uint32_t width, uint32_t height) override;
 
             // Context States
             void setClearColour(float r, float g, float b, float a) override;

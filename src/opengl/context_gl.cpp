@@ -127,6 +127,13 @@ bool ContextGL::present()
 
 
 //
+void ContextGL::resize(uint32_t width, uint32_t height)
+{
+    // The default framebuffer follows the window, views set their own viewport
+}
+
+
+//
 void ContextGL::setClearColour(float r, float g, float b, float a)
 {
     glClearColor(r, g, b, a);

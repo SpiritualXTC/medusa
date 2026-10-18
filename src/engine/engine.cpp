@@ -62,6 +62,9 @@ Engine::Engine()
     // Register Window Events
     _window->onClose.connect([this](CloseEvent&) { this->quit(); });
 
+    // The context resizes first, so views see the updated backbuffer
+    _window->onResize.connect([this](ResizeEvent& e) { _context->resize(e.width, e.height); }, boost::signals2::at_front);
+
     // Register timing events [temp]
     // TODO: Replace with ITiming subscribe/unsubscribe once the interface exposes it
     timing->onSecond.connect([](int fps) { logging::debug("FPS: {0}", fps); });

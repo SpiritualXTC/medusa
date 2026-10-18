@@ -49,9 +49,11 @@ bool Window::handleEvents(const SDL_Event& evt)
 {
     if (evt.type == SDL_WINDOWEVENT)
     {
-        if (evt.window.event == SDL_WINDOWEVENT_RESIZED)
+        // SIZE_CHANGED also covers programmatic and DPI changes, data1/data2 are in points so query the pixel size
+        if (evt.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
         {
-            ResizeEvent e{ (uint32_t)evt.window.data1, (uint32_t)evt.window.data2 };
+            glm::ivec2 size = getDisplaySize();
+            ResizeEvent e{ (uint32_t)size.x, (uint32_t)size.y };
             onResize(e);
         }
         else

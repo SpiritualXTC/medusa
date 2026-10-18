@@ -33,6 +33,14 @@ namespace medusa
         virtual bool present() = 0;
 
 
+        /// <summary>
+        /// Called when the window's drawable area changes, before the views are resized
+        /// </summary>
+        /// <param name="width">Width in pixels</param>
+        /// <param name="height">Height in pixels</param>
+        virtual void resize(uint32_t width, uint32_t height) = 0;
+
+
 
         virtual void setClearColour(float r, float g, float b, float a) = 0;
         virtual void setClearDepth(float f) = 0;
