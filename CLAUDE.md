@@ -49,6 +49,10 @@ Key interfaces:
 
 Forward declarations for all graphics types are in `include/medusa/graphics_fwd.h`.
 
+### GPU Feature Compatibility
+
+Any GPU feature set proposal needs a compatibility check for OpenGL/Metal/Vulkan/ES 3.2, with appropriate alternative and/or fallbacks.
+
 ### Rendering Pipeline
 
 Rendering is organized as a hierarchy: `IScene → IView → ILayer → IPipeline → IPass`.
