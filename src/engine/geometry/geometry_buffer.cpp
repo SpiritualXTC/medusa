@@ -7,7 +7,6 @@
 #include <medusa/graphics/descriptor.h>
 #include <medusa/graphics/vertex.h>
 
-#include <core/utilities/uuid.h>
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/model.h>
 
@@ -177,18 +176,17 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
         v.materialIndex() += (uint32_t)materialsOffset;
 
     // Add textures to the manager
-    auto uuid = UUID();
-    for (auto& tex : textureData)
+    for (size_t i = 0; i < textureData.size(); ++i)
     {
         // TODO: Needs a name in the format of <model_name>/<texture_name>
-        textures->addTexture(UUID().getUUID(), tex);
+        textures->addTexture(std::format("{}/{}", name, i), textureData[i]);
     }
 
     // Copy Materials to Material Buffer [Name Hack.... does the material really need to be a map?]
-    for (auto& m : materialData)
+    for (size_t i = 0; i < materialData.size(); ++i)
     {
         // TODO: Needs a name in the format of <model_name>/<material_name>
-        materials->insert(UUID().getUUID(), m);
+        materials->insert(std::format("{}/{}", name, i), materialData[i]);
     }
 
     // Copy vertices to global buffer
