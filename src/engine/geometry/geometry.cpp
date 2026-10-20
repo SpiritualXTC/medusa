@@ -95,8 +95,17 @@ void Geometry::interleave(const VertexFormat& format, uint8_t* buffer) const
 //
 uint64_t Geometry::addTexture(const std::string& name, std::shared_ptr<ITexture> texture)
 {
+    // Materials may share a texture: reuse the one already added under this name
+    auto it = std::find(_textureNames.begin(), _textureNames.end(), name);
+    if (it != _textureNames.end())
+    {
+        logging::debug("Geometry: texture `{}` already added, reusing it", name);
+        return _textures[it - _textureNames.begin()]->handle();
+    }
+
     uint64_t insertIndex = _textures.size();
     _textures.push_back(texture);
+    _textureNames.push_back(name);
 
     return texture->handle();
 }
@@ -105,8 +114,21 @@ uint64_t Geometry::addTexture(const std::string& name, std::shared_ptr<ITexture>
 //
 uint64_t Geometry::addMaterial(const Material& material)
 {
+    // Unnamed materials are named by their slot
+    return addMaterial(std::format("mat_{}", _materials.size()), material);
+}
+
+
+//
+uint64_t Geometry::addMaterial(const std::string& name, const Material& material)
+{
+    // Still added: vertices reference materials by slot, so every material needs its own
+    if (std::find(_materialNames.begin(), _materialNames.end(), name) != _materialNames.end())
+        logging::warn("Geometry: duplicate material name `{}`, only the first can be found by name", name);
+
     uint64_t insertIndex = _materials.size();
     _materials.push_back(material);
+    _materialNames.push_back(name);
 
     return insertIndex;
 }

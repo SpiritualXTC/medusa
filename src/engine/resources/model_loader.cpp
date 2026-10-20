@@ -174,7 +174,7 @@ bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::sha
         }
 
         // Add material
-        auto idx = geometry->addMaterial(material);
+        auto idx = geometry->addMaterial(matName, material);
 
         // Map the material name -> index
         materialIndex.push_back(idx);

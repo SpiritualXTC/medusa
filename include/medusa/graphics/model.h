@@ -45,6 +45,10 @@ namespace medusa
         virtual const std::vector<std::shared_ptr<ITexture>>& getTextures() const = 0;
         virtual const std::vector<Material>& getMaterials() const = 0;
         virtual const std::vector<ModelData>& getModelData() const = 0;
+
+        // Names parallel getTextures() / getMaterials()
+        virtual const std::vector<std::string>& getTextureNames() const = 0;
+        virtual const std::vector<std::string>& getMaterialNames() const = 0;
     };
 
 } // end namespace medusa

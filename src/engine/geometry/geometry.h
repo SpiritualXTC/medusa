@@ -120,6 +120,14 @@ namespace medusa
         /// <summary>
         ///
         /// </summary>
+        /// <param name="name"></param>
+        /// <param name="material"></param>
+        /// <returns></returns>
+        uint64_t addMaterial(const std::string& name, const Material& material);
+
+        /// <summary>
+        ///
+        /// </summary>
         /// <param name="modelData"></param>
         /// <returns></returns>
         uint64_t addModelData(const ModelData& modelData);
@@ -127,6 +135,9 @@ namespace medusa
         const std::vector<std::shared_ptr<ITexture>>& getTextures() const { return _textures; }
         const std::vector<Material>& getMaterials() const { return _materials; }
         const std::vector<ModelData>& getModelData() const { return _modelData; }
+
+        const std::vector<std::string>& getTextureNames() const { return _textureNames; }
+        const std::vector<std::string>& getMaterialNames() const { return _materialNames; }
 
     private:
         size_t _vertices = 0;
@@ -137,6 +148,9 @@ namespace medusa
 
         std::vector<std::shared_ptr<ITexture>> _textures;
         std::vector<Material> _materials;
+
+        std::vector<std::string> _textureNames;
+        std::vector<std::string> _materialNames;
 
         std::vector<ModelData> _modelData;
     };

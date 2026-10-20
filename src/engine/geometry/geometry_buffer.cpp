@@ -12,6 +12,8 @@
 
 #include <engine/resources/texture_manager.h>
 
+#include <core/utilities/logging.h>
+
 
 using namespace medusa;
 
@@ -165,6 +167,8 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
     auto& modelData = model->getModelData();
     auto& textureData = model->getTextures();
     auto& materialData = model->getMaterials();
+    auto& textureNames = model->getTextureNames();
+    auto& materialNames = model->getMaterialNames();
 
     // Get the Offsets
     size_t vertexOffset = _vertices->elements();
@@ -177,16 +181,16 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
 
     // Add textures to the manager
     for (size_t i = 0; i < textureData.size(); ++i)
-    {
-        // TODO: Needs a name in the format of <model_name>/<texture_name>
-        textures->addTexture(std::format("{}/{}", name, i), textureData[i]);
-    }
+        textures->addTexture(std::format("{}/{}", name, textureNames[i]), textureData[i]);
 
-    // Copy Materials to Material Buffer [Name Hack.... does the material really need to be a map?]
+    // Copy Materials to Material Buffer [does the material really need to be a map?]
     for (size_t i = 0; i < materialData.size(); ++i)
     {
-        // TODO: Needs a name in the format of <model_name>/<material_name>
-        materials->insert(std::format("{}/{}", name, i), materialData[i]);
+        std::string materialName = std::format("{}/{}", name, materialNames[i]);
+        if (materials->index(materialName) != (size_t)-1)
+            logging::warn("GeometryBuffer: duplicate material name `{}`, only the first can be found by name", materialName);
+
+        materials->insert(materialName, materialData[i]);
     }
 
     // Copy vertices to global buffer
