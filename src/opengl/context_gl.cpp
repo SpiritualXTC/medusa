@@ -14,7 +14,7 @@
 #include "graphics/memory_gl.h"
 
 #include "graphics/shader_gl.h"
-#include "graphics/descriptor_gl.h"
+#include "graphics/vertex_input_gl.h"
 #include "graphics/texture_gl.h"
 #include "graphics/pipeline_state_gl.h"
 
@@ -187,11 +187,11 @@ std::shared_ptr<IMemory> ContextGL::createMemory(BufferType bufferType, BufferUs
 
 
 //
-std::shared_ptr<IDescriptor> ContextGL::createDescriptor()
+std::shared_ptr<IVertexInput> ContextGL::createVertexInput()
 {
-    auto descriptor = std::make_shared<DescriptorGL>();
+    auto vertexInput = std::make_shared<VertexInputGL>();
 
-    return descriptor;
+    return vertexInput;
 }
 
 

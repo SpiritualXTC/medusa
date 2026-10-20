@@ -67,7 +67,7 @@ namespace medusa
         ///
         /// </summary>
         /// <returns></returns>
-        virtual std::shared_ptr<IDescriptor> createDescriptor() = 0;
+        virtual std::shared_ptr<IVertexInput> createVertexInput() = 0;
 
 
 

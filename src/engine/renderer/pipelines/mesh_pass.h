@@ -22,11 +22,11 @@ namespace medusa
         bool render() override;
 
         inline std::shared_ptr<GeometryInstance> instance() { return _instance; }
-        inline std::shared_ptr<IDescriptor> descriptor() { return _descriptor; }
+        inline std::shared_ptr<IVertexInput> vertexInput() { return _vertexInput; }
 
     private:
         std::shared_ptr<GeometryInstance> _instance;
-        std::shared_ptr<IDescriptor> _descriptor;
+        std::shared_ptr<IVertexInput> _vertexInput;
     };
 
 }

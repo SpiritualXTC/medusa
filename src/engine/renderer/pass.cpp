@@ -3,7 +3,7 @@
 #include <core/utilities/logging.h>
 
 #include <medusa/graphics/shader.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 
 using namespace medusa;
 
@@ -29,7 +29,7 @@ bool Pass::render()
 
 
 //
-bool Pass::validate(const std::shared_ptr<IDescriptor>& descriptor) const
+bool Pass::validate(const std::shared_ptr<IVertexInput>& vertexInput) const
 {
     // TODO: May move validate() to IShader, and provide a base Shader.h/.cpp
     bool provided = true;
@@ -38,9 +38,9 @@ bool Pass::validate(const std::shared_ptr<IDescriptor>& descriptor) const
     {
         int32_t location = _shader->attributeLocation(input);
 
-        if (location < 0 || !descriptor->hasAttribute((uint32_t)location))
+        if (location < 0 || !vertexInput->hasAttribute((uint32_t)location))
         {
-            logging::warn("Shader input `{}` is not provided by the descriptor", input);
+            logging::warn("Shader input `{}` is not provided by the vertex input", input);
             provided = false;
         }
     }

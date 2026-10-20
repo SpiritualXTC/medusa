@@ -1,4 +1,4 @@
-#include "descriptor_gl.h"
+#include "vertex_input_gl.h"
 
 #include <format>
 
@@ -24,20 +24,20 @@ static void vertexAttribFormat(GLuint vao, GLuint index, const DType& dtype, uin
 
 
 //
-DescriptorGL::DescriptorGL()
+VertexInputGL::VertexInputGL()
 {
     glCreateVertexArrays(1, &_vao);
 }
 
 
 //
-DescriptorGL::~DescriptorGL()
+VertexInputGL::~VertexInputGL()
 {
 }
 
 
 //
-bool DescriptorGL::addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor)
+bool VertexInputGL::addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor)
 {
     glVertexArrayVertexBuffer(_vao, slot, (GLHandle)(uintptr_t)buffer->handle(), 0, format.stride());
     glVertexArrayBindingDivisor(_vao, slot, divisor);
@@ -58,7 +58,7 @@ bool DescriptorGL::addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>
 
 
 //
-bool DescriptorGL::setIndexBuffer(const std::shared_ptr<IMemory>& buffer)
+bool VertexInputGL::setIndexBuffer(const std::shared_ptr<IMemory>& buffer)
 {
     glVertexArrayElementBuffer(_vao, (GLHandle)(uintptr_t)buffer->handle());
 
@@ -69,14 +69,14 @@ bool DescriptorGL::setIndexBuffer(const std::shared_ptr<IMemory>& buffer)
 
 
 //
-bool DescriptorGL::hasAttribute(uint32_t location) const
+bool VertexInputGL::hasAttribute(uint32_t location) const
 {
     return _locations.count(location) > 0;
 }
 
 
 //
-bool DescriptorGL::bind()
+bool VertexInputGL::bind()
 {
     glBindVertexArray(_vao);
 
@@ -85,7 +85,7 @@ bool DescriptorGL::bind()
 
 
 //
-bool DescriptorGL::unbind()
+bool VertexInputGL::unbind()
 {
     glBindVertexArray(0);
 
@@ -94,7 +94,7 @@ bool DescriptorGL::unbind()
 
 
 //
-bool DescriptorGL::render(PrimitiveType primitiveType, size_t vertices, size_t indices, size_t instances)
+bool VertexInputGL::render(PrimitiveType primitiveType, size_t vertices, size_t indices, size_t instances)
 {
     GLenum pt = mapEnum(primitiveType);
 
@@ -112,7 +112,7 @@ bool DescriptorGL::render(PrimitiveType primitiveType, size_t vertices, size_t i
 
 
 //
-bool DescriptorGL::renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect)
+bool VertexInputGL::renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect)
 {
     GLenum pt = mapEnum(primitiveType);
 

@@ -4,7 +4,7 @@
 #include <set>
 
 #include <medusa/graphics/enum.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 
 #include <opengl/gl.h>
 
@@ -13,11 +13,11 @@ namespace medusa
 {
     namespace opengl
     {
-        class DescriptorGL : public IDescriptor
+        class VertexInputGL : public IVertexInput
         {
         public:
-            DescriptorGL();
-            virtual ~DescriptorGL();
+            VertexInputGL();
+            virtual ~VertexInputGL();
 
             bool addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor = 0) override;
 

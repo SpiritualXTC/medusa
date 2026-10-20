@@ -21,11 +21,11 @@ namespace medusa
         bool render() override;
 
         inline std::shared_ptr<TextBuffer> text() { return _text; }
-        inline std::shared_ptr<IDescriptor> descriptor() { return _descriptor; }
+        inline std::shared_ptr<IVertexInput> vertexInput() { return _vertexInput; }
 
     private:
         std::shared_ptr<TextBuffer> _text;
-        std::shared_ptr<IDescriptor> _descriptor;
+        std::shared_ptr<IVertexInput> _vertexInput;
     };
 
 }

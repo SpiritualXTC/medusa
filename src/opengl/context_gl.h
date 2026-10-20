@@ -39,7 +39,7 @@ namespace medusa
             // Factory
             std::shared_ptr<IMemory> createMemory(BufferType bufferType, BufferUsage usage) override;
             std::shared_ptr<IShader> createShader() override;
-            std::shared_ptr<IDescriptor> createDescriptor() override;
+            std::shared_ptr<IVertexInput> createVertexInput() override;
             std::shared_ptr<ITexture> createTexture() override;
 
         private:

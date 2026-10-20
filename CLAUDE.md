@@ -41,11 +41,11 @@ Public headers live under `include/medusa/`; implementation under `src/`. Both `
 All graphics concepts are defined as pure interfaces in `include/medusa/graphics/`. The OpenGL implementations live in `src/opengl/graphics/`. Adding a new backend means implementing these interfaces and a new `IContext`.
 
 Key interfaces:
-- `IContext` (`src/opengl/context_gl.h`) — device; creates shaders, textures, GPU memory, descriptors
+- `IContext` (`src/opengl/context_gl.h`) — device; creates shaders, textures, GPU memory, vertex inputs
 - `IShader` / `ShaderGL` — GLSL program
 - `ITexture` / `TextureGL` — 2D textures with filtering, wrapping, swizzle, bindless handles
 - `IMemory` / `MemoryGL` — typed GPU buffer (Uniform, ShaderStorage, Array, ElementArray, etc.)
-- `IDescriptor` / `DescriptorGL` — VAO, describes vertex layout to a shader
+- `IVertexInput` / `VertexInputGL` — VAO; vertex buffers per slot (with format and divisor) plus the index buffer
 
 Forward declarations for all graphics types are in `include/medusa/graphics_fwd.h`.
 

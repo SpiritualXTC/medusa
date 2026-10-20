@@ -1,7 +1,7 @@
 #include "mesh_pass.h"
 
 #include <medusa/graphics/shader.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
 #include <medusa/graphics/vertex.h>
 
@@ -20,11 +20,11 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     auto instanceMap = _instance->instanceMap();
 
-    _descriptor = _instance->geometryBuffer()->createDescriptor();
+    _vertexInput = _instance->geometryBuffer()->createVertexInput();
 
-    _descriptor->addVertexBuffer(1, instanceMap->memory(), TransformInstance::format(), 1);
+    _vertexInput->addVertexBuffer(1, instanceMap->memory(), TransformInstance::format(), 1);
 
-    validate(_descriptor);
+    validate(_vertexInput);
 }
 
 
@@ -42,7 +42,7 @@ bool MeshPass::render()
     s->bind();
 
     // One call to render them all
-    _descriptor->renderIndirect(PrimitiveType::Triangles, _instance->indirect());
+    _vertexInput->renderIndirect(PrimitiveType::Triangles, _instance->indirect());
 
     s->unbind();
 

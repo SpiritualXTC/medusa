@@ -14,7 +14,7 @@ namespace medusa
     class IShader;
     class IModel;
 
-    class IDescriptor;
+    class IVertexInput;
     class ITexture;
 
     class VertexFormat;

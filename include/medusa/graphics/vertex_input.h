@@ -21,11 +21,11 @@ namespace medusa
     };
 
 
-    class IDescriptor
+    class IVertexInput
     {
     public:
-        IDescriptor() {}
-        virtual ~IDescriptor() {}
+        IVertexInput() {}
+        virtual ~IVertexInput() {}
 
 
         /// <summary>

@@ -2,7 +2,7 @@
 
 #include <medusa/engine/context.h>
 #include <medusa/graphics/font.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
 
 using namespace medusa;
@@ -28,11 +28,11 @@ TextBuffer::~TextBuffer()
 
 
 //
-std::shared_ptr<IDescriptor> TextBuffer::createDescriptor()
+std::shared_ptr<IVertexInput> TextBuffer::createVertexInput()
 {
     auto context = _context.lock();
 
-    return context->createDescriptor();
+    return context->createVertexInput();
 }
 
 

@@ -3,7 +3,7 @@
 
 #include <medusa/graphics/font.h>
 #include <medusa/graphics/shader.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
 
 using namespace medusa;
@@ -24,7 +24,7 @@ TextPass::TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> 
     shader->bindBuffer("Texts", _text->texts());
     shader->bindBuffer("Characters", _text->characters());
 
-    _descriptor = _text->createDescriptor();
+    _vertexInput = _text->createVertexInput();
 }
 
 
@@ -47,7 +47,7 @@ bool TextPass::render()
     s->bind();
 
     // One call to render them all (6 vertices per character)
-    _descriptor->render(PrimitiveType::Triangles, characters * 6);
+    _vertexInput->render(PrimitiveType::Triangles, characters * 6);
 
     s->unbind();
 

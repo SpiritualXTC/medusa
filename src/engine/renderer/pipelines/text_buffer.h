@@ -47,7 +47,7 @@ namespace medusa
         virtual bool update() = 0;
 
         // Attribute-less, characters are read from the SSBO by gl_VertexID
-        std::shared_ptr<IDescriptor> createDescriptor();
+        std::shared_ptr<IVertexInput> createVertexInput();
 
 
         inline std::shared_ptr<IFont> font() { return _font; }

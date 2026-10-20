@@ -4,7 +4,7 @@
 #include <medusa/graphics/containers.h>
 
 #include <medusa/graphics.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/vertex.h>
 
 #include <engine/geometry/geometry.h>
@@ -228,12 +228,12 @@ std::shared_ptr<MeshReference> GeometryBuffer::referenceMesh(const std::string& 
 
 
 //
-std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
+std::shared_ptr<IVertexInput> GeometryBuffer::createVertexInput()
 {
     // TODO: This should be combine a few "pipeline" related things
     auto context = _context.lock();
 
-    std::shared_ptr<IDescriptor> desc = context->createDescriptor();
+    std::shared_ptr<IVertexInput> desc = context->createVertexInput();
 
     desc->addVertexBuffer(0, _vertices->memory(), ModelVertex::format());
     desc->setIndexBuffer(_indices->memory());
