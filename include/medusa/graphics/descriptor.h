@@ -5,6 +5,7 @@
 #include <medusa/graphics_fwd.h>
 
 #include <medusa/graphics/enum.h>
+#include <medusa/graphics/memory.h>
 #include <medusa/graphics/shader.h>
 
 
@@ -28,14 +29,14 @@ namespace medusa
 
 
         /// <summary>
-        /// Describe one attribute of the currently bound buffer. divisor = 1 for per-instance data
+        /// Use the buffer at this slot as vertex input, with every attribute of the format at its layout location. divisor = 1 for per-instance data
         /// </summary>
-        virtual bool addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor = 0) = 0;
+        virtual bool addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor = 0) = 0;
 
         /// <summary>
-        /// Describe every attribute of the format, at its layout location, from the currently bound buffer. divisor = 1 for per-instance data
+        /// Index buffer (uint32 indices) used by render() and renderIndirect()
         /// </summary>
-        virtual bool addVertexFormat(const VertexFormat& format, uint32_t divisor = 0) = 0;
+        virtual bool setIndexBuffer(const std::shared_ptr<IMemory>& buffer) = 0;
 
         /// <summary>
         /// True if an attribute has been added at this location

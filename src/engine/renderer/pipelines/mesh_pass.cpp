@@ -22,11 +22,7 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     _descriptor = _instance->geometryBuffer()->createDescriptor();
 
-    _descriptor->bind();
-    instanceMap->bind();
-    _descriptor->addVertexFormat(TransformInstance::format(), 1);
-    _descriptor->unbind();
-    instanceMap->unbind();
+    _descriptor->addVertexBuffer(1, instanceMap->memory(), TransformInstance::format(), 1);
 
     validate(_descriptor);
 }

@@ -11,23 +11,22 @@ using namespace medusa;
 using namespace medusa::opengl;
 
 
-// Integer types use glVertexAttribIPointer so values reach `in int`/`in uint` shader inputs unconverted.
-// NOTE: glVertexAttribIPointer requires OpenGL 3.0 / OpenGL ES 3.0; OpenGL ES 2.0 does not support integer vertex attributes.
-static void vertexAttribPointer(GLuint index, const DType& dtype, uint32_t stride, size_t offset)
+// Integer types use glVertexArrayAttribIFormat so values reach `in int`/`in uint` shader inputs unconverted.
+static void vertexAttribFormat(GLuint vao, GLuint index, const DType& dtype, uint32_t offset)
 {
     GLenum dt = mapEnum(dtype);
 
     if (dtype.component() == ComponentType::Float)
-        glVertexAttribPointer(index, (GLint)dtype.elements(), dt, GL_FALSE, stride, (void*)offset);
+        glVertexArrayAttribFormat(vao, index, (GLint)dtype.elements(), dt, GL_FALSE, offset);
     else
-        glVertexAttribIPointer(index, (GLint)dtype.elements(), dt, stride, (void*)offset);
+        glVertexArrayAttribIFormat(vao, index, (GLint)dtype.elements(), dt, offset);
 }
 
 
 //
 DescriptorGL::DescriptorGL()
 {
-    glGenVertexArrays(1, &_vao);
+    glCreateVertexArrays(1, &_vao);
 }
 
 
@@ -38,28 +37,32 @@ DescriptorGL::~DescriptorGL()
 
 
 //
-bool DescriptorGL::addAttribute(const DType& dtype, uint32_t stride, uint32_t offset, uint32_t location, uint32_t divisor)
+bool DescriptorGL::addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor)
 {
-    vertexAttribPointer(location, dtype, stride, offset);
-    glEnableVertexAttribArray(location);
+    glVertexArrayVertexBuffer(_vao, slot, (GLHandle)(uintptr_t)buffer->handle(), 0, format.stride());
+    glVertexArrayBindingDivisor(_vao, slot, divisor);
 
-    if (divisor)
-        glVertexAttribDivisor(location, divisor);
+    for (auto& a : format.attributes())
+    {
+        vertexAttribFormat(_vao, a.location, a.dtype, a.offset);
+        glVertexArrayAttribBinding(_vao, a.location, slot);
+        glEnableVertexArrayAttrib(_vao, a.location);
+
+        _locations.insert(a.location);
+    }
 
     getCheckError();
-
-    _locations.insert(location);
 
     return true;
 }
 
 
 //
-bool DescriptorGL::addVertexFormat(const VertexFormat& format, uint32_t divisor)
+bool DescriptorGL::setIndexBuffer(const std::shared_ptr<IMemory>& buffer)
 {
-    // TODO: Should be in a base class
-    for (auto& a : format.attributes())
-        addAttribute(a.dtype, format.stride(), a.offset, a.location, divisor);
+    glVertexArrayElementBuffer(_vao, (GLHandle)(uintptr_t)buffer->handle());
+
+    getCheckError();
 
     return true;
 }
