@@ -26,8 +26,7 @@ TextureManager::~TextureManager()
 //
 bool TextureManager::hasTexture(const std::string& name)
 {
-    return _textures.find(name) == _textures.end();
-    ;
+    return _textures.find(name) != _textures.end();
 }
 
 
