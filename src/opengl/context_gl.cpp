@@ -17,7 +17,7 @@
 #include "graphics/vertex_input_gl.h"
 #include "graphics/graphics_pipeline_gl.h"
 #include "graphics/texture_gl.h"
-#include "graphics/pipeline_state_gl.h"
+#include "graphics/pipeline_state_stack_gl.h"
 
 
 using namespace medusa;
@@ -33,7 +33,7 @@ void APIENTRY debugMessageCallback(GLenum source, GLenum type, GLuint id, GLenum
 //
 ContextGL::ContextGL()
 {
-    _pipelineState = std::make_shared<PipelineStateGL>();
+    _pipelineStateStack = std::make_shared<PipelineStateStackGL>();
 }
 
 
@@ -199,7 +199,7 @@ std::shared_ptr<IVertexInput> ContextGL::createVertexInput()
 //
 std::shared_ptr<IGraphicsPipeline> ContextGL::createGraphicsPipeline(const GraphicsPipelineDesc& desc)
 {
-    auto pipeline = std::make_shared<GraphicsPipelineGL>(desc, _pipelineState);
+    auto pipeline = std::make_shared<GraphicsPipelineGL>(desc, _pipelineStateStack);
 
     return pipeline;
 }

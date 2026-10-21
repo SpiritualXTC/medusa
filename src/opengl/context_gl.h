@@ -10,7 +10,7 @@ namespace medusa
 {
     namespace opengl
     {
-        class PipelineStateGL;
+        class PipelineStateStackGL;
 
         class ContextGL : public Context, public std::enable_shared_from_this<ContextGL>
         {
@@ -51,7 +51,7 @@ namespace medusa
 
             std::unordered_map<BufferType, ResourceIndex> _binding;
 
-            std::shared_ptr<PipelineStateGL> _pipelineState;
+            std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
         };
     }
 }

@@ -1,4 +1,4 @@
-// src/opengl/pipeline_state_gl.h
+// src/opengl/graphics/pipeline_state_stack_gl.h
 #pragma once
 
 #include <medusa/medusa.h>
@@ -18,11 +18,11 @@ namespace medusa
         /// push() saves the current state onto an internal stack.
         /// pop() restores the most recently pushed state and applies it.
         /// </summary>
-        class PipelineStateGL
+        class PipelineStateStackGL
         {
         public:
-            PipelineStateGL();
-            ~PipelineStateGL();
+            PipelineStateStackGL();
+            ~PipelineStateStackGL();
 
             /// <summary>
             /// Diffs state against the internal cache and issues the minimum

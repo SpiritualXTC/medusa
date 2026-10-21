@@ -1,17 +1,17 @@
 #include "graphics_pipeline_gl.h"
 
 #include <opengl/graphics/shader_gl.h>
-#include <opengl/graphics/pipeline_state_gl.h>
+#include <opengl/graphics/pipeline_state_stack_gl.h>
 
 using namespace medusa;
 using namespace medusa::opengl;
 
 
 //
-GraphicsPipelineGL::GraphicsPipelineGL(const GraphicsPipelineDesc& desc, std::shared_ptr<PipelineStateGL> pipelineStateGL)
+GraphicsPipelineGL::GraphicsPipelineGL(const GraphicsPipelineDesc& desc, std::shared_ptr<PipelineStateStackGL> pipelineStateStack)
     : _desc(desc)
     , _shaderGL(std::static_pointer_cast<ShaderGL>(desc.shader))
-    , _pipelineStateGL(pipelineStateGL)
+    , _pipelineStateStack(pipelineStateStack)
 {
     if (!_shaderGL)
         throw MedusaError("Invalid Shader");
@@ -29,8 +29,8 @@ bool GraphicsPipelineGL::bind()
 {
     _shaderGL->bind();
 
-    _pipelineStateGL->push();
-    _pipelineStateGL->apply(_desc.state);
+    _pipelineStateStack->push();
+    _pipelineStateStack->apply(_desc.state);
     return true;
 }
 
@@ -38,7 +38,7 @@ bool GraphicsPipelineGL::bind()
 //
 bool GraphicsPipelineGL::unbind()
 {
-    _pipelineStateGL->pop();
+    _pipelineStateStack->pop();
 
     _shaderGL->unbind();
     return true;

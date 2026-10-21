@@ -9,7 +9,7 @@ namespace medusa
 {
     namespace opengl
     {
-        class PipelineStateGL;
+        class PipelineStateStackGL;
         class ShaderGL;
 
         /// <summary>
@@ -18,7 +18,7 @@ namespace medusa
         class GraphicsPipelineGL : public IGraphicsPipeline
         {
         public:
-            GraphicsPipelineGL(const GraphicsPipelineDesc& desc, std::shared_ptr<PipelineStateGL> pipelineStateGL);
+            GraphicsPipelineGL(const GraphicsPipelineDesc& desc, std::shared_ptr<PipelineStateStackGL> pipelineStateStack);
             virtual ~GraphicsPipelineGL();
 
             const std::shared_ptr<IShader>& shader() const override { return _desc.shader; }
@@ -32,7 +32,7 @@ namespace medusa
             GraphicsPipelineDesc _desc;
 
             std::shared_ptr<ShaderGL> _shaderGL;
-            std::shared_ptr<PipelineStateGL> _pipelineStateGL;
+            std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
         };
     }
 }

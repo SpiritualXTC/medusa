@@ -1,4 +1,4 @@
-#include "pipeline_state_gl.h"
+#include "pipeline_state_stack_gl.h"
 
 #include <core/utilities/logging.h>
 
@@ -8,14 +8,14 @@ using namespace medusa;
 using namespace medusa::opengl;
 
 
-PipelineStateGL::PipelineStateGL()
+PipelineStateStackGL::PipelineStateStackGL()
 {
     // Reasonable defaults
     _current = PipelineState();
 }
 
 
-PipelineStateGL::~PipelineStateGL()
+PipelineStateStackGL::~PipelineStateStackGL()
 {
 }
 
@@ -24,16 +24,16 @@ PipelineStateGL::~PipelineStateGL()
 // Stack
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::push()
+void PipelineStateStackGL::push()
 {
     _stack.push(_current);
 }
 
 
-void PipelineStateGL::pop()
+void PipelineStateStackGL::pop()
 {
     if (_stack.empty())
-        throw MedusaError("PipelineStateGL::pop() called on an empty stack");
+        throw MedusaError("PipelineStateStackGL::pop() called on an empty stack");
 
     apply(_stack.top());
     _stack.pop();
@@ -44,7 +44,7 @@ void PipelineStateGL::pop()
 // Public
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::apply(const PipelineState& next)
+void PipelineStateStackGL::apply(const PipelineState& next)
 {
     applyCapabilities(next);
     applyBlend(next.blend());
@@ -62,7 +62,7 @@ void PipelineStateGL::apply(const PipelineState& next)
 // Capability
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyCapabilities(const PipelineState& next)
+void PipelineStateStackGL::applyCapabilities(const PipelineState& next)
 {
     static constexpr Capability kAllCapabilities[] = {
         Capability::Blend,
@@ -112,7 +112,7 @@ void PipelineStateGL::applyCapabilities(const PipelineState& next)
 // Blend
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyBlend(const BlendState& next)
+void PipelineStateStackGL::applyBlend(const BlendState& next)
 {
     const BlendState& cur = _current.blend();
 
@@ -143,7 +143,7 @@ void PipelineStateGL::applyBlend(const BlendState& next)
 // Depth
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyDepth(const DepthState& next)
+void PipelineStateStackGL::applyDepth(const DepthState& next)
 {
     const DepthState& cur = _current.depth();
 
@@ -171,7 +171,7 @@ void PipelineStateGL::applyDepth(const DepthState& next)
 // Stencil
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyStencil(const StencilState& next)
+void PipelineStateStackGL::applyStencil(const StencilState& next)
 {
     const StencilState& cur = _current.stencil();
 
@@ -231,7 +231,7 @@ void PipelineStateGL::applyStencil(const StencilState& next)
 // Rasterisation
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyRaster(const RasterState& next)
+void PipelineStateStackGL::applyRaster(const RasterState& next)
 {
     const RasterState& cur = _current.raster();
 
@@ -278,7 +278,7 @@ void PipelineStateGL::applyRaster(const RasterState& next)
 // Logic operation
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyLogicOp(LogicOperation next)
+void PipelineStateStackGL::applyLogicOp(LogicOperation next)
 {
     if (_current.logicOp() == next)
         return;
@@ -292,7 +292,7 @@ void PipelineStateGL::applyLogicOp(LogicOperation next)
 // Colour write mask
 // ---------------------------------------------------------------------------
 
-void PipelineStateGL::applyColourMask(ColourMask next)
+void PipelineStateStackGL::applyColourMask(ColourMask next)
 {
     if (_current.colourMask() == next)
         return;
