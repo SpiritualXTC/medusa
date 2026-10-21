@@ -15,6 +15,7 @@
 
 #include "graphics/shader_gl.h"
 #include "graphics/vertex_input_gl.h"
+#include "graphics/graphics_pipeline_gl.h"
 #include "graphics/texture_gl.h"
 #include "graphics/pipeline_state_gl.h"
 
@@ -164,7 +165,7 @@ void ContextGL::setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t hei
 //
 std::shared_ptr<IShader> ContextGL::createShader()
 {
-    auto shader = std::make_shared<ShaderGL>(_pipelineState);
+    auto shader = std::make_shared<ShaderGL>();
 
     return shader;
 }
@@ -192,6 +193,15 @@ std::shared_ptr<IVertexInput> ContextGL::createVertexInput()
     auto vertexInput = std::make_shared<VertexInputGL>();
 
     return vertexInput;
+}
+
+
+//
+std::shared_ptr<IGraphicsPipeline> ContextGL::createGraphicsPipeline(const GraphicsPipelineDesc& desc)
+{
+    auto pipeline = std::make_shared<GraphicsPipelineGL>(desc, _pipelineState);
+
+    return pipeline;
 }
 
 

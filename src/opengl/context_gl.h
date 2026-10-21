@@ -40,6 +40,7 @@ namespace medusa
             std::shared_ptr<IMemory> createMemory(BufferType bufferType, BufferUsage usage) override;
             std::shared_ptr<IShader> createShader() override;
             std::shared_ptr<IVertexInput> createVertexInput() override;
+            std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) override;
             std::shared_ptr<ITexture> createTexture() override;
 
         private:

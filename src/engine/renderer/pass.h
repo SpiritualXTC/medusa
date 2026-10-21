@@ -1,6 +1,9 @@
 #pragma once
 
+#include <medusa/engine_fwd.h>
+#include <medusa/graphics_fwd.h>
 #include <medusa/renderer/pass.h>
+#include <medusa/renderer/pipeline_state.h>
 #include <medusa/renderer/renderable.h>
 
 
@@ -9,20 +12,29 @@ namespace medusa
     class Pass : public IPass
     {
     public:
-        Pass(std::shared_ptr<IShader> shader);
+        Pass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state);
         virtual ~Pass();
 
         bool render() override;
 
-        const inline std::shared_ptr<IShader> shader() override { return _shader; }
+        const inline std::shared_ptr<IGraphicsPipeline> pipeline() override { return _pipeline; }
 
     protected:
+        inline const std::shared_ptr<IShader>& shader() const { return _shader; }
+
+        // Creates the pipeline from the shader, state and the pass's vertex input, then validates it
+        bool createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology);
+
         // Logs a warning for each shader input the vertex input does not provide.
         // Returns true if every input is provided.
-        bool validate(const std::shared_ptr<IVertexInput>& vertexInput) const;
+        bool validate() const;
 
     private:
+        std::shared_ptr<IContext> _context;
         std::shared_ptr<IShader> _shader;
+        PipelineState _state;
+
+        std::shared_ptr<IGraphicsPipeline> _pipeline;
     };
 
 }

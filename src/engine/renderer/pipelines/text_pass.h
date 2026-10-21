@@ -15,7 +15,7 @@ namespace medusa
     class TextPass : public Pass
     {
     public:
-        TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
+        TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
         virtual ~TextPass();
 
         bool render() override;

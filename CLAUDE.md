@@ -57,13 +57,13 @@ Any GPU feature set proposal needs a compatibility check for OpenGL/Metal/Vulkan
 
 Rendering is organized as a hierarchy: `IScene → IView → ILayer → IPipeline → IPass`.
 
-- **IPass** — links a shader to a `PipelineState` (blend, depth, stencil, raster) and a descriptor; issues draw calls
+- **IPass** — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; issues draw calls
 - **IPipeline** — owns one or more passes; manages transform/material GPU buffers
 - **ILayer** — groups pipelines for a logical render layer (world, UI, HUD, etc.)
 - **IView** — a viewport with a camera; contains layers
 - **IScene** — top-level; manages views and owns the scene graph
 
-`PipelineState` is the large value-type in `include/medusa/renderer/pipeline_state.h`; it is parsed from YAML shader entries in `data/assets.yaml` by `PipelineStateParser`.
+`PipelineState` is the large value-type in `include/medusa/renderer/pipeline_state.h`. Pipelines (and their state) are defined in code by the view or pass that uses them, not in YAML. `PipelineStateParser` (key/value strings → `PipelineState`) is kept but currently unused.
 
 ### Asset Management
 
@@ -71,7 +71,7 @@ Rendering is organized as a hierarchy: `IScene → IView → ILayer → IPipelin
 
 | Loader | Library | Asset type |
 |---|---|---|
-| `ShaderLoader` | — | GLSL + YAML pipeline state |
+| `ShaderLoader` | — | GLSL stages |
 | `TextureLoader` | SDL2_image | PNG/JPG → `ITexture` |
 | `ModelLoader` | assimp | OBJ/MTL → `IModel` |
 | `FontLoader` | FreeType + msdfgen | TTF → per-glyph MSDF textures |

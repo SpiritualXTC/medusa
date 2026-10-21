@@ -11,12 +11,10 @@ namespace medusa
 {
     namespace opengl
     {
-        class PipelineStateGL;
-
         class ShaderGL : public IShader
         {
         public:
-            ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL);
+            ShaderGL();
             virtual ~ShaderGL();
 
             bool attachShader(ShaderType shaderType, const std::string& filepath) override;
@@ -26,8 +24,8 @@ namespace medusa
             const inline GLHandle handle() const { return _handle; }
 
 
-            bool bind() override;
-            bool unbind() override;
+            bool bind();
+            bool unbind();
 
 
 
@@ -119,8 +117,6 @@ namespace medusa
 
         private:
             GLHandle _handle = 0;
-
-            std::shared_ptr<PipelineStateGL> _pipelineStateGL;
         };
     }
 }

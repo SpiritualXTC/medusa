@@ -1,5 +1,6 @@
 #include "mesh_pass.h"
 
+#include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
@@ -11,8 +12,8 @@ using namespace medusa;
 
 
 //
-MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInstance> instance)
-    : Pass(shader)
+MeshPass::MeshPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance)
+    : Pass(context, shader, state)
     , _instance(instance)
 {
     if (!_instance)
@@ -24,7 +25,7 @@ MeshPass::MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInst
 
     _vertexInput->addVertexBuffer(1, instanceMap->memory(), TransformInstance::format(), 1);
 
-    validate(_vertexInput);
+    createPipeline(_vertexInput, PrimitiveType::Triangles);
 }
 
 
@@ -37,14 +38,14 @@ MeshPass::~MeshPass()
 //
 bool MeshPass::render()
 {
-    auto s = shader();
+    auto p = pipeline();
 
-    s->bind();
+    p->bind();
 
     // One call to render them all
-    _vertexInput->renderIndirect(PrimitiveType::Triangles, _instance->indirect());
+    _vertexInput->renderIndirect(p->topology(), _instance->indirect());
 
-    s->unbind();
+    p->unbind();
 
     return true;
 }

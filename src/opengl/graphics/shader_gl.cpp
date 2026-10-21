@@ -7,7 +7,6 @@
 #include <core/utilities/logging.h>
 
 #include <opengl/gl.h>
-#include <opengl/graphics/pipeline_state_gl.h>
 
 using namespace medusa;
 using namespace medusa::opengl;
@@ -85,8 +84,7 @@ public:
 
 
 //
-ShaderGL::ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL)
-    : _pipelineStateGL(pipelineStateGL)
+ShaderGL::ShaderGL()
 {
     _handle = glCreateProgram();
 }
@@ -296,9 +294,6 @@ bool ShaderGL::bind()
 
     glUseProgram(_handle);
     opengl::getCheckError("Shader - UseProgram error");
-
-    _pipelineStateGL->push();
-    _pipelineStateGL->apply(_state);
     return true;
 }
 
@@ -306,7 +301,6 @@ bool ShaderGL::bind()
 // Unbind this shader
 bool ShaderGL::unbind()
 {
-    _pipelineStateGL->pop();
     glUseProgram(0);
     opengl::getCheckError("Shader - UseProgram error");
     return true;

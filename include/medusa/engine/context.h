@@ -5,6 +5,7 @@
 #include <medusa/graphics_fwd.h>
 
 #include <medusa/graphics/containers.h>
+#include <medusa/graphics/graphics_pipeline.h>
 
 
 namespace medusa
@@ -68,6 +69,14 @@ namespace medusa
         /// </summary>
         /// <returns></returns>
         virtual std::shared_ptr<IVertexInput> createVertexInput() = 0;
+
+
+        /// <summary>
+        /// Create a graphics pipeline from a shader, vertex input, pipeline state and topology
+        /// </summary>
+        /// <param name="desc"></param>
+        /// <returns></returns>
+        virtual std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) = 0;
 
 
 

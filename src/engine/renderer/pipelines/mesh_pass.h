@@ -16,7 +16,7 @@ namespace medusa
     class MeshPass : public Pass
     {
     public:
-        MeshPass(std::shared_ptr<IShader> shader, std::shared_ptr<GeometryInstance> instance);
+        MeshPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance);
         virtual ~MeshPass();
 
         bool render() override;

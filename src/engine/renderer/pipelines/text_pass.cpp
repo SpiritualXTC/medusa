@@ -2,6 +2,7 @@
 #include "text_buffer.h"
 
 #include <medusa/graphics/font.h>
+#include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
@@ -10,8 +11,21 @@ using namespace medusa;
 
 
 //
-TextPass::TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text)
-    : Pass(shader)
+// Alpha blended over the scene, without depth testing
+static PipelineState textState()
+{
+    PipelineState state;
+
+    state.enable(Capability::Blend);
+    state.blendFunc(BlendFunction::SourceAlpha, BlendFunction::OneMinusSourceAlpha);
+
+    return state;
+}
+
+
+//
+TextPass::TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text)
+    : Pass(context, shader, textState())
     , _text(text)
 {
     if (!_text)
@@ -25,6 +39,8 @@ TextPass::TextPass(std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> 
     shader->bindBuffer("Characters", _text->characters());
 
     _vertexInput = _text->createVertexInput();
+
+    createPipeline(_vertexInput, PrimitiveType::Triangles);
 }
 
 
@@ -42,14 +58,14 @@ bool TextPass::render()
     if (characters == 0)
         return true;
 
-    auto s = shader();
+    auto p = pipeline();
 
-    s->bind();
+    p->bind();
 
     // One call to render them all (6 vertices per character)
-    _vertexInput->render(PrimitiveType::Triangles, characters * 6);
+    _vertexInput->render(p->topology(), characters * 6);
 
-    s->unbind();
+    p->unbind();
 
     return true;
 }

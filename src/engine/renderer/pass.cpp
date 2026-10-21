@@ -2,6 +2,8 @@
 
 #include <core/utilities/logging.h>
 
+#include <medusa/engine/context.h>
+#include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
 
@@ -9,9 +11,15 @@ using namespace medusa;
 
 
 //
-Pass::Pass(std::shared_ptr<IShader> shader)
-    : _shader(shader)
+Pass::Pass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state)
+    : _context(context)
+    , _shader(shader)
+    , _state(state)
 {
+    if (!_context)
+        throw MedusaError("Invalid Context");
+    if (!_shader)
+        throw MedusaError("Invalid Shader");
 }
 
 
@@ -29,14 +37,35 @@ bool Pass::render()
 
 
 //
-bool Pass::validate(const std::shared_ptr<IVertexInput>& vertexInput) const
+bool Pass::createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology)
+{
+    GraphicsPipelineDesc desc;
+    desc.shader = _shader;
+    desc.vertexInput = vertexInput;
+    desc.state = _state;
+    desc.topology = topology;
+
+    _pipeline = _context->createGraphicsPipeline(desc);
+
+    if (!_pipeline)
+        throw MedusaError("Unable to create the graphics pipeline");
+
+    return validate();
+}
+
+
+//
+bool Pass::validate() const
 {
     // TODO: May move validate() to IShader, and provide a base Shader.h/.cpp
     bool provided = true;
 
-    for (auto& input : _shader->attributes())
+    auto& shader = _pipeline->shader();
+    auto& vertexInput = _pipeline->vertexInput();
+
+    for (auto& input : shader->attributes())
     {
-        int32_t location = _shader->attributeLocation(input);
+        int32_t location = shader->attributeLocation(input);
 
         if (location < 0 || !vertexInput->hasAttribute((uint32_t)location))
         {

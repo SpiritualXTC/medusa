@@ -15,6 +15,7 @@ namespace medusa
     class IModel;
 
     class IVertexInput;
+    class IGraphicsPipeline;
     class ITexture;
 
     class VertexFormat;

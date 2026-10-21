@@ -312,6 +312,24 @@ bool medusa::fromString(const std::string& s, FaceSelector& out)
 }
 
 
+bool medusa::fromString(const std::string& s, PrimitiveType& out)
+{
+    static const std::unordered_map<std::string, PrimitiveType> map{
+        { "points",        PrimitiveType::Points        },
+        { "lines",         PrimitiveType::Lines         },
+        { "linestrip",     PrimitiveType::LineStrip     },
+        { "triangles",     PrimitiveType::Triangles     },
+        { "trianglestrip", PrimitiveType::TriangleStrip },
+    };
+
+    auto it = map.find(lower(s));
+    if (it == map.end())
+        return false;
+    out = it->second;
+    return true;
+}
+
+
 // "none", "all", or any combination of the channel letters r, g, b, a (e.g. "rgb")
 bool medusa::fromString(const std::string& s, ColourMask& out)
 {
