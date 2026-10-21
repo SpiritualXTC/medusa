@@ -10,8 +10,6 @@
 
 namespace medusa
 {
-    class IRenderer;
-
     class IContext
     {
     public:

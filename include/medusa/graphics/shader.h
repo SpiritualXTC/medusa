@@ -8,8 +8,8 @@
 namespace medusa
 {
     // Forward Declarations
-    class IUniformBuffer;
-    class IStorageBuffer;
+    //class IUniformBuffer;
+    //class IStorageBuffer;
 
 
     enum class ShaderType
