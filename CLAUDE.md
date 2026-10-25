@@ -43,7 +43,7 @@ All graphics concepts are defined as pure interfaces in `include/medusa/graphics
 Key interfaces:
 - `IContext` (`src/opengl/context_gl.h`) — device; creates shaders, textures, GPU memory, vertex inputs
 - `IShader` / `ShaderGL` — GLSL program
-- `ITexture` / `TextureGL` — 2D textures with filtering, wrapping, swizzle, bindless handles
+- `ITexture` / `TextureGL` — 2D textures with filtering, wrapping, swizzle. Created by `IContext::createTexture(ptr, width, height, format)`; `index()` is the texture's slot in the backend texture table (GL: `TextureHandlesGL`, an SSBO of bindless handles at binding 0, read by shaders as `Textures`)
 - `IMemory` / `MemoryGL` — typed GPU buffer (Uniform, ShaderStorage, Array, ElementArray, etc.)
 - `IVertexInput` / `VertexInputGL` — VAO; vertex buffers per slot (with format and divisor) plus the index buffer
 
@@ -55,12 +55,11 @@ Any GPU feature set proposal needs a compatibility check for OpenGL/Metal/Vulkan
 
 ### Rendering Pipeline
 
-Rendering is organized as a hierarchy: `IScene → IView → ILayer → IPipeline → IPass`.
+Rendering is organized as a hierarchy: `IScene → IView → IRenderPass → IRenderer`.
 
-- **IPass** — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; issues draw calls
-- **IPipeline** — owns one or more passes; manages transform/material GPU buffers
-- **ILayer** — groups pipelines for a logical render layer (world, UI, HUD, etc.)
-- **IView** — a viewport with a camera; contains layers
+- **IRenderer** (`Renderer`, `MeshRenderer`, `TextRenderer`) — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; issues draw calls
+- **IRenderPass** (`RenderPass`) — an ordered list of renderers drawing into one target (the backbuffer for now; render targets and load/store come with the command list)
+- **IView** — a viewport with a camera; runs its render passes in order (`View::addRenderPass`)
 - **IScene** — top-level; manages views and owns the scene graph
 
 `PipelineState` is the large value-type in `include/medusa/renderer/pipeline_state.h`. Pipelines (and their state) are defined in code by the view or pass that uses them, not in YAML. `PipelineStateParser` (key/value strings → `PipelineState`) is kept but currently unused.
@@ -80,16 +79,15 @@ Asset locations are registered as `IAssetLocation` (directory or future packaged
 
 ### Transform & Material Buffers (Instancing)
 
-Transforms are stored in a central GPU-side `GenericArray<glm::mat4>` (ShaderStorage buffer). Each rendered object holds an index into this buffer rather than uploading a matrix per draw call. The `basic` vertex shader reads the matrix by index, enabling efficient batch/instanced rendering. Materials use the same pattern — a 128-byte `Material` struct in a ShaderStorage buffer with bindless diffuse texture handles.
+Transforms are stored in a central GPU-side `GenericArray<glm::mat4>` (ShaderStorage buffer). Each rendered object holds an index into this buffer rather than uploading a matrix per draw call. The `basic` vertex shader reads the matrix by index, enabling efficient batch/instanced rendering. Materials use the same pattern — an 80-byte `Material` struct in a ShaderStorage buffer, with the diffuse texture as a `uint32` index into the texture table.
 
 ### Font Rendering (MSDF)
 
-Fonts use a 3-stage GLSL pipeline (`data/shaders/msdf.vs/gs/fs`):
-1. **Vertex shader** — emits a glyph index and position per character
-2. **Geometry shader** — expands each point into a screen-space quad using bearing/dimension from the glyph buffer
-3. **Fragment shader** — samples the MSDF texture, applies a median filter for sharp edges at any scale
+Text is drawn without a geometry shader, as 6 vertices per character (`data/shaders/text_quad.vs`):
+1. **Vertex shader** (`text_quad.vs`) — attribute-less; expands each character into a quad from the `Characters`, `Glyphs` and `Texts` buffers
+2. **Fragment shader** (`text_msdf.fs` / `text_bitmap.fs`) — samples the glyph's atlas page through the texture table; MSDF applies a median filter for sharp edges at any scale
 
-`FontLoader` calls FreeType to rasterize each glyph, then `msdfgen` to generate the signed-distance-field texture. Glyph metrics (`FontGlyph`: dimension, bearing, advance, bindless texture handle) are stored in a ShaderStorage buffer uploaded once per font.
+`FontLoader` calls FreeType to rasterize each glyph, then `msdfgen` to generate the signed-distance-field image, packed into atlas pages. Glyph data (`GlyphGPU`: size, bearing, UVs, unit range, advance, page texture index) is stored in a ShaderStorage buffer uploaded once per font. `TextBuffer` (`StaticText` / `DynamicText`) is drawn by a `TextRenderer`.
 
 ### Game Objects
 
@@ -106,7 +104,7 @@ Fonts use a 3-stage GLSL pipeline (`data/shaders/msdf.vs/gs/fs`):
 | Asset manager | `src/engine/resources/asset_manager.h` |
 | OpenGL context | `src/opengl/context_gl.h` / `context_gl.cpp` |
 | Asset registry | `data/assets.yaml` |
-| Shaders | `data/shaders/` (`basic`, `wireframe`, `msdf`) |
+| Shaders | `data/shaders/` (`basic`, `basic_wireframe`, `text_quad`, `text_msdf`, `text_bitmap`) |
 | Test harness | `test/gl_demo.cpp` |
 | App entry point | `medusa.cpp` |
 

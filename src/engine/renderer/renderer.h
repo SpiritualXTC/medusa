@@ -2,18 +2,18 @@
 
 #include <medusa/engine_fwd.h>
 #include <medusa/graphics_fwd.h>
-#include <medusa/renderer/pass.h>
+#include <medusa/renderer/renderer.h>
 #include <medusa/renderer/pipeline_state.h>
 #include <medusa/renderer/renderable.h>
 
 
 namespace medusa
 {
-    class Pass : public IPass
+    class Renderer : public IRenderer
     {
     public:
-        Pass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state);
-        virtual ~Pass();
+        Renderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state);
+        virtual ~Renderer();
 
         bool render() override;
 
@@ -22,7 +22,7 @@ namespace medusa
     protected:
         inline const std::shared_ptr<IShader>& shader() const { return _shader; }
 
-        // Creates the pipeline from the shader, state and the pass's vertex input, then validates it
+        // Creates the pipeline from the shader, state and the renderer's vertex input, then validates it
         bool createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology);
 
         // Logs a warning for each shader input the vertex input does not provide.

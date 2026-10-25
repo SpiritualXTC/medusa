@@ -3,11 +3,10 @@
 namespace medusa
 {
     class IView;
-    class ILayer;
 
-    class IPipeline;
+    class IRenderPass;
     class PipelineState;
-    class IPass;
+    class IRenderer;
 
     class IRenderable;
     class IRenderableContainer;

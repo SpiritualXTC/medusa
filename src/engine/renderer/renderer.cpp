@@ -1,4 +1,4 @@
-#include "pass.h"
+#include "renderer.h"
 
 #include <core/utilities/logging.h>
 
@@ -11,7 +11,7 @@ using namespace medusa;
 
 
 //
-Pass::Pass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state)
+Renderer::Renderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state)
     : _context(context)
     , _shader(shader)
     , _state(state)
@@ -24,20 +24,20 @@ Pass::Pass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, c
 
 
 //
-Pass::~Pass()
+Renderer::~Renderer()
 {
 }
 
 
 //
-bool Pass::render()
+bool Renderer::render()
 {
     return true;
 }
 
 
 //
-bool Pass::createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology)
+bool Renderer::createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology)
 {
     GraphicsPipelineDesc desc;
     desc.shader = _shader;
@@ -55,7 +55,7 @@ bool Pass::createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, Prim
 
 
 //
-bool Pass::validate() const
+bool Renderer::validate() const
 {
     // TODO: May move validate() to IShader, and provide a base Shader.h/.cpp
     bool provided = true;

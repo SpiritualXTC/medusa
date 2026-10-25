@@ -3,7 +3,7 @@
 #include <medusa/medusa.h>
 #include <medusa/graphics_fwd.h>
 
-#include "../pass.h" // DO NOT WANT HERE :)
+#include "../renderer.h" // DO NOT WANT HERE :)
 
 namespace medusa
 {
@@ -13,11 +13,11 @@ namespace medusa
     /// <summary>
     ///
     /// </summary>
-    class MeshPass : public Pass
+    class MeshRenderer : public Renderer
     {
     public:
-        MeshPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance);
-        virtual ~MeshPass();
+        MeshRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance);
+        virtual ~MeshRenderer();
 
         bool render() override;
 

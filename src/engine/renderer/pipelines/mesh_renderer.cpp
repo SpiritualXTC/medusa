@@ -1,4 +1,4 @@
-#include "mesh_pass.h"
+#include "mesh_renderer.h"
 
 #include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
@@ -12,8 +12,8 @@ using namespace medusa;
 
 
 //
-MeshPass::MeshPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance)
-    : Pass(context, shader, state)
+MeshRenderer::MeshRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance)
+    : Renderer(context, shader, state)
     , _instance(instance)
 {
     if (!_instance)
@@ -30,13 +30,13 @@ MeshPass::MeshPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> s
 
 
 //
-MeshPass::~MeshPass()
+MeshRenderer::~MeshRenderer()
 {
 }
 
 
 //
-bool MeshPass::render()
+bool MeshRenderer::render()
 {
     auto p = pipeline();
 

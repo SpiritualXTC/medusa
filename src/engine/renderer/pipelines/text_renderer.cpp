@@ -1,4 +1,4 @@
-#include "text_pass.h"
+#include "text_renderer.h"
 #include "text_buffer.h"
 
 #include <medusa/graphics/font.h>
@@ -24,8 +24,8 @@ static PipelineState textState()
 
 
 //
-TextPass::TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text)
-    : Pass(context, shader, textState())
+TextRenderer::TextRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text)
+    : Renderer(context, shader, textState())
     , _text(text)
 {
     if (!_text)
@@ -44,13 +44,13 @@ TextPass::TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> s
 
 
 //
-TextPass::~TextPass()
+TextRenderer::~TextRenderer()
 {
 }
 
 
 //
-bool TextPass::render()
+bool TextRenderer::render()
 {
     auto characters = _text->characters()->elements();
 

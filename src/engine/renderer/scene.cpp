@@ -1,7 +1,6 @@
 #include "scene.h"
 
 #include <engine/renderer/view.h>
-#include <engine/renderer/pipeline.h>
 
 using namespace medusa;
 

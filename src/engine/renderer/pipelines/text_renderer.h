@@ -3,7 +3,7 @@
 #include <medusa/medusa.h>
 #include <medusa/graphics_fwd.h>
 
-#include "../pass.h"
+#include "../renderer.h"
 
 namespace medusa
 {
@@ -12,11 +12,11 @@ namespace medusa
     /// <summary>
     /// Renders all the text in a TextBuffer with one draw call
     /// </summary>
-    class TextPass : public Pass
+    class TextRenderer : public Renderer
     {
     public:
-        TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
-        virtual ~TextPass();
+        TextRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
+        virtual ~TextRenderer();
 
         bool render() override;
 

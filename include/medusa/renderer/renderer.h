@@ -7,12 +7,12 @@
 
 namespace medusa
 {
-    class IPass
+    class IRenderer
     {
     public:
-        IPass() {}
+        IRenderer() {}
 
-        virtual ~IPass() {}
+        virtual ~IRenderer() {}
 
         virtual const inline std::shared_ptr<IGraphicsPipeline> pipeline() = 0;
 

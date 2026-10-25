@@ -2,15 +2,13 @@
 
 #include <boost/signals2/signal.hpp>
 
+#include <medusa/engine_fwd.h>
+#include <medusa/renderer_fwd.h>
 #include <medusa/renderer/view.h>
 
 
 namespace medusa
 {
-    // Forward Declarations
-    class ILayer;
-    class IContext;
-
     class View : public IView
     {
     public:
@@ -33,10 +31,13 @@ namespace medusa
         inline const glm::vec2& size() const { return _size; }
 
 
-        virtual std::shared_ptr<ILayer> layer() = 0;
+        // Render passes run in the order they were added
+        bool addRenderPass(std::shared_ptr<IRenderPass> renderPass);
 
     private:
         std::shared_ptr<IContext> _context;
+
+        std::vector<std::shared_ptr<IRenderPass>> _renderPasses;
 
         glm::ivec2 _screen;
         glm::vec2 _position;

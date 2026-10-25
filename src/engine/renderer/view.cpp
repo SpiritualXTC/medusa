@@ -5,7 +5,7 @@
 #include <medusa/engine/context.h>
 #include <medusa/engine/window.h>
 
-#include <medusa/renderer/layer.h>
+#include <medusa/renderer/render_pass.h>
 
 using namespace medusa;
 
@@ -53,6 +53,20 @@ bool View::render()
 
     _context->setViewport(left, top, width, height);
 
-    layer()->render();
+    for (auto& renderPass : _renderPasses)
+        renderPass->render();
+
+    return true;
+}
+
+
+//
+bool View::addRenderPass(std::shared_ptr<IRenderPass> renderPass)
+{
+    if (!renderPass)
+        return false;
+
+    _renderPasses.push_back(renderPass);
+
     return true;
 }

@@ -33,7 +33,7 @@ namespace medusa
 
 
     /// <summary>
-    /// Text laid out with a single font into the Texts/Characters buffers. Rendered by a TextPass
+    /// Text laid out with a single font into the Texts/Characters buffers. Rendered by a TextRenderer
     /// </summary>
     class TextBuffer
     {
