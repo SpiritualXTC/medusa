@@ -34,7 +34,6 @@ TextPass::TextPass(std::shared_ptr<IContext> context, std::shared_ptr<IShader> s
     auto font = _text->font();
 
     shader->bindBuffer("Glyphs", font->getGlyphs());
-    shader->bindBuffer("Pages", font->getPages());
     shader->bindBuffer("Texts", _text->texts());
     shader->bindBuffer("Characters", _text->characters());
 

@@ -136,8 +136,8 @@ bool FontAtlas::upload(std::shared_ptr<IContext> context)
 
         if (!page.texture)
         {
-            page.texture = context->createTexture();
-            if (!page.texture->create(page.pixels.data(), page.size, page.size, TextureFormat::RGBA8))
+            page.texture = context->createTexture(page.pixels.data(), page.size, page.size, TextureFormat::RGBA8);
+            if (!page.texture)
             {
                 logging::error("FontAtlas: Unable to create page texture");
                 return false;

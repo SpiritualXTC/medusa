@@ -1,4 +1,5 @@
 #include "texture_gl.h"
+#include "texture_handles_gl.h"
 
 #include <core/utilities/logging.h>
 
@@ -7,37 +8,14 @@ using namespace medusa::opengl;
 
 
 //
-TextureGL::TextureGL()
-{
-    _texture = 0;
-    _handle = 0;
-}
-
-
-//
-TextureGL::~TextureGL()
-{
-    if (_texture)
-    {
-        if (_handle)
-            glMakeTextureHandleNonResidentARB(_handle);
-        glDeleteTextures(1, &_texture);
-    }
-    _texture = 0;
-}
-
-
-//
-bool TextureGL::create(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
+TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
+    : _width(width)
+    , _height(height)
+    , _handles(handles)
 {
     GLenum internalFormat = mapEnum(textureFormat);
     GLenum format = GL_RGBA;
     GLenum dataType = GL_UNSIGNED_BYTE;
-
-    GLenum err = 0;
-
-    _width = width;
-    _height = height;
 
     // Create 2D Texture
     glCreateTextures(GL_TEXTURE_2D, 1, &_texture);
@@ -45,6 +23,7 @@ bool TextureGL::create(const void* ptr, uint32_t width, uint32_t height, Texture
 
     logging::debug(fmt::format("Allocate Texture: {}x{}", _width, _height));
 
+    // Sampler state is fixed once the bindless handle exists
     setMagFilter(TextureMagFilter::Linear);
     setMinFilter(TextureMinFilter::Linear);
 
@@ -59,10 +38,28 @@ bool TextureGL::create(const void* ptr, uint32_t width, uint32_t height, Texture
         glGenerateTextureMipmap(_texture);
     }
 
-    // Get the Bindless handle
+    // Get the Bindless handle, and register it in the texture table
     _handle = glGetTextureHandleARB(_texture);
     glMakeTextureHandleResidentARB(_handle);
-    return true;
+
+    if (auto table = _handles.lock())
+        _index = table->insert(_handle);
+}
+
+
+//
+TextureGL::~TextureGL()
+{
+    if (auto table = _handles.lock())
+        table->erase(_index);
+
+    if (_texture)
+    {
+        if (_handle)
+            glMakeTextureHandleNonResidentARB(_handle);
+        glDeleteTextures(1, &_texture);
+    }
+    _texture = 0;
 }
 
 

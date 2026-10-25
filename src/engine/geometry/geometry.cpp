@@ -93,21 +93,21 @@ void Geometry::interleave(const VertexFormat& format, uint8_t* buffer) const
 
 
 //
-uint64_t Geometry::addTexture(const std::string& name, std::shared_ptr<ITexture> texture)
+uint32_t Geometry::addTexture(const std::string& name, std::shared_ptr<ITexture> texture)
 {
     // Materials may share a texture: reuse the one already added under this name
     auto it = std::find(_textureNames.begin(), _textureNames.end(), name);
     if (it != _textureNames.end())
     {
         logging::debug("Geometry: texture `{}` already added, reusing it", name);
-        return _textures[it - _textureNames.begin()]->handle();
+        return _textures[it - _textureNames.begin()]->index();
     }
 
     uint64_t insertIndex = _textures.size();
     _textures.push_back(texture);
     _textureNames.push_back(name);
 
-    return texture->handle();
+    return texture->index();
 }
 
 

@@ -21,7 +21,7 @@ namespace medusa
         glm::vec2 uvMax;        // Bottom-right UV within the page
         glm::vec2 unitRange;    // Distance field range in UV units of the page (0 for non distance field techniques)
         float advance;          // (em)
-        uint32_t page;          // Index into the "Pages" SSBO
+        uint32_t texture;       // Page texture: index into the texture table
     };
 
 
@@ -40,7 +40,7 @@ namespace medusa
         bool addGlyph(const GlyphBitmap& bitmap);
 
         /// <summary>
-        /// Uploads any atlas changes, along with the glyph and page buffers, to the GPU
+        /// Uploads any atlas changes, along with the glyph buffer, to the GPU
         /// </summary>
         bool upload();
 
@@ -55,7 +55,6 @@ namespace medusa
         bool dump(const std::string& directory) const override;
 
         inline std::shared_ptr<MemoryView> getGlyphs() override { return _glyphBuffer; }
-        inline std::shared_ptr<MemoryView> getPages() override { return _pageBuffer; }
 
         inline const FontAtlas& atlas() const { return _atlas; }
 
@@ -82,6 +81,5 @@ namespace medusa
 
         // GPU Data
         std::shared_ptr<GenericArray<GlyphGPU>> _glyphBuffer;
-        std::shared_ptr<GenericArray<uint64_t>> _pageBuffer;
     };
 }

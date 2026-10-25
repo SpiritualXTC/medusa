@@ -108,7 +108,7 @@ namespace medusa
         /// <param name="name"></param>
         /// <param name="texture"></param>
         /// <returns></returns>
-        uint64_t addTexture(const std::string& name, std::shared_ptr<ITexture> texture);
+        uint32_t addTexture(const std::string& name, std::shared_ptr<ITexture> texture);
 
         /// <summary>
         ///

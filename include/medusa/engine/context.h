@@ -6,6 +6,7 @@
 
 #include <medusa/graphics/containers.h>
 #include <medusa/graphics/graphics_pipeline.h>
+#include <medusa/graphics/texture.h>
 
 
 namespace medusa
@@ -162,10 +163,14 @@ namespace medusa
 
 
         /// <summary>
-        ///
+        /// Create a 2D texture, registered in the texture table
         /// </summary>
+        /// <param name="ptr">Initial data, or nullptr to fill later with ITexture::update()</param>
+        /// <param name="width"></param>
+        /// <param name="height"></param>
+        /// <param name="textureFormat"></param>
         /// <returns></returns>
-        virtual std::shared_ptr<ITexture> createTexture() = 0;
+        virtual std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) = 0;
 
     private:
     };

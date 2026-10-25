@@ -11,6 +11,7 @@ namespace medusa
     namespace opengl
     {
         class PipelineStateStackGL;
+        class TextureHandlesGL;
 
         class ContextGL : public Context, public std::enable_shared_from_this<ContextGL>
         {
@@ -41,7 +42,7 @@ namespace medusa
             std::shared_ptr<IShader> createShader() override;
             std::shared_ptr<IVertexInput> createVertexInput() override;
             std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) override;
-            std::shared_ptr<ITexture> createTexture() override;
+            std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) override;
 
         private:
             SDL_GLContext _context = nullptr;
@@ -52,6 +53,7 @@ namespace medusa
             std::unordered_map<BufferType, ResourceIndex> _binding;
 
             std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
+            std::shared_ptr<TextureHandlesGL> _textureHandles;
         };
     }
 }

@@ -17,6 +17,7 @@
 #include "graphics/vertex_input_gl.h"
 #include "graphics/graphics_pipeline_gl.h"
 #include "graphics/texture_gl.h"
+#include "graphics/texture_handles_gl.h"
 #include "graphics/pipeline_state_stack_gl.h"
 
 
@@ -92,6 +93,9 @@ bool ContextGL::create(const std::shared_ptr<IConfig>& config, const std::shared
 
     // Match GLM_FORCE_DEPTH_ZERO_TO_ONE: clip depth is 0..1, as in Vulkan/Metal
     glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE);
+
+    // Bindless handles of every texture, indexed by ITexture::index()
+    _textureHandles = std::make_shared<TextureHandlesGL>();
 
     int major, minor;
     SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &major);
@@ -206,9 +210,9 @@ std::shared_ptr<IGraphicsPipeline> ContextGL::createGraphicsPipeline(const Graph
 
 
 //
-std::shared_ptr<ITexture> ContextGL::createTexture()
+std::shared_ptr<ITexture> ContextGL::createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
 {
-    auto texture = std::make_shared<TextureGL>();
+    auto texture = std::make_shared<TextureGL>(_textureHandles, ptr, width, height, textureFormat);
 
     return texture;
 }

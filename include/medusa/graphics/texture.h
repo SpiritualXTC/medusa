@@ -68,13 +68,15 @@ namespace medusa
         ITexture() {}
         virtual ~ITexture() {}
 
-        virtual bool create(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) = 0;
         virtual bool update(const void* ptr, uint32_t left = 0, uint32_t top = 0, uint32_t width = 0, uint32_t height = 0) = 0;
 
         virtual uint32_t width() = 0;
         virtual uint32_t height() = 0;
 
-        virtual size_t handle() = 0;  // TODO: Should have a unique "handle" type `handle_t`?
+        /// <summary>
+        /// Index into the backend's texture table, as read by shaders
+        /// </summary>
+        virtual uint32_t index() = 0;
 
 
         /// <summary>

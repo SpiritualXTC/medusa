@@ -8,20 +8,24 @@ namespace medusa
 {
     namespace opengl
     {
+        class TextureHandlesGL;
+
         class TextureGL : public ITexture
         {
         public:
-            TextureGL();
+            /// <summary>
+            /// Creates the texture and registers its bindless handle in the texture table
+            /// </summary>
+            TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat);
             virtual ~TextureGL();
 
-            bool create(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) override;
             bool update(const void* ptr, uint32_t left = 0, uint32_t top = 0, uint32_t width = 0, uint32_t height = 0) override;
 
             uint32_t width() override { return _width; }
             uint32_t height() override { return _height; }
 
 
-            size_t handle() override { return _handle; }
+            uint32_t index() override { return _index; }
 
 
             bool setBaseMipMapLevel(int32_t baseLevel = 0) override;
@@ -52,6 +56,9 @@ namespace medusa
 
             GLHandle _texture = 0;
             GLuint64 _handle = 0;   // Bindless handle (64-bit)
+            uint32_t _index = 0;    // Slot of _handle in the texture table
+
+            std::weak_ptr<TextureHandlesGL> _handles;
         };
     }
 }

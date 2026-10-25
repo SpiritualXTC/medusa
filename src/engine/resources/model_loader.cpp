@@ -165,11 +165,11 @@ bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::sha
             // TODO: This needs to load via the asset manager
             std::shared_ptr<ITexture> tex = loaders::TextureLoader::loadTexture2D(context, name);
 
-            uint64_t handle = geometry->addTexture(name, tex);
+            uint32_t index = geometry->addTexture(name, tex);
 
-            material.diffuseTexture(handle);
+            material.diffuseTexture(index);
 
-            // Load the texture, assign the handle to the material
+            // Load the texture, assign the index to the material
             logging::info(std::format("Material `{}` has {} textures, tex0=`{}`", matName, mat->GetTextureCount(aiTextureType_DIFFUSE), matTextureDiffuse.C_Str()));
         }
 
