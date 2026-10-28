@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 #include <list>
+#include <map>
 #include <stack>
 #include <optional>
 #include <unordered_set>

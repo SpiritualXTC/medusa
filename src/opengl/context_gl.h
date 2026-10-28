@@ -42,6 +42,7 @@ namespace medusa
             std::shared_ptr<IShader> createShader() override;
             std::shared_ptr<IVertexInput> createVertexInput() override;
             std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) override;
+            std::shared_ptr<IResourceSet> createResourceSet() override;
             std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) override;
 
         private:
@@ -49,8 +50,6 @@ namespace medusa
             SDL_Window* _windowHandle = nullptr;
 
             std::shared_ptr<IWindow> _window;
-
-            std::unordered_map<BufferType, ResourceIndex> _binding;
 
             std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
             std::shared_ptr<TextureHandlesGL> _textureHandles;

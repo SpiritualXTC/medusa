@@ -78,6 +78,13 @@ namespace medusa
         virtual std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) = 0;
 
 
+        /// <summary>
+        /// Create an empty resource set, filled with IResourceSet::setBuffer()
+        /// </summary>
+        /// <returns></returns>
+        virtual std::shared_ptr<IResourceSet> createResourceSet() = 0;
+
+
 
         /// <summary>
         ///

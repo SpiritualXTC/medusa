@@ -1,6 +1,8 @@
 #include "texture_handles_gl.h"
 #include "memory_gl.h"
 
+#include <medusa/graphics/binding.h>
+
 using namespace medusa;
 using namespace medusa::opengl;
 
@@ -8,10 +10,12 @@ using namespace medusa::opengl;
 //
 TextureHandlesGL::TextureHandlesGL()
 {
-    // Created directly at the fixed binding: ContextGL::createMemory never hands out index 0
-    auto memory = std::make_shared<MemoryGL>(BufferType::ShaderStorage, BufferUsage::DynamicDraw, Binding);
+    auto memory = std::make_shared<MemoryGL>(BufferType::ShaderStorage, BufferUsage::DynamicDraw);
 
     _handles = std::make_shared<GenericArray<uint64_t>>(memory);
+
+    // Bound once: growing the array reallocates the same buffer object, so the binding stays valid
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, binding::Textures, (GLHandle)memory->handle());
 }
 
 

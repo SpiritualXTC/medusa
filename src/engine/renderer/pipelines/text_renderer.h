@@ -26,6 +26,7 @@ namespace medusa
     private:
         std::shared_ptr<TextBuffer> _text;
         std::shared_ptr<IVertexInput> _vertexInput;
+        std::shared_ptr<IResourceSet> _resourceSet;
     };
 
 }

@@ -13,13 +13,11 @@ namespace medusa
     {
         /// <summary>
         /// Table of bindless texture handles, indexed by ITexture::index().
-        /// Shaders read it as the "Textures" SSBO at a fixed binding.
+        /// Shaders read it as the "Textures" SSBO at binding::Textures.
         /// </summary>
         class TextureHandlesGL
         {
         public:
-            static constexpr GLuint Binding = 0;
-
             TextureHandlesGL();
             ~TextureHandlesGL();
 

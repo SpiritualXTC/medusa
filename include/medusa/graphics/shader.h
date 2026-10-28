@@ -36,18 +36,6 @@ namespace medusa
 
 
         /// <summary>
-        /// Bind UniformBuffer or ShaderStorage
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="view"></param>
-        /// <returns></returns>
-        virtual bool bindBuffer(const std::string& name, std::shared_ptr<MemoryView> view) = 0;
-
-
-        virtual size_t getUniformBlockSize(const std::string& name) = 0;
-
-
-        /// <summary>
         /// Location of a vertex input, or -1 if the shader does not use it
         /// </summary>
         virtual int32_t attributeLocation(const std::string& name) const = 0;
@@ -56,36 +44,5 @@ namespace medusa
         /// Names of the active vertex inputs. Built-in inputs are not included
         /// </summary>
         virtual std::vector<std::string> attributes() const = 0;
-
-        /// <summary>
-        /// Location of a uniform, or -1 if the shader does not use it
-        /// </summary>
-        virtual int32_t uniformLocation(const std::string& name) const = 0;
-
-        /// <summary>
-        /// Names of the active uniforms
-        /// </summary>
-        virtual std::vector<std::string> uniforms() const = 0;
-
-
-        // TODO: Should be handled by UBO's
-        // Matrices
-        virtual inline void setUniform(const std::string& name, const glm::mat3& m) const = 0;
-        virtual inline void setUniform(const std::string& name, const glm::mat4& m) const = 0;
-
-        // Float Vec
-        virtual inline void setUniform(const std::string& name, const glm::fvec2& v) const = 0;
-        virtual inline void setUniform(const std::string& name, const glm::fvec3& v) const = 0;
-        virtual inline void setUniform(const std::string& name, const glm::fvec4& v) const = 0;
-
-        // Int Vec
-        virtual inline void setUniform(const std::string& name, const glm::ivec2& v) const = 0;
-        virtual inline void setUniform(const std::string& name, const glm::ivec3& v) const = 0;
-        virtual inline void setUniform(const std::string& name, const glm::ivec4& v) const = 0;
-
-        // Primitives
-        virtual inline void setUniform(const std::string& name, const float f) const = 0;
-        virtual inline void setUniform(const std::string& name, const int32_t i) const = 0;
-        virtual inline void setUniform(const std::string& name, const bool b) const = 0;
     };
 }  // namespace medusa

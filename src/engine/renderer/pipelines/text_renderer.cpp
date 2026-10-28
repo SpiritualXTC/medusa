@@ -1,8 +1,11 @@
 #include "text_renderer.h"
 #include "text_buffer.h"
 
+#include <medusa/engine/context.h>
+#include <medusa/graphics/binding.h>
 #include <medusa/graphics/font.h>
 #include <medusa/graphics/graphics_pipeline.h>
+#include <medusa/graphics/resource_set.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/containers.h>
@@ -33,9 +36,10 @@ TextRenderer::TextRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IS
 
     auto font = _text->font();
 
-    shader->bindBuffer("Glyphs", font->getGlyphs());
-    shader->bindBuffer("Texts", _text->texts());
-    shader->bindBuffer("Characters", _text->characters());
+    _resourceSet = context->createResourceSet();
+    _resourceSet->setBuffer(binding::Glyphs, ShaderStage::Vertex, font->getGlyphs()->memory());
+    _resourceSet->setBuffer(binding::Texts, ShaderStage::Vertex, _text->texts()->memory());
+    _resourceSet->setBuffer(binding::Characters, ShaderStage::Vertex, _text->characters()->memory());
 
     _vertexInput = _text->createVertexInput();
 
@@ -60,6 +64,8 @@ bool TextRenderer::render()
     auto p = pipeline();
 
     p->bind();
+
+    _resourceSet->bind();
 
     // One call to render them all (6 vertices per character)
     _vertexInput->render(p->topology(), characters * 6);

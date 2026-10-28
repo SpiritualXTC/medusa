@@ -169,44 +169,6 @@ bool ShaderGL::linkShader()
 
 
 //
-size_t ShaderGL::getUniformBlockSize(const std::string& name)
-{
-    GLuint handle = getUniformHandle(name);
-    GLint params = 0;
-
-    auto block_index = glGetUniformBlockIndex(_handle, name.c_str());
-
-    glGetActiveUniformBlockiv(_handle, block_index, GL_UNIFORM_BLOCK_DATA_SIZE, &params);
-
-    logging::info(fmt::format("block index={}, size={}", block_index, params));
-
-    return 0;
-}
-
-
-// Names of the active resources of a program interface (GL_PROGRAM_INPUT, GL_UNIFORM, ...)
-static std::vector<std::string> resourceNames(GLHandle program, GLenum programInterface)
-{
-    GLint count = 0;
-    glGetProgramInterfaceiv(program, programInterface, GL_ACTIVE_RESOURCES, &count);
-
-    std::vector<std::string> names;
-
-    for (GLint i = 0; i < count; ++i)
-    {
-        char name[256] = { '\0' };
-        GLsizei len = 0;
-
-        glGetProgramResourceName(program, programInterface, i, sizeof(name), &len, name);
-
-        names.emplace_back(name, len);
-    }
-
-    return names;
-}
-
-
-//
 int32_t ShaderGL::attributeLocation(const std::string& name) const
 {
     return glGetAttribLocation(_handle, name.c_str());
@@ -240,50 +202,6 @@ std::vector<std::string> ShaderGL::attributes() const
     }
 
     return names;
-}
-
-
-//
-int32_t ShaderGL::uniformLocation(const std::string& name) const
-{
-    return glGetUniformLocation(_handle, name.c_str());
-}
-
-
-//
-std::vector<std::string> ShaderGL::uniforms() const
-{
-    return resourceNames(_handle, GL_UNIFORM);
-}
-
-
-//
-bool ShaderGL::bindBuffer(const std::string& name, std::shared_ptr<MemoryView> view)
-{
-    GLuint blockIndex = GL_INVALID_INDEX;
-    GLHandle handle = (GLHandle)view->handle();
-
-    if (view->type() == BufferType::Uniform)
-    {
-        blockIndex = glGetUniformBlockIndex(_handle, name.c_str());
-        if (blockIndex != GL_INVALID_INDEX)
-            glUniformBlockBinding(_handle, blockIndex, view->index());
-    }
-    else if (view->type() == BufferType::ShaderStorage)
-    {
-        blockIndex = glGetProgramResourceIndex(_handle, GL_SHADER_STORAGE_BLOCK, name.c_str());
-        if (blockIndex != GL_INVALID_INDEX)
-            glShaderStorageBlockBinding(_handle, blockIndex, view->index());
-    }
-    else
-        throw MedusaError("Invalid buffer type to bind");
-
-    if (blockIndex != GL_INVALID_INDEX)
-        logging::info(fmt::format("Resource: Bind Buffer: block={}, index={}", blockIndex, view->index(), handle));
-    else
-        logging::error(fmt::format("Resource: Failed to bind buffer with bindindIndex={}", view->index()));
-
-    return blockIndex == GL_INVALID_INDEX ? false : true;
 }
 
 

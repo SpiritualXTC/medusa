@@ -12,7 +12,7 @@ namespace medusa
         class MemoryGL : public IMemory
         {
         public:
-            MemoryGL(BufferType bufferType, BufferUsage usage, ResourceIndex index);
+            MemoryGL(BufferType bufferType, BufferUsage usage);
             virtual ~MemoryGL();
 
             const inline void* handle() const override { return (void*)_handle; }

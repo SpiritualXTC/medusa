@@ -16,6 +16,7 @@
 #include "graphics/shader_gl.h"
 #include "graphics/vertex_input_gl.h"
 #include "graphics/graphics_pipeline_gl.h"
+#include "graphics/resource_set_gl.h"
 #include "graphics/texture_gl.h"
 #include "graphics/texture_handles_gl.h"
 #include "graphics/pipeline_state_stack_gl.h"
@@ -178,14 +179,7 @@ std::shared_ptr<IShader> ContextGL::createShader()
 //
 std::shared_ptr<IMemory> ContextGL::createMemory(BufferType bufferType, BufferUsage usage)
 {
-    auto it = _binding.find(bufferType);
-    if (it == _binding.end())
-        _binding.insert({ bufferType, 0 });
-
-    ResourceIndex& resource = _binding[bufferType];
-    ++resource;
-
-    auto memory = std::make_shared<MemoryGL>(bufferType, usage, resource);
+    auto memory = std::make_shared<MemoryGL>(bufferType, usage);
 
     return memory;
 }
@@ -206,6 +200,15 @@ std::shared_ptr<IGraphicsPipeline> ContextGL::createGraphicsPipeline(const Graph
     auto pipeline = std::make_shared<GraphicsPipelineGL>(desc, _pipelineStateStack);
 
     return pipeline;
+}
+
+
+//
+std::shared_ptr<IResourceSet> ContextGL::createResourceSet()
+{
+    auto resourceSet = std::make_shared<ResourceSetGL>();
+
+    return resourceSet;
 }
 
 
