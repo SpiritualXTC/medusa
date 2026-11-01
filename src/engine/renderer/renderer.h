@@ -4,7 +4,6 @@
 #include <medusa/graphics_fwd.h>
 #include <medusa/renderer/renderer.h>
 #include <medusa/renderer/pipeline_state.h>
-#include <medusa/renderer/renderable.h>
 
 
 namespace medusa

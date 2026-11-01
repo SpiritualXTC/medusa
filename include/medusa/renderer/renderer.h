@@ -3,8 +3,6 @@
 #include <medusa/medusa.h>
 #include <medusa/graphics_fwd.h>
 
-#include <medusa/renderer/renderable.h>
-
 namespace medusa
 {
     class IRenderer
