@@ -109,7 +109,7 @@ void Engine::run(std::shared_ptr<IApplication> application)
 
         for (auto& scene : _scenes)
         {
-            scene->update(_timing->frametime());
+            scene->update((float)_timing->frametime());
         }
 
 
