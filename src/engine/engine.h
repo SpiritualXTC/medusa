@@ -3,6 +3,7 @@
 #include <medusa/medusa.h>
 #include <medusa/engine/engine.h>
 #include <medusa/engine_fwd.h>
+#include <medusa/game_fwd.h>
 
 #include <engine/resources/asset_manager.h>  // TODO: This shouldn't be here -- need to add some register functions to the assets interface
 
@@ -15,8 +16,6 @@ namespace medusa
 
     class Keyboard;
     class Mouse;
-
-    class IScene;
 
     class Platform;
 
