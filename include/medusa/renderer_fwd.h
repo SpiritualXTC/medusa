@@ -2,8 +2,6 @@
 
 namespace medusa
 {
-    class IView;
-
     class IRenderPass;
     class PipelineState;
     class IRenderer;

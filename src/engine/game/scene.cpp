@@ -1,6 +1,6 @@
 #include "scene.h"
 
-#include <engine/renderer/view.h>
+#include <engine/game/view.h>
 
 using namespace medusa;
 

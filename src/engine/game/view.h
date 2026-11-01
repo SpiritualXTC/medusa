@@ -4,7 +4,7 @@
 
 #include <medusa/engine_fwd.h>
 #include <medusa/renderer_fwd.h>
-#include <medusa/renderer/view.h>
+#include <medusa/game/view.h>
 
 
 namespace medusa

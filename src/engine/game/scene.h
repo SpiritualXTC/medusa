@@ -2,7 +2,7 @@
 
 #include <medusa/medusa.h>
 
-#include <medusa/renderer/scene.h>
+#include <medusa/game/scene.h>
 
 namespace medusa
 {

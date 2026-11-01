@@ -1,7 +1,7 @@
 #include "engine.h"
 
 #include <medusa/app.h>
-#include <medusa/renderer/scene.h>
+#include <medusa/game/scene.h>
 #include <medusa/engine/window.h>
 #include <medusa/engine/context.h>
 
