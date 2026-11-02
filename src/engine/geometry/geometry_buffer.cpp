@@ -139,6 +139,17 @@ GeometryBuffer::GeometryBuffer(std::shared_ptr<IContext> context)
     // Create global geometry buffers
     _vertices = context->createVertexBuffer<ModelVertex>(BufferUsage::StaticDraw);
     _indices = context->createIndexBuffer(BufferUsage::StaticDraw);
+
+    // Create the material buffer, with the default material in slot 0
+    _materials = context->createMap<Material>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
+
+    Material dummy;
+    dummy.ambient(glm::vec4(0.3f, 0.0f, 0.3f, 1.0f));
+    dummy.diffuse(glm::vec4(1.0f, 0.0f, 1.0f, 1.0f));
+    dummy.specular(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+    dummy.emissive(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+
+    _materials->insert("[default]", dummy);
 }
 
 
@@ -149,16 +160,16 @@ GeometryBuffer::~GeometryBuffer()
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, std::shared_ptr<TextureManager> textures)
 {
     // This is a hack
     std::shared_ptr<IModel> model = std::make_shared<Model>(geometry);
-    return loadMesh(name, model, materials, textures);
+    return loadMesh(name, model, textures);
 }
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<TextureManager> textures)
 {
     std::shared_ptr<MeshReference> ref = std::make_shared<MeshReference>(_context.lock());
 
@@ -173,7 +184,7 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
     // Get the Offsets
     size_t vertexOffset = _vertices->elements();
     size_t indexOffset = _indices->elements();
-    size_t materialsOffset = materials->elements(); // MaterialBuffer needs to be here :(
+    size_t materialsOffset = _materials->elements();
 
     // Update Material Index (Dis is a hacky mc hack)
     for (auto& v : vertices)
@@ -187,10 +198,10 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
     for (size_t i = 0; i < materialData.size(); ++i)
     {
         std::string materialName = std::format("{}/{}", name, materialNames[i]);
-        if (materials->index(materialName) != (size_t)-1)
+        if (_materials->index(materialName) != (size_t)-1)
             logging::warn("GeometryBuffer: duplicate material name `{}`, only the first can be found by name", materialName);
 
-        materials->insert(materialName, materialData[i]);
+        _materials->insert(materialName, materialData[i]);
     }
 
     // Copy vertices to global buffer

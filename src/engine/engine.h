@@ -48,7 +48,7 @@ namespace medusa
         bool registerDirectory(const std::string& path);
 
 
-        // Scene management : Maybe this needs to be somewhere else... maybe .... a SceneManager?
+        // Scene management : Maybe this needs to be somewhere else
         bool addScene(std::shared_ptr<IScene> scene);
         bool removeScene(std::shared_ptr<IScene> scene);
 

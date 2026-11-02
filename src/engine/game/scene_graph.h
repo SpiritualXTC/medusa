@@ -1,5 +1,6 @@
 #pragma once
 
+#include <medusa/engine_fwd.h>
 #include <medusa/game/scene_graph.h>
 #include <engine/game/objects/entity.h>
 #include <medusa/graphics/containers.h>
@@ -8,12 +9,10 @@
 
 namespace medusa
 {
-    class SceneManager;
-
     class SceneGraph : public ISceneGraph, public IComponentContainer
     {
     public:
-        SceneGraph(std::shared_ptr<SceneManager> manager);
+        SceneGraph(std::shared_ptr<IContext> context);
         virtual ~SceneGraph();
 
         bool update() override;
@@ -27,9 +26,6 @@ namespace medusa
         inline std::shared_ptr<TransformBuffer> getTransformBuffer() { return _transformBuffer; }
 
     private:
-        std::shared_ptr<SceneManager> _manager;
-
-
         std::shared_ptr<TransformBuffer> _transformBuffer;
 
         std::shared_ptr<ObjectComponent> _root;

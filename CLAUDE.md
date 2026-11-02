@@ -91,7 +91,7 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 
 ### Game Objects
 
-`IEntity` → components (`TransformComponent`, `MeshComponent`, `ObjectComponent`). The scene graph (`ISceneGraph`) owns entities; `ISceneManager` tracks active scenes. Transform components push `glm::mat4` into the engine's transform buffer and hold the resulting index.
+`IEntity` → components (`TransformComponent`, `MeshComponent`, `ObjectComponent`). The scene graph (`ISceneGraph`) owns entities. `Scene` (`src/engine/game/scene.h`) is a level: it owns the scene graph, the `GeometryBuffer` (which owns the material SSBO), the textures and the view, and `Scene::update` drives the scene graph; `Engine` tracks active scenes. Transform components push `glm::mat4` into the engine's transform buffer and hold the resulting index.
 
 ## Key Files
 

@@ -137,8 +137,8 @@ namespace medusa
         /// </summary>
         /// <returns></returns>
 
-        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures);
-        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures);
+        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model, std::shared_ptr<TextureManager> textures);
+        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<TextureManager> textures);
         //bool loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, int32_t materialOverride = -1);
 
 
@@ -152,6 +152,8 @@ namespace medusa
 
 
         inline std::weak_ptr<IContext> context() { return _context; }
+
+        inline std::shared_ptr<GenericMap<Material>> materials() { return _materials; }
 
 
         inline std::vector<SubMesh>& submesh() { return _submeshes; }
@@ -167,6 +169,9 @@ namespace medusa
         // Geometry Data
         std::shared_ptr<VertexBuffer<ModelVertex>> _vertices;
         std::shared_ptr<IndexBuffer> _indices;
+
+        // Material data SSBO
+        std::shared_ptr<GenericMap<Material>> _materials;
 
         std::vector<SubMesh> _submeshes;
 
