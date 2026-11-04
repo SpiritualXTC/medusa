@@ -106,7 +106,6 @@ bool medusa::fromString(const std::string& s, Capability& out)
         { "colorlogicop",               Capability::ColorLogicOp               },
         { "depthtest",                  Capability::DepthTest                  },
         { "stenciltest",                Capability::StencilTest                },
-        { "scissortest",                Capability::ScissorTest                },
         { "cullface",                   Capability::CullFace                   },
         { "polygonoffsetfill",          Capability::PolygonOffsetFill          },
         { "polygonoffsetline",          Capability::PolygonOffsetLine          },

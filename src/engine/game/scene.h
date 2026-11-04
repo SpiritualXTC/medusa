@@ -28,7 +28,7 @@ namespace medusa
         virtual ~Scene();
 
         bool update(float ft) override;
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands) override;
 
         void setView(std::shared_ptr<IView> view) { _view = view; }
 

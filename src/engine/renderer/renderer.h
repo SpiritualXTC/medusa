@@ -14,7 +14,7 @@ namespace medusa
         Renderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state);
         virtual ~Renderer();
 
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view) override;
 
         const inline std::shared_ptr<IGraphicsPipeline> pipeline() override { return _pipeline; }
 

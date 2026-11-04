@@ -25,12 +25,7 @@ namespace medusa
 
             bool hasAttribute(uint32_t location) const override;
 
-            bool bind() override;
-            bool unbind() override;
-
-            bool render(PrimitiveType primitiveType, size_t vertices, size_t indices = 0, size_t instances = 1) override;
-
-            bool renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect) override;
+            const inline GLHandle vao() const { return _vao; }
 
         private:
             GLHandle _vao = 0;

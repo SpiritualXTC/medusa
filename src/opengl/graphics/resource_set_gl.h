@@ -20,7 +20,8 @@ namespace medusa
 
             void setBuffer(uint32_t binding, ShaderStage stages, const std::shared_ptr<IMemory>& memory) override;
 
-            bool bind() override;
+            // Called by CommandListGL::bindResourceSet
+            bool bind();
 
         private:
             std::map<uint32_t, std::shared_ptr<IMemory>> _buffers;

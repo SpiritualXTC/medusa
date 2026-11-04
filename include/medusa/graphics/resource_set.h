@@ -44,8 +44,5 @@ namespace medusa
         /// <param name="stages">Stages that read the buffer</param>
         /// <param name="memory"></param>
         virtual void setBuffer(uint32_t binding, ShaderStage stages, const std::shared_ptr<IMemory>& memory) = 0;
-
-        // GL ignores stages; Vulkan bakes them into the set layout; Metal binds once per stage
-        virtual bool bind() = 0;
     };
 }

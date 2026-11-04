@@ -102,8 +102,8 @@ void Engine::run(std::shared_ptr<IApplication> application)
         // Update the timing
         static_cast<Timing*>(_timing.get())->update();
 
-        // Render
-        _context->next();
+        // Begin the frame
+        auto commands = _context->next();
 
         // Update the application :: This is NOT how it's supposed to look
         _application->update();
@@ -117,7 +117,7 @@ void Engine::run(std::shared_ptr<IApplication> application)
 
         for (auto& scene : _scenes)
         {
-            scene->render();
+            scene->render(commands);
         }
 
 

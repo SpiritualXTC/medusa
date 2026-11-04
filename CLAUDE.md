@@ -57,10 +57,12 @@ Any GPU feature set proposal needs a compatibility check for OpenGL/Metal/Vulkan
 
 Rendering is organized as a hierarchy: `IScene → IView → IRenderPass → IRenderer`.
 
-- **IRenderer** (`Renderer`, `MeshRenderer`, `TextRenderer`) — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; issues draw calls
-- **IRenderPass** (`RenderPass`) — an ordered list of renderers drawing into one target (the backbuffer for now; render targets and load/store come with the command list)
-- **IView** — a viewport with a camera; runs its render passes in order (`View::addRenderPass`)
+- **IRenderer** (`Renderer`, `MeshRenderer`, `TextRenderer`) — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; records `bindPipeline` and draws
+- **IRenderPass** (`RenderPass`) — an ordered list of renderers drawing into one `RenderTarget` (attachments with load/store ops and clear values; only the backbuffer so far). Each pass clears its own target: the first pass writing it uses `LoadOp::Clear`, later ones `Load`. Begins/ends rendering, sets viewport and scissor, binds its resource sets
+- **IView** — a viewport with a camera; builds the `ViewContext` and runs its render passes in order (`View::addRenderPass`)
 - **IScene** — top-level; manages views and owns the scene graph
+
+Everything is recorded into an `ICommandList` (`include/medusa/graphics/command_list.h`), returned each frame by `IContext::next()` and submitted by `present()`. The GL command list runs each call immediately. Scissor is command-list state (always on inside a pass), not part of `PipelineState`.
 
 `PipelineState` is the large value-type in `include/medusa/renderer/pipeline_state.h`. Pipelines (and their state) are defined in code by the view or pass that uses them, not in YAML. `PipelineStateParser` (key/value strings → `PipelineState`) is kept but currently unused.
 
@@ -103,6 +105,7 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 | Graphics interfaces | `include/medusa/graphics/` |
 | Forward decls | `include/medusa/graphics_fwd.h` |
 | Pipeline state (large) | `include/medusa/renderer/pipeline_state.h` |
+| Command list / render targets | `include/medusa/graphics/command_list.h` |
 | Asset manager | `src/engine/resources/asset_manager.h` |
 | OpenGL context | `src/opengl/context_gl.h` / `context_gl.cpp` |
 | Asset registry | `data/assets.yaml` |

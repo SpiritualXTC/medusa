@@ -30,7 +30,7 @@ bool MultiView::resize(uint32_t width, uint32_t height)
 {
     bool b = true;
     for (auto& v : _views)
-        b &= v->render();
+        b &= v->resize(width, height);
 
     return b;
 }
@@ -38,12 +38,12 @@ bool MultiView::resize(uint32_t width, uint32_t height)
 
 
 //
-bool MultiView::render()
+bool MultiView::render(const std::shared_ptr<ICommandList>& commands)
 {
     bool b = true;
 
     for (auto& v : _views)
-        b &= v->render();
+        b &= v->render(commands);
 
     return b;
 }

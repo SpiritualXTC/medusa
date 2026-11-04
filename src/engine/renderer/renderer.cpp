@@ -30,7 +30,7 @@ Renderer::~Renderer()
 
 
 //
-bool Renderer::render()
+bool Renderer::render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view)
 {
     return true;
 }

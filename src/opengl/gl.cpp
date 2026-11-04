@@ -246,7 +246,6 @@ namespace medusa
                 { Capability::ColorLogicOp,               GL_COLOR_LOGIC_OP                },
                 { Capability::DepthTest,                  GL_DEPTH_TEST                    },
                 { Capability::StencilTest,                GL_STENCIL_TEST                  },
-                { Capability::ScissorTest,                GL_SCISSOR_TEST                  },
 
                 // Rasterisation
                 { Capability::CullFace,                   GL_CULL_FACE                     },

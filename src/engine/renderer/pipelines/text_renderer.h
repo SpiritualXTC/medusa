@@ -18,7 +18,7 @@ namespace medusa
         TextRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, std::shared_ptr<TextBuffer> text);
         virtual ~TextRenderer();
 
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view) override;
 
         inline std::shared_ptr<TextBuffer> text() { return _text; }
         inline std::shared_ptr<IVertexInput> vertexInput() { return _vertexInput; }

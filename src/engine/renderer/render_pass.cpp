@@ -1,13 +1,16 @@
 #include "render_pass.h"
 
 #include <medusa/renderer/renderer.h>
+#include <medusa/renderer/view_context.h>
+#include <medusa/graphics/command_list.h>
 #include <medusa/graphics/resource_set.h>
 
 using namespace medusa;
 
 
 //
-RenderPass::RenderPass()
+RenderPass::RenderPass(const RenderTarget& target)
+    : _target(target)
 {
 }
 
@@ -43,14 +46,21 @@ bool RenderPass::addResourceSet(std::shared_ptr<IResourceSet> resourceSet)
 
 
 //
-bool RenderPass::render()
+bool RenderPass::render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view)
 {
+    commands->beginRendering(_target, view.viewport);
+
+    commands->setViewport(view.viewport);
+    commands->setScissor(view.viewport);
+
     for (auto& resourceSet : _resourceSets)
-        resourceSet->bind();
+        commands->bindResourceSet(resourceSet);
 
     // Geometry instances are updated by the view, the renderers only draw them
     for (auto& renderer : _renderers)
-        renderer->render();
+        renderer->render(commands, view);
+
+    commands->endRendering();
 
     return true;
 }

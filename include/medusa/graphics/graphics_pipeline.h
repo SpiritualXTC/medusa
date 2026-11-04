@@ -33,8 +33,5 @@ namespace medusa
         virtual const std::shared_ptr<IShader>& shader() const = 0;
         virtual const std::shared_ptr<IVertexInput>& vertexInput() const = 0;
         virtual PrimitiveType topology() const = 0;
-
-        virtual bool bind() = 0;
-        virtual bool unbind() = 0;
     };
 }

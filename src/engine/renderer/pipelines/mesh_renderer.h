@@ -19,7 +19,7 @@ namespace medusa
         MeshRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IShader> shader, const PipelineState& state, std::shared_ptr<GeometryInstance> instance);
         virtual ~MeshRenderer();
 
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view) override;
 
         inline std::shared_ptr<GeometryInstance> instance() { return _instance; }
         inline std::shared_ptr<IVertexInput> vertexInput() { return _vertexInput; }

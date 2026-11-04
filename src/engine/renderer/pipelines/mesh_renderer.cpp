@@ -1,5 +1,6 @@
 #include "mesh_renderer.h"
 
+#include <medusa/graphics/command_list.h>
 #include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
@@ -36,16 +37,14 @@ MeshRenderer::~MeshRenderer()
 
 
 //
-bool MeshRenderer::render()
+bool MeshRenderer::render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view)
 {
-    auto p = pipeline();
+    auto indirect = _instance->indirect();
 
-    p->bind();
+    commands->bindPipeline(pipeline());
 
     // One call to render them all
-    _vertexInput->renderIndirect(p->topology(), _instance->indirect());
-
-    p->unbind();
+    commands->drawIndexedIndirect(indirect->memory(), (uint32_t)indirect->elements());
 
     return true;
 }

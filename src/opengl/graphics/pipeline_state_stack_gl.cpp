@@ -69,7 +69,6 @@ void PipelineStateStackGL::applyCapabilities(const PipelineState& next)
         Capability::ColorLogicOp,
         Capability::DepthTest,
         Capability::StencilTest,
-        Capability::ScissorTest,
         Capability::CullFace,
         Capability::PolygonOffsetFill,
         Capability::PolygonOffsetLine,

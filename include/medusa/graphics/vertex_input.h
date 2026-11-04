@@ -34,7 +34,7 @@ namespace medusa
         virtual bool addVertexBuffer(uint32_t slot, const std::shared_ptr<IMemory>& buffer, const VertexFormat& format, uint32_t divisor = 0) = 0;
 
         /// <summary>
-        /// Index buffer (uint32 indices) used by render() and renderIndirect()
+        /// Index buffer (uint32 indices) used by indexed draws
         /// </summary>
         virtual bool setIndexBuffer(const std::shared_ptr<IMemory>& buffer) = 0;
 
@@ -42,14 +42,6 @@ namespace medusa
         /// True if an attribute has been added at this location
         /// </summary>
         virtual bool hasAttribute(uint32_t location) const = 0;
-
-
-        virtual bool bind() = 0;
-        virtual bool unbind() = 0;
-
-        virtual bool render(PrimitiveType primitiveType, size_t vertices, size_t indices = 0, size_t instances = 1) = 0;
-
-        virtual bool renderIndirect(PrimitiveType primitiveType, std::shared_ptr<GenericArray<Indirect>> indirect) = 0;
 
     private:
     };

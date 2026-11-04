@@ -11,6 +11,7 @@
 
 #include "gl.h"
 
+#include "graphics/command_list_gl.h"
 #include "graphics/memory_gl.h"
 
 #include "graphics/shader_gl.h"
@@ -98,6 +99,9 @@ bool ContextGL::create(const std::shared_ptr<IConfig>& config, const std::shared
     // Bindless handles of every texture, indexed by ITexture::index()
     _textureHandles = std::make_shared<TextureHandlesGL>();
 
+    // Runs each command immediately, so one list serves every frame
+    _commandList = std::make_shared<CommandListGL>(_pipelineStateStack);
+
     int major, minor;
     SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &major);
     SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minor);
@@ -112,15 +116,10 @@ bool ContextGL::create(const std::shared_ptr<IConfig>& config, const std::shared
 
 
 //
-bool ContextGL::next()
+std::shared_ptr<ICommandList> ContextGL::next()
 {
-    float r = 0.5;// (float)(rand() % 255) / 255;
-    float g = 0.5;// (float)(rand() % 255) / 255;
-    float b = 0.5;// (float)(rand() % 255) / 255;
-    //glClearColor(r, g, b, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-
-    return true;
+    // Render passes clear their own targets
+    return _commandList;
 }
 
 
@@ -136,34 +135,6 @@ bool ContextGL::present()
 void ContextGL::resize(uint32_t width, uint32_t height)
 {
     // The default framebuffer follows the window, views set their own viewport
-}
-
-
-//
-void ContextGL::setClearColour(float r, float g, float b, float a)
-{
-    glClearColor(r, g, b, a);
-}
-
-
-//
-void ContextGL::setClearDepth(float f)
-{
-    glClearDepth(f);
-}
-
-
-//
-void ContextGL::setClearStencil(int32_t i)
-{
-    glClearStencil(i);
-}
-
-
-//
-void ContextGL::setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height)
-{
-    glViewport(x, y, width, height);
 }
 
 
@@ -197,7 +168,7 @@ std::shared_ptr<IVertexInput> ContextGL::createVertexInput()
 //
 std::shared_ptr<IGraphicsPipeline> ContextGL::createGraphicsPipeline(const GraphicsPipelineDesc& desc)
 {
-    auto pipeline = std::make_shared<GraphicsPipelineGL>(desc, _pipelineStateStack);
+    auto pipeline = std::make_shared<GraphicsPipelineGL>(desc);
 
     return pipeline;
 }

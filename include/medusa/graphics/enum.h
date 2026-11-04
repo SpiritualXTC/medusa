@@ -14,7 +14,6 @@ namespace medusa
         ColorLogicOp,
         DepthTest,
         StencilTest,
-        ScissorTest,
 
         // Rasterisation
         CullFace,

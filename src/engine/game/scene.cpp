@@ -44,10 +44,10 @@ bool Scene::update(float ft)
 
 
 //
-bool Scene::render()
+bool Scene::render(const std::shared_ptr<ICommandList>& commands)
 {
     if (_view)
-        _view->render();
+        _view->render(commands);
 
     return true;
 }

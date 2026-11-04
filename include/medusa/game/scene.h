@@ -1,6 +1,7 @@
 #pragma once
 
 #include <medusa/medusa.h>
+#include <medusa/graphics_fwd.h>
 
 namespace medusa
 {
@@ -13,7 +14,7 @@ namespace medusa
         inline uint64_t id() { return _id; }
 
         virtual bool update(float ft) = 0;
-        virtual bool render() = 0;
+        virtual bool render(const std::shared_ptr<ICommandList>& commands) = 0;
 
     private:
         static uint64_t generate()

@@ -3,6 +3,7 @@
 
 #include <medusa/engine/context.h>
 #include <medusa/graphics/binding.h>
+#include <medusa/graphics/command_list.h>
 #include <medusa/graphics/font.h>
 #include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/resource_set.h>
@@ -54,23 +55,19 @@ TextRenderer::~TextRenderer()
 
 
 //
-bool TextRenderer::render()
+bool TextRenderer::render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view)
 {
     auto characters = _text->characters()->elements();
 
     if (characters == 0)
         return true;
 
-    auto p = pipeline();
+    commands->bindPipeline(pipeline());
 
-    p->bind();
-
-    _resourceSet->bind();
+    commands->bindResourceSet(_resourceSet);
 
     // One call to render them all (6 vertices per character)
-    _vertexInput->render(p->topology(), characters * 6);
-
-    p->unbind();
+    commands->draw((uint32_t)characters * 6);
 
     return true;
 }

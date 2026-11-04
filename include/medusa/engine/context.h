@@ -20,14 +20,14 @@ namespace medusa
         virtual std::shared_ptr<IWindow> window() = 0;
 
         /// <summary>
-        ///
+        /// Begin the frame
         /// </summary>
-        /// <returns></returns>
-        virtual bool next() = 0;
+        /// <returns>The command list the frame is recorded into</returns>
+        virtual std::shared_ptr<ICommandList> next() = 0;
 
 
         /// <summary>
-        ///
+        /// Submit the frame's commands and present
         /// </summary>
         /// <returns></returns>
         virtual bool present() = 0;
@@ -39,21 +39,6 @@ namespace medusa
         /// <param name="width">Width in pixels</param>
         /// <param name="height">Height in pixels</param>
         virtual void resize(uint32_t width, uint32_t height) = 0;
-
-
-
-        virtual void setClearColour(float r, float g, float b, float a) = 0;
-        virtual void setClearDepth(float f) = 0;
-        virtual void setClearStencil(int32_t i) = 0;
-
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        virtual void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) = 0;
 
 
         /// <summary>

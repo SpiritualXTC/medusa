@@ -10,6 +10,7 @@ namespace medusa
 {
     namespace opengl
     {
+        class CommandListGL;
         class PipelineStateStackGL;
         class TextureHandlesGL;
 
@@ -26,16 +27,9 @@ namespace medusa
             uint32_t setup() override;
             bool create(const std::shared_ptr<IConfig>& config, const std::shared_ptr<Window>& window) override;
 
-            bool next() override;
+            std::shared_ptr<ICommandList> next() override;
             bool present() override;
             void resize(uint32_t width, uint32_t height) override;
-
-            // Context States
-            void setClearColour(float r, float g, float b, float a) override;
-            void setClearDepth(float f) override;
-            void setClearStencil(int32_t i) override;
-
-            void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) override;
 
             // Factory
             std::shared_ptr<IMemory> createMemory(BufferType bufferType, BufferUsage usage) override;
@@ -53,6 +47,7 @@ namespace medusa
 
             std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
             std::shared_ptr<TextureHandlesGL> _textureHandles;
+            std::shared_ptr<CommandListGL> _commandList;
         };
     }
 }

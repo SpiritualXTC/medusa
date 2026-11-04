@@ -3,6 +3,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include <medusa/engine_fwd.h>
+#include <medusa/graphics_fwd.h>
 #include <medusa/renderer_fwd.h>
 #include <medusa/game/view.h>
 
@@ -20,7 +21,7 @@ namespace medusa
 
         bool resize(uint32_t width, uint32_t height) override;
 
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands) override;
 
 
         OnViewResize onViewResize;
@@ -56,7 +57,7 @@ namespace medusa
 
         bool resize(uint32_t width, uint32_t height) override;
 
-        bool render() override;
+        bool render(const std::shared_ptr<ICommandList>& commands) override;
 
     private:
         std::vector<std::shared_ptr<IView>> _views;
