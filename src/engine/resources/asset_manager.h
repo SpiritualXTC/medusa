@@ -32,6 +32,12 @@ namespace medusa
     };
 
 
+    /// <summary>
+    /// Registry key suffix for load options. Assets without options are keyed by name alone
+    /// </summary>
+    inline std::string assetKey(const NoAssetOptions&) { return ""; }
+
+
 
     class AssetManager : public IAssets
     {
@@ -61,7 +67,7 @@ namespace medusa
         /// </summary>
         /// <param name="reader"></param>
         /// <returns></returns>
-        bool registerReader(std::shared_ptr<IAssetReader> reader) override;
+        bool registerReader(std::shared_ptr<IAssetReader> reader);
 
 
         /// <summary>
@@ -94,11 +100,14 @@ namespace medusa
     private:
         std::weak_ptr<IContext> _context;
 
-        std::shared_ptr<IContext> getContext() override { return _context.lock(); }
-        std::shared_ptr<IAssetReader> getReader(const std::string& name) override;
+        std::shared_ptr<IContext> getContext() { return _context.lock(); }
+        std::shared_ptr<IAssetReader> getReader(const std::string& name);
 
         std::vector<std::shared_ptr<IAssetReader>> _locations;
         std::unordered_map<std::string, std::weak_ptr<IAssetReader>> _assets;
+
+        // Everything loaded that is still alive somewhere. The manager never keeps an asset alive itself
+        std::unordered_map<std::string, std::weak_ptr<void>> _loaded;
 
 
         template <typename ASSET, typename INFO, typename OPTIONS = NoAssetOptions>
@@ -112,13 +121,37 @@ namespace medusa
             if (!reader)
                 return nullptr;
 
+            return loadAssetFrom<ASSET, INFO, OPTIONS>(reader, name, options);
+        }
+
+
+        // Load from a specific location. Assets referenced by another asset resolve in the location it came from
+        template <typename ASSET, typename INFO, typename OPTIONS = NoAssetOptions>
+        std::shared_ptr<ASSET> loadAssetFrom(std::shared_ptr<IAssetReader> reader, const std::string& name, const OPTIONS& options = OPTIONS())
+        {
+            std::string assetName = fmt::format("resources.{}.{}", INFO::type, name);
+            std::string key = fmt::format("{}|{}{}", reader->filepath(), assetName, assetKey(options));
+
+            // Already loaded, and still alive
+            auto it = _loaded.find(key);
+            if (it != _loaded.end())
+            {
+                if (auto existing = it->second.lock())
+                    return std::static_pointer_cast<ASSET>(existing);
+            }
+
             // Extract info from config
             INFO info = INFO();
             if (!reader->getInfo<INFO>(assetName, info))
                 return nullptr;
 
             // Pass to specialisation loader
-            return load<ASSET, INFO, OPTIONS>(getContext(), info, options, reader);
+            std::shared_ptr<ASSET> asset = load<ASSET, INFO, OPTIONS>(getContext(), info, options, reader);
+
+            if (asset)
+                _loaded[key] = asset;
+
+            return asset;
         }
 
 

@@ -75,6 +75,8 @@ Rendering is organized as a hierarchy: `IScene → IView → IRenderPass → IRe
 | `ModelLoader` | assimp | OBJ/MTL → `IModel` |
 | `FontLoader` | FreeType + msdfgen | TTF → per-glyph MSDF textures |
 
+`IAssets` is only the `loadX` calls, implemented by both `AssetManager` and `AssetCache` (`src/engine/resources/asset_cache.h`), which keeps everything loaded through it alive. `engine->assets()` is the core cache (lives with the engine; fonts and shared assets), and each `Scene` has its own cache over `engine->assetManager()`, freed with the scene. The manager keeps only a weak registry, so caches share loaded assets. Generated textures are owned by whoever creates them. References between assets (e.g. `map_Kd` in a `.mtl`) are asset **keys** from the same location's `assets.yaml`, never file paths.
+
 Asset locations are registered as `IAssetLocation` (directory or future packaged `.dat` zip). The YAML structure under `data/assets.yaml` groups resources by type (`models`, `shaders`, `textures`, `fonts`).
 
 ### Transform & Material Buffers (Instancing)
@@ -91,7 +93,7 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 
 ### Game Objects
 
-`IEntity` → components (`TransformComponent`, `MeshComponent`, `ObjectComponent`). The scene graph (`ISceneGraph`) owns entities. `Scene` (`src/engine/game/scene.h`) is a level: it owns the scene graph, the `GeometryBuffer` (which owns the material SSBO), the textures and the view, and `Scene::update` drives the scene graph; `Engine` tracks active scenes. Transform components push `glm::mat4` into the engine's transform buffer and hold the resulting index.
+`IEntity` → components (`TransformComponent`, `MeshComponent`, `ObjectComponent`). The scene graph (`ISceneGraph`) owns entities. `Scene` (`src/engine/game/scene.h`) is a level: it owns the scene graph, the `GeometryBuffer` (which owns the material SSBO), its `AssetCache` and the view, and `Scene::update` drives the scene graph; `Engine` tracks active scenes. Transform components push `glm::mat4` into the engine's transform buffer and hold the resulting index.
 
 ## Key Files
 

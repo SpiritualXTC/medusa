@@ -35,7 +35,11 @@ namespace medusa
         const inline std::shared_ptr<IContext>& context() override { return _context; }
 
         const inline std::shared_ptr<ITiming>& timing() override { return _timing; }
+        // Core cache: assets loaded here live as long as the engine
         const inline std::shared_ptr<IAssets>& assets() override { return _assets; }
+
+        // Uncached loads. Scene caches load through this, so level assets don't stay in the core cache
+        const inline std::shared_ptr<AssetManager>& assetManager() { return _assetManager; }
 
         // TODO: Input. Would be beneficial to abstract input to an action handler.
         //  Multiple action handles can be registered, each once has customisable "behaviours" and configurable on a per-os basis.
@@ -64,7 +68,8 @@ namespace medusa
         std::shared_ptr<Events> _events;
         std::shared_ptr<IWindow> _window;
         std::shared_ptr<IContext> _context;
-        std::shared_ptr<AssetManager> _assets;
+        std::shared_ptr<AssetManager> _assetManager;
+        std::shared_ptr<IAssets> _assets;
 
         // Input :: Could be an array, as some of these are optional depending on the platform
         std::shared_ptr<Mouse> _mouse;

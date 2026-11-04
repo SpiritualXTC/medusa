@@ -14,7 +14,6 @@
 namespace medusa
 {
     class Geometry;
-    class TextureManager;
     class GeometryBuffer;
 
     struct Indirect;
@@ -137,9 +136,11 @@ namespace medusa
         /// </summary>
         /// <returns></returns>
 
-        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model, std::shared_ptr<TextureManager> textures);
-        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<TextureManager> textures);
+        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model);
+        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model);
         //bool loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, int32_t materialOverride = -1);
+
+        inline bool hasMesh(const std::string& name) const { return _refs.contains(name); }
 
 
         std::shared_ptr<MeshReference> referenceMesh(const std::string& name);

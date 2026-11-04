@@ -9,6 +9,7 @@
 #include <core/utilities/logging.h>
 
 #include <engine/core/platform.h>
+#include <engine/resources/asset_cache.h>
 
 #include <engine/events.h>
 #include <engine/input/mouse.h>
@@ -43,8 +44,9 @@ Engine::Engine()
     _window = window;
     _context = context;
 
-    // Create Resource Database
-    _assets = std::make_shared<AssetManager>(_context);
+    // Create Resource Database, and the core cache on top of it
+    _assetManager = std::make_shared<AssetManager>(_context);
+    _assets = std::make_shared<AssetCache>(_assetManager);
 
     // Input Devices
     // TODO: Enumerate via Platform
@@ -81,8 +83,8 @@ Engine::~Engine()
 //
 bool Engine::registerDirectory(const std::string& path)
 {
-    assert(_assets != nullptr);
-    return _assets->registerDirectory(path);
+    assert(_assetManager != nullptr);
+    return _assetManager->registerDirectory(path);
 }
 
 

@@ -16,15 +16,18 @@
 #include <engine/geometry/model.h>
 
 #include <engine/resources/texture_loader.h>
-#include <engine/resources/texture_manager.h>
 
 
 using namespace medusa;
 using namespace medusa::loaders;
 
 
+// Loads a texture referenced by a material
+using TextureSource = std::function<std::shared_ptr<ITexture>(const std::string&)>;
+
+
 //
-bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::shared_ptr<Geometry> geometry);
+bool loadScene(const aiScene* scene, std::shared_ptr<Geometry> geometry, const TextureSource& loadTexture);
 
 
 //
@@ -63,7 +66,8 @@ std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, co
 
     std::shared_ptr<Geometry> geometry = std::make_shared<Geometry>();
 
-    loadScene(context, mesh, geometry);
+    // Material textures are asset keys, declared in the assets.yaml of the location the model came from
+    loadScene(mesh, geometry, [this, reader](const std::string& key) { return loadAssetFrom<ITexture, TextureInfo>(reader, key); });
 
     return std::make_shared<Model>(geometry);
 }
@@ -98,14 +102,15 @@ std::shared_ptr<Geometry> ModelLoader::loadModel(std::shared_ptr<IContext> conte
 
     logging::info("Loading Model from File: {}", filename);
 
-    loadScene(context, scene, model);
+    // Material textures are file paths here
+    loadScene(scene, model, [context](const std::string& filename) { return TextureLoader::loadTexture2D(context, filename); });
 
     return model;
 }
 
 
 //
-bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::shared_ptr<Geometry> geometry)
+bool loadScene(const aiScene* scene, std::shared_ptr<Geometry> geometry, const TextureSource& loadTexture)
 {
     assert(scene != nullptr);
 
@@ -162,15 +167,19 @@ bool loadScene(std::shared_ptr<IContext> context, const aiScene* scene, std::sha
         {
             std::string name = matTextureDiffuse.C_Str();
 
-            // TODO: This needs to load via the asset manager
-            std::shared_ptr<ITexture> tex = loaders::TextureLoader::loadTexture2D(context, name);
+            std::shared_ptr<ITexture> tex = loadTexture(name);
 
-            uint32_t index = geometry->addTexture(name, tex);
+            if (!tex)
+                logging::warn("Unable to load diffuse texture `{}` for material {}, idx={}", name, matName, matIdx);
+            else
+            {
+                uint32_t index = geometry->addTexture(name, tex);
 
-            material.diffuseTexture(index);
+                material.diffuseTexture(index);
 
-            // Load the texture, assign the index to the material
-            logging::info(std::format("Material `{}` has {} textures, tex0=`{}`", matName, mat->GetTextureCount(aiTextureType_DIFFUSE), matTextureDiffuse.C_Str()));
+                // Load the texture, assign the index to the material
+                logging::info(std::format("Material `{}` has {} textures, tex0=`{}`", matName, mat->GetTextureCount(aiTextureType_DIFFUSE), matTextureDiffuse.C_Str()));
+            }
         }
 
         // Add material

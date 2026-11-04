@@ -15,11 +15,11 @@ namespace medusa
     class GeometryBuffer;
     class SceneGraph;
 
-    class TextureManager;
+    class AssetCache;
 
 
     /// <summary>
-    /// A level: owns its textures, geometry (with materials), scene graph and view
+    /// A level: owns its asset cache, geometry (with materials), scene graph and view
     /// </summary>
     class Scene : public IScene
     {
@@ -34,8 +34,7 @@ namespace medusa
 
         const std::weak_ptr<Engine> engine() { return _engine; }
 
-        inline std::shared_ptr<TextureManager> getTextures() { return _textures; }
-        inline const std::shared_ptr<TextureManager> getTextures() const { return _textures; }
+        inline std::shared_ptr<AssetCache> getAssets() { return _assets; }
 
         inline std::shared_ptr<GeometryBuffer> getGeometryBuffer() { return _geometry; }
 
@@ -52,30 +51,22 @@ namespace medusa
         std::shared_ptr<IShader> loadShader(const std::string& assetName);
 
         /// <summary>
-        /// Load a texture via the assets repository, and add to the manager
+        /// Load a texture through the scene's asset cache
         /// </summary>
         /// <param name="assetName"></param>
         /// <returns></returns>
         std::shared_ptr<ITexture> loadTexture(const std::string& assetName);
 
         /// <summary>
-        /// Load a model via the assets repository
+        /// Load a model through the scene's asset cache. The mesh is added to the geometry buffer on first load
         /// </summary>
         std::shared_ptr<IModel> loadModel(const std::string& assetName);
-
-        /// <summary>
-        /// Add a texture to the manager
-        /// </summary>
-        /// <param name="name"></param>
-        /// <param name="texture"></param>
-        /// <returns></returns>
-        bool addTexture(const std::string& name, std::shared_ptr<ITexture> texture);
 
     private:
         std::weak_ptr<Engine> _engine;
 
-        // Declared before the view, so they are destroyed after it
-        std::shared_ptr<TextureManager> _textures;
+        // Declared before the view, so they are destroyed after it. The cache goes last
+        std::shared_ptr<AssetCache> _assets;
         std::shared_ptr<GeometryBuffer> _geometry;
         std::shared_ptr<SceneGraph> _sceneGraph;
 

@@ -9,7 +9,7 @@
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/geometry_buffer.h>
 
-#include <engine/resources/texture_manager.h>
+#include <engine/resources/asset_cache.h>
 
 using namespace medusa;
 
@@ -18,9 +18,9 @@ Scene::Scene(std::shared_ptr<Engine> engine)
     : _engine(engine)
 {
     auto context = engine->context();
-    auto assets = engine->assets();
 
-    _textures = std::make_shared<TextureManager>(context, assets);
+    // Level assets load from the manager, not the core cache, so they are freed with the scene
+    _assets = std::make_shared<AssetCache>(engine->assetManager());
 
     // Create Geometry Buffer (owns the materials)
     _geometry = std::make_shared<GeometryBuffer>(context);
@@ -56,7 +56,7 @@ bool Scene::render()
 //
 bool Scene::addGeometry(const std::string& name, const std::shared_ptr<Geometry> geometry)
 {
-    _geometry->loadMesh(name, geometry, _textures);
+    _geometry->loadMesh(name, geometry);
 
     return true;
 }
@@ -65,36 +65,25 @@ bool Scene::addGeometry(const std::string& name, const std::shared_ptr<Geometry>
 //
 std::shared_ptr<IModel> Scene::loadModel(const std::string& assetName)
 {
-    auto engine = _engine.lock();
+    auto model = _assets->loadModel(assetName);
 
-    auto model = engine->assets()->loadModel(assetName);
-    _geometry->loadMesh(assetName, model, _textures);
+    // Only the first load adds the mesh
+    if (model && !_geometry->hasMesh(assetName))
+        _geometry->loadMesh(assetName, model);
 
     return model;
 }
 
 
 //
-bool Scene::addTexture(const std::string& name, std::shared_ptr<ITexture> texture)
-{
-    // Add to the Texture Manager
-    _textures->addTexture(name, texture);
-    return true;
-}
-
-
-//
 std::shared_ptr<ITexture> Scene::loadTexture(const std::string& assetName)
 {
-    return _textures->getTexture(assetName);
+    return _assets->loadTexture(assetName);
 }
 
 
 //
 std::shared_ptr<IShader> Scene::loadShader(const std::string& assetName)
 {
-    auto engine = _engine.lock();
-
-    // Shaders are never cached
-    return engine->assets()->loadShader(assetName);
+    return _assets->loadShader(assetName);
 }

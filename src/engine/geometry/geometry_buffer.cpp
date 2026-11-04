@@ -10,8 +10,6 @@
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/model.h>
 
-#include <engine/resources/texture_manager.h>
-
 #include <core/utilities/logging.h>
 
 
@@ -160,25 +158,23 @@ GeometryBuffer::~GeometryBuffer()
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry)
 {
     // This is a hack
     std::shared_ptr<IModel> model = std::make_shared<Model>(geometry);
-    return loadMesh(name, model, textures);
+    return loadMesh(name, model);
 }
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model)
 {
     std::shared_ptr<MeshReference> ref = std::make_shared<MeshReference>(_context.lock());
 
     std::vector<ModelVertex> vertices = model->getVertices();
     std::vector<uint32_t> indices = model->getIndices();
     auto& modelData = model->getModelData();
-    auto& textureData = model->getTextures();
     auto& materialData = model->getMaterials();
-    auto& textureNames = model->getTextureNames();
     auto& materialNames = model->getMaterialNames();
 
     // Get the Offsets
@@ -190,9 +186,7 @@ bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> m
     for (auto& v : vertices)
         v.materialIndex() += (uint32_t)materialsOffset;
 
-    // Add textures to the manager
-    for (size_t i = 0; i < textureData.size(); ++i)
-        textures->addTexture(std::format("{}/{}", name, textureNames[i]), textureData[i]);
+    // The model's textures are kept alive by the model (held by the asset cache); materials only hold their indices
 
     // Copy Materials to Material Buffer [does the material really need to be a map?]
     for (size_t i = 0; i < materialData.size(); ++i)
