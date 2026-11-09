@@ -17,15 +17,20 @@ TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, u
     GLenum format = GL_RGBA;
     GLenum dataType = GL_UNSIGNED_BYTE;
 
+    GLsizei mipMapLevels = (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
+
+    if (mipMapLevels == 0)
+        mipMapLevels = 1;
+
     // Create 2D Texture
     glCreateTextures(GL_TEXTURE_2D, 1, &_texture);
-    glTextureStorage2D(_texture, 1, internalFormat, width, height);
+    glTextureStorage2D(_texture, mipMapLevels, internalFormat, width, height);
 
     logging::debug(fmt::format("Allocate Texture: {}x{}", _width, _height));
 
     // Sampler state is fixed once the bindless handle exists
     setMagFilter(TextureMagFilter::Linear);
-    setMinFilter(TextureMinFilter::Linear);
+    setMinFilter(TextureMinFilter::LinearMipMapLinear);
 
     setWrapS(TextureWrapMode::ClampToEdge);
     setWrapT(TextureWrapMode::ClampToEdge);
@@ -82,6 +87,7 @@ bool TextureGL::update(const void* ptr, uint32_t left, uint32_t top, uint32_t wi
     GLenum data_type = GL_UNSIGNED_BYTE;
 
     glTextureSubImage2D(_texture, 0, left, top, width, height, format, data_type, ptr);
+    glGenerateTextureMipmap(_texture);
 
     return true;
 }
