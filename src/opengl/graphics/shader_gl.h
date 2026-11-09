@@ -27,13 +27,15 @@ namespace medusa
             bool bind();
             bool unbind();
 
-
-
             int32_t attributeLocation(const std::string& name) const override;
             std::vector<std::string> attributes() const override;
 
         private:
             GLHandle _handle = 0;
+
+            // TODO: This should be improved by passing a vector of IShaderSource to linkProgram, and dropping the attach() calls.
+            //  Refactor alongside another backend
+            std::vector<GLHandle> _shaderHandles;
         };
     }
 }

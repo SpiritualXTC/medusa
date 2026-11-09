@@ -18,7 +18,6 @@ protected:
     ShaderSource() {}
 
 public:
-    //ShaderSource(ShaderType shaderType, const std::string& filepath)
     ShaderSource(ShaderType shaderType, const std::string& content)
     {
         load(shaderType, content);
@@ -93,6 +92,9 @@ ShaderGL::ShaderGL()
 //
 ShaderGL::~ShaderGL()
 {
+    if (_handle)
+        glDeleteProgram(_handle);
+    _handle = 0;
 }
 
 
@@ -104,7 +106,7 @@ bool ShaderGL::attachShader(ShaderType shaderType, const std::string& filepath)
     auto shader = std::make_shared<ShaderFile>(shaderType, filepath);
 
     glAttachShader(_handle, shader->handle());
-
+    _shaderHandles.push_back(shader->handle());
     return true;
 }
 
@@ -117,7 +119,7 @@ bool ShaderGL::attachShaderFromSource(ShaderType shaderType, const std::string& 
     auto shader = std::make_shared<ShaderSource>(shaderType, source);
 
     glAttachShader(_handle, shader->handle());
-
+    _shaderHandles.push_back(shader->handle());
     return true;
 }
 
@@ -163,6 +165,14 @@ bool ShaderGL::linkShader()
 
         logging::info(fmt::format("Uniform: {} [{}]", name, len));
     }
+
+    // Flag the intermediate shader handles for deletion
+    for (auto& handle : _shaderHandles)
+    {
+        glDetachShader(_handle, handle);
+        glDeleteShader(handle);
+    }
+    _shaderHandles.clear();
 
     return true;
 }

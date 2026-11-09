@@ -33,6 +33,9 @@ VertexInputGL::VertexInputGL()
 //
 VertexInputGL::~VertexInputGL()
 {
+    if (_vao)
+        glDeleteVertexArrays(1, &_vao);
+    _vao = 0;
 }
 
 
