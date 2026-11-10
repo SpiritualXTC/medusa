@@ -44,7 +44,7 @@ TextRenderer::TextRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IS
 
     _vertexInput = _text->createVertexInput();
 
-    createPipeline(_vertexInput, PrimitiveType::Triangles);
+    setVertexInput(_vertexInput, PrimitiveType::Triangles);
 }
 
 

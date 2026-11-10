@@ -43,7 +43,7 @@ All graphics concepts are defined as pure interfaces in `include/medusa/graphics
 Key interfaces:
 - `IContext` (`src/opengl/context_gl.h`) — device; creates shaders, textures, GPU memory, vertex inputs
 - `IShader` / `ShaderGL` — GLSL program
-- `ITexture` / `TextureGL` — 2D textures with filtering, wrapping, swizzle. Created by `IContext::createTexture(ptr, width, height, format)`; `index()` is the texture's slot in the backend texture table (GL: `TextureHandlesGL`, an SSBO of bindless handles at binding 0, read by shaders as `Textures`)
+- `ITexture` / `TextureGL` — 2D textures with filtering, wrapping, swizzle. Created by `IContext::createTexture(ptr, width, height, format, usage = Sampled)`; only `Sampled` textures get a slot. `index()` is the texture's slot in the backend texture table (GL: `TextureHandlesGL`, an SSBO of bindless handles at binding 0, read by shaders as `Textures`)
 - `IMemory` / `MemoryGL` — typed GPU buffer (Uniform, ShaderStorage, Array, ElementArray, etc.)
 - `IVertexInput` / `VertexInputGL` — VAO; vertex buffers per slot (with format and divisor) plus the index buffer
 
@@ -57,8 +57,8 @@ Any GPU feature set proposal needs a compatibility check for OpenGL/Metal/Vulkan
 
 Rendering is organized as a hierarchy: `IScene → IView → IRenderPass → IRenderer`.
 
-- **IRenderer** (`Renderer`, `MeshRenderer`, `TextRenderer`) — builds an `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology) through `IContext::createGraphicsPipeline`; records `bindPipeline` and draws
-- **IRenderPass** (`RenderPass`) — an ordered list of renderers drawing into one `RenderTarget` (attachments with load/store ops and clear values; only the backbuffer so far). Each pass clears its own target: the first pass writing it uses `LoadOp::Clear`, later ones `Load`. Begins/ends rendering, sets viewport and scissor, binds its resource sets
+- **IRenderer** (`Renderer`, `MeshRenderer`, `TextRenderer`) — `prepare(TargetFormat)` builds its `IGraphicsPipeline` (shader + vertex input + `PipelineState` + topology + target formats) through `IContext::createGraphicsPipeline`; records `bindPipeline` and draws
+- **IRenderPass** (`RenderPass(context, target)`) — an ordered list of renderers drawing into one `RenderTarget` (attachments with load/store ops and clear values): the backbuffer (null textures) or textures created with `TextureUsage::RenderTarget`. It computes the target's formats and prepares each renderer as it is added. Each pass clears its own target: the first pass writing it uses `LoadOp::Clear`, later ones `Load`. Begins/ends rendering (GL: a transient FBO for offscreen targets), sets viewport and scissor (the view's rect, or an offscreen texture's full size), binds its resource sets
 - **IView** — a viewport with a camera; builds the `ViewContext` and runs its render passes in order (`View::addRenderPass`)
 - **IScene** — top-level; manages views and owns the scene graph
 

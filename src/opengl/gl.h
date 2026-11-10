@@ -34,6 +34,16 @@ namespace medusa
         GLenum mapEnum(TextureFormat textureFormat);
         GLenum mapEnum(StorageFormat storageFormat);
 
+        inline bool hasStencil(TextureFormat format)
+        {
+            return format == TextureFormat::Depth24Stencil8 || format == TextureFormat::Depth32FStencil8;
+        }
+
+        inline bool isDepth(TextureFormat format)
+        {
+            return format == TextureFormat::Depth16 || format == TextureFormat::Depth24 || format == TextureFormat::Depth32F || hasStencil(format);
+        }
+
         // Render states
         GLenum mapEnum(PrimitiveType primitiveType);
 

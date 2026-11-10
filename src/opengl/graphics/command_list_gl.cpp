@@ -3,10 +3,13 @@
 #include <medusa/graphics/memory.h>
 #include <medusa/graphics/vertex_input.h>
 
+#include <core/utilities/logging.h>
+
 #include <opengl/graphics/graphics_pipeline_gl.h>
 #include <opengl/graphics/pipeline_state_stack_gl.h>
 #include <opengl/graphics/resource_set_gl.h>
 #include <opengl/graphics/shader_gl.h>
+#include <opengl/graphics/texture_gl.h>
 #include <opengl/graphics/vertex_input_gl.h>
 
 using namespace medusa;
@@ -31,49 +34,130 @@ CommandListGL::~CommandListGL()
 //
 void CommandListGL::beginRendering(const RenderTarget& target, const Rect& area)
 {
-    // TODO: Item 13, render targets (FBOs)
+    bool offscreen = false;
+
     for (auto& colour : target.colour)
-        if (colour.texture)
-            throw MedusaError("Render targets other than the backbuffer are not supported yet");
+        offscreen |= colour.texture != nullptr;
 
     if (target.depth && target.depth->texture)
-        throw MedusaError("Render targets other than the backbuffer are not supported yet");
+        offscreen = true;
 
-    if (target.colour.size() > 1)
+    if (!offscreen && target.colour.size() > 1)
         throw MedusaError("The backbuffer has one colour attachment");
+
+    _target = target;
+    _framebuffer = offscreen ? createFramebuffer(target) : 0;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, _framebuffer);
 
     // Scissor is always on inside a pass, so the clear stays inside the render area.
     // The write masks are at their defaults here, restored by endRendering()
     glEnable(GL_SCISSOR_TEST);
     glScissor(area.x, area.y, area.width, area.height);
 
-    GLbitfield mask = 0;
-
-    if (!target.colour.empty() && target.colour[0].load == LoadOp::Clear)
+    // Cleared per attachment: glClear has only one clear colour
+    for (size_t i = 0; i < target.colour.size(); ++i)
     {
-        auto& c = target.colour[0].colour;
-        glClearColor(c.r, c.g, c.b, c.a);
-        mask |= GL_COLOR_BUFFER_BIT;
+        auto& colour = target.colour[i];
+
+        if (colour.load == LoadOp::Clear)
+            glClearNamedFramebufferfv(_framebuffer, GL_COLOR, (GLint)i, &colour.colour[0]);
     }
 
     if (target.depth && target.depth->load == LoadOp::Clear)
     {
-        glClearDepth(target.depth->depth);
-        glClearStencil((GLint)target.depth->stencil);
-        mask |= GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT;
-    }
+        auto& depth = *target.depth;
 
-    if (mask)
-        glClear(mask);
+        // The backbuffer has a stencil buffer (ContextGL::setup)
+        bool stencil = depth.texture ? hasStencil(depth.texture->format()) : true;
+
+        if (stencil)
+            glClearNamedFramebufferfi(_framebuffer, GL_DEPTH_STENCIL, 0, depth.depth, (GLint)depth.stencil);
+        else
+            glClearNamedFramebufferfv(_framebuffer, GL_DEPTH, 0, &depth.depth);
+    }
 
     getCheckError("CommandListGL::beginRendering");
 }
 
 
 //
+GLHandle CommandListGL::createFramebuffer(const RenderTarget& target)
+{
+    // Transient: Vulkan (dynamic rendering) and Metal have no framebuffer objects either
+    GLHandle framebuffer = 0;
+    glCreateFramebuffers(1, &framebuffer);
+
+    std::vector<GLenum> drawBuffers;
+
+    for (size_t i = 0; i < target.colour.size(); ++i)
+    {
+        auto texture = std::static_pointer_cast<TextureGL>(target.colour[i].texture);
+
+        if (!texture)
+            throw MedusaError("A render target can't mix the backbuffer with textures");
+
+        GLenum attachment = GL_COLOR_ATTACHMENT0 + (GLenum)i;
+
+        glNamedFramebufferTexture(framebuffer, attachment, texture->texture(), 0);
+        drawBuffers.push_back(attachment);
+    }
+
+    if (target.depth)
+    {
+        auto texture = std::static_pointer_cast<TextureGL>(target.depth->texture);
+
+        if (!texture)
+            throw MedusaError("A render target can't mix the backbuffer with textures");
+
+        GLenum attachment = hasStencil(texture->format()) ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
+
+        glNamedFramebufferTexture(framebuffer, attachment, texture->texture(), 0);
+    }
+
+    if (drawBuffers.empty())
+        glNamedFramebufferDrawBuffer(framebuffer, GL_NONE);
+    else
+        glNamedFramebufferDrawBuffers(framebuffer, (GLsizei)drawBuffers.size(), drawBuffers.data());
+
+    GLenum status = glCheckNamedFramebufferStatus(framebuffer, GL_FRAMEBUFFER);
+
+    if (status != GL_FRAMEBUFFER_COMPLETE)
+    {
+        glDeleteFramebuffers(1, &framebuffer);
+        throw MedusaError(fmt::format("Incomplete framebuffer: 0x{:x}", status));
+    }
+
+    return framebuffer;
+}
+
+
+//
 void CommandListGL::endRendering()
 {
-    // Store ops are ignored: invalidating the backbuffer would discard the other views.
+    if (_framebuffer)
+    {
+
+        // Discard what the store ops don't keep. The backbuffer ignores them: invalidating it would discard the other views
+        std::vector<GLenum> discard;
+
+        for (size_t i = 0; i < _target.colour.size(); ++i)
+            if (_target.colour[i].store == StoreOp::DontCare)
+                discard.push_back(GL_COLOR_ATTACHMENT0 + (GLenum)i);
+
+        if (_target.depth && _target.depth->store == StoreOp::DontCare)
+            discard.push_back(hasStencil(_target.depth->texture->format()) ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT);
+
+        if (!discard.empty())
+            glInvalidateNamedFramebufferData(_framebuffer, (GLsizei)discard.size(), discard.data());
+
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDeleteFramebuffers(1, &_framebuffer);
+    }
+
+    _framebuffer = 0;
+    _target = RenderTarget();
+
     // Back to the default state, so the next pass starts (and clears) from it
     _pipelineStateStack->apply(PipelineState());
 

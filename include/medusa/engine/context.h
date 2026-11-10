@@ -42,6 +42,12 @@ namespace medusa
 
 
         /// <summary>
+        /// Formats of the backbuffer's colour and depth attachments, for passes that draw into it
+        /// </summary>
+        virtual TargetFormat backbufferFormat() const = 0;
+
+
+        /// <summary>
         ///
         /// </summary>
         /// <returns></returns>
@@ -155,14 +161,15 @@ namespace medusa
 
 
         /// <summary>
-        /// Create a 2D texture, registered in the texture table
+        /// Create a 2D texture. Sampled textures are registered in the texture table
         /// </summary>
         /// <param name="ptr">Initial data, or nullptr to fill later with ITexture::update()</param>
         /// <param name="width"></param>
         /// <param name="height"></param>
         /// <param name="textureFormat"></param>
+        /// <param name="usage">Sampled, RenderTarget, or both</param>
         /// <returns></returns>
-        virtual std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) = 0;
+        virtual std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage = TextureUsage::Sampled) = 0;
 
     private:
     };

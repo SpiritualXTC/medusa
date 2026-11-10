@@ -22,6 +22,8 @@ namespace medusa
 
     class VertexFormat;
 
+    struct TargetFormat;
+
     class IFont;
 
     class Material;

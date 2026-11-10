@@ -37,9 +37,16 @@ namespace medusa
         private:
             GLenum topology() const;
 
+            // Creates a framebuffer with the target's attachments (offscreen targets only)
+            GLHandle createFramebuffer(const RenderTarget& target);
+
             std::shared_ptr<PipelineStateStackGL> _pipelineStateStack;
 
             std::shared_ptr<GraphicsPipelineGL> _pipeline;
+
+            // The pass being rendered, between beginRendering() and endRendering()
+            RenderTarget _target;
+            GLHandle _framebuffer = 0;  // 0 = backbuffer
         };
     }
 }

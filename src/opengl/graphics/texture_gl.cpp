@@ -1,23 +1,29 @@
 #include "texture_gl.h"
-#include "texture_handles_gl.h"
 
 #include <core/utilities/logging.h>
+
+#include "texture_handles_gl.h"
 
 using namespace medusa;
 using namespace medusa::opengl;
 
 
 //
-TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
+TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage)
     : _width(width)
     , _height(height)
+    , _format(textureFormat)
+    , _usage(usage)
     , _handles(handles)
 {
     GLenum internalFormat = mapEnum(textureFormat);
     GLenum format = GL_RGBA;
     GLenum dataType = GL_UNSIGNED_BYTE;
 
-    GLsizei mipMapLevels = (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
+    // Render targets aren't mipmapped: nothing regenerates the chain after rendering
+    bool renderTarget = usage & TextureUsage::RenderTarget;
+
+    GLsizei mipMapLevels = renderTarget ? 1 : (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
 
     if (mipMapLevels == 0)
         mipMapLevels = 1;
@@ -30,33 +36,37 @@ TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, u
 
     // Sampler state is fixed once the bindless handle exists
     setMagFilter(TextureMagFilter::Linear);
-    setMinFilter(TextureMinFilter::LinearMipMapLinear);
+    setMinFilter(renderTarget ? TextureMinFilter::Linear : TextureMinFilter::LinearMipMapLinear);
 
     setWrapS(TextureWrapMode::ClampToEdge);
     setWrapT(TextureWrapMode::ClampToEdge);
     //setWrapR(TextureWrapMode::ClampToEdge);
 
     // Associate with initial data
-    if (ptr)
+    if (ptr && !isDepth(textureFormat))
     {
         glTextureSubImage2D(_texture, 0, 0, 0, width, height, format, dataType, ptr);
         glGenerateTextureMipmap(_texture);
     }
 
-    // Get the Bindless handle, and register it in the texture table
-    _handle = glGetTextureHandleARB(_texture);
-    glMakeTextureHandleResidentARB(_handle);
+    // Only sampled textures get a bindless handle and a slot in the texture table
+    if (usage & TextureUsage::Sampled)
+    {
+        _handle = glGetTextureHandleARB(_texture);
+        glMakeTextureHandleResidentARB(_handle);
 
-    if (auto table = _handles.lock())
-        _index = table->insert(_handle);
+        if (auto table = _handles.lock())
+            _index = table->insert(_handle);
+    }
 }
 
 
 //
 TextureGL::~TextureGL()
 {
-    if (auto table = _handles.lock())
-        table->erase(_index);
+    if (_index != (uint32_t)-1)
+        if (auto table = _handles.lock())
+            table->erase(_index);
 
     if (_texture)
     {

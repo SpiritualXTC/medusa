@@ -30,6 +30,7 @@ namespace medusa
             std::shared_ptr<ICommandList> next() override;
             bool present() override;
             void resize(uint32_t width, uint32_t height) override;
+            TargetFormat backbufferFormat() const override;
 
             // Factory
             std::shared_ptr<IMemory> createMemory(BufferType bufferType, BufferUsage usage) override;
@@ -37,7 +38,7 @@ namespace medusa
             std::shared_ptr<IVertexInput> createVertexInput() override;
             std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) override;
             std::shared_ptr<IResourceSet> createResourceSet() override;
-            std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) override;
+            std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage) override;
 
         private:
             SDL_GLContext _context = nullptr;

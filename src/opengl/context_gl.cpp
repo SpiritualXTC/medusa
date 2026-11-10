@@ -139,6 +139,18 @@ void ContextGL::resize(uint32_t width, uint32_t height)
 
 
 //
+TargetFormat ContextGL::backbufferFormat() const
+{
+    // Matches the attributes requested in setup()
+    TargetFormat format;
+    format.colour.push_back(TextureFormat::RGBA8);
+    format.depth = TextureFormat::Depth24Stencil8;
+
+    return format;
+}
+
+
+//
 std::shared_ptr<IShader> ContextGL::createShader()
 {
     auto shader = std::make_shared<ShaderGL>();
@@ -184,9 +196,9 @@ std::shared_ptr<IResourceSet> ContextGL::createResourceSet()
 
 
 //
-std::shared_ptr<ITexture> ContextGL::createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
+std::shared_ptr<ITexture> ContextGL::createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage)
 {
-    auto texture = std::make_shared<TextureGL>(_textureHandles, ptr, width, height, textureFormat);
+    auto texture = std::make_shared<TextureGL>(_textureHandles, ptr, width, height, textureFormat, usage);
 
     return texture;
 }

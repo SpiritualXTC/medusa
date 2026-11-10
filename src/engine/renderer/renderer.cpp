@@ -1,11 +1,11 @@
 #include "renderer.h"
 
-#include <core/utilities/logging.h>
-
 #include <medusa/engine/context.h>
 #include <medusa/graphics/graphics_pipeline.h>
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
+
+#include <core/utilities/logging.h>
 
 using namespace medusa;
 
@@ -37,13 +37,25 @@ bool Renderer::render(const std::shared_ptr<ICommandList>& commands, const ViewC
 
 
 //
-bool Renderer::createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology)
+void Renderer::setVertexInput(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology)
 {
+    _vertexInput = vertexInput;
+    _topology = topology;
+}
+
+
+//
+bool Renderer::prepare(const TargetFormat& format)
+{
+    if (!_vertexInput)
+        throw MedusaError("Renderer has no vertex input");
+
     GraphicsPipelineDesc desc;
     desc.shader = _shader;
-    desc.vertexInput = vertexInput;
+    desc.vertexInput = _vertexInput;
     desc.state = _state;
-    desc.topology = topology;
+    desc.topology = _topology;
+    desc.format = format;
 
     _pipeline = _context->createGraphicsPipeline(desc);
 

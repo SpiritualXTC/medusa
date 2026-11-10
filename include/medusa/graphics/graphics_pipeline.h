@@ -4,11 +4,23 @@
 #include <medusa/graphics_fwd.h>
 
 #include <medusa/graphics/enum.h>
+#include <medusa/graphics/texture.h>
 #include <medusa/renderer/pipeline_state.h>
 
 
 namespace medusa
 {
+    /// <summary>
+    /// The attachment formats of a render target. Vulkan (dynamic rendering) and Metal need them to create a pipeline
+    /// </summary>
+    struct TargetFormat
+    {
+        std::vector<TextureFormat> colour;
+        TextureFormat depth = TextureFormat::None;
+        uint32_t samples = 1;
+    };
+
+
     /// <summary>
     /// Everything a graphics pipeline is created from
     /// </summary>
@@ -18,11 +30,12 @@ namespace medusa
         std::shared_ptr<IVertexInput> vertexInput;
         PipelineState state;
         PrimitiveType topology = PrimitiveType::Triangles;
+        TargetFormat format;
     };
 
 
     /// <summary>
-    /// Shader, vertex input, pipeline state and topology as one backend object
+    /// Shader, vertex input, pipeline state, topology and target formats as one backend object
     /// </summary>
     class IGraphicsPipeline
     {

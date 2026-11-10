@@ -16,13 +16,16 @@ namespace medusa
 
         bool render(const std::shared_ptr<ICommandList>& commands, const ViewContext& view) override;
 
+        // Creates the pipeline from the shader, state, vertex input and the pass's formats, then validates it
+        bool prepare(const TargetFormat& format) override;
+
         const inline std::shared_ptr<IGraphicsPipeline> pipeline() override { return _pipeline; }
 
     protected:
         inline const std::shared_ptr<IShader>& shader() const { return _shader; }
 
-        // Creates the pipeline from the shader, state and the renderer's vertex input, then validates it
-        bool createPipeline(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology);
+        // The vertex input and topology the pipeline is built with in prepare()
+        void setVertexInput(const std::shared_ptr<IVertexInput>& vertexInput, PrimitiveType topology);
 
         // Logs a warning for each shader input the vertex input does not provide.
         // Returns true if every input is provided.
@@ -32,6 +35,9 @@ namespace medusa
         std::shared_ptr<IContext> _context;
         std::shared_ptr<IShader> _shader;
         PipelineState _state;
+
+        std::shared_ptr<IVertexInput> _vertexInput;
+        PrimitiveType _topology = PrimitiveType::Triangles;
 
         std::shared_ptr<IGraphicsPipeline> _pipeline;
     };

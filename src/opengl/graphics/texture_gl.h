@@ -16,13 +16,19 @@ namespace medusa
             /// <summary>
             /// Creates the texture and registers its bindless handle in the texture table
             /// </summary>
-            TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat);
+            TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage);
             virtual ~TextureGL();
 
             bool update(const void* ptr, uint32_t left = 0, uint32_t top = 0, uint32_t width = 0, uint32_t height = 0) override;
 
             uint32_t width() override { return _width; }
             uint32_t height() override { return _height; }
+
+            TextureFormat format() const override { return _format; }
+            TextureUsage usage() const override { return _usage; }
+
+            // GL texture name, for framebuffer attachment
+            GLHandle texture() const { return _texture; }
 
 
             uint32_t index() override { return _index; }
@@ -54,9 +60,12 @@ namespace medusa
             uint32_t _width = 0;
             uint32_t _height = 0;
 
+            TextureFormat _format;
+            TextureUsage _usage;
+
             GLHandle _texture = 0;
-            GLuint64 _handle = 0;   // Bindless handle (64-bit)
-            uint32_t _index = 0;    // Slot of _handle in the texture table
+            GLuint64 _handle = 0;               // Bindless handle (64-bit), Sampled only
+            uint32_t _index = (uint32_t)-1;     // Slot of _handle in the texture table, Sampled only
 
             std::weak_ptr<TextureHandlesGL> _handles;
         };

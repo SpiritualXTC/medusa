@@ -26,7 +26,7 @@ MeshRenderer::MeshRenderer(std::shared_ptr<IContext> context, std::shared_ptr<IS
 
     _vertexInput->addVertexBuffer(1, instanceMap->memory(), TransformInstance::format(), 1);
 
-    createPipeline(_vertexInput, PrimitiveType::Triangles);
+    setVertexInput(_vertexInput, PrimitiveType::Triangles);
 }
 
 

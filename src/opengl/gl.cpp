@@ -116,16 +116,17 @@ namespace medusa
         GLenum mapEnum(TextureFormat textureFormat)
         {
             static const std::unordered_map<TextureFormat, GLenum> items{
-                { TextureFormat::RGB8,         GL_RGB8              },
+                { TextureFormat::RGB8,             GL_RGB8               },
 
-                { TextureFormat::RGBA8,        GL_RGBA8             },
-                { TextureFormat::RGBA16F,      GL_RGBA16F           },
-                { TextureFormat::RGBA32F,      GL_RGBA32F           },
+                { TextureFormat::RGBA8,            GL_RGBA8              },
+                { TextureFormat::RGBA16F,          GL_RGBA16F            },
+                { TextureFormat::RGBA32F,          GL_RGBA32F            },
 
-                { TextureFormat::Depth16,      GL_DEPTH_COMPONENT16 },
-                { TextureFormat::Depth24,      GL_DEPTH_COMPONENT24 },
-                { TextureFormat::Depth32,      GL_DEPTH_COMPONENT32 },
-                { TextureFormat::DepthStencil, GL_DEPTH_STENCIL     },
+                { TextureFormat::Depth16,          GL_DEPTH_COMPONENT16  },
+                { TextureFormat::Depth24,          GL_DEPTH_COMPONENT24  },
+                { TextureFormat::Depth32F,         GL_DEPTH_COMPONENT32F },
+                { TextureFormat::Depth24Stencil8,  GL_DEPTH24_STENCIL8   },
+                { TextureFormat::Depth32FStencil8, GL_DEPTH32F_STENCIL8  },
             };
             return _gl_map(items, textureFormat);
         }
