@@ -3,7 +3,7 @@
 #include <medusa/engine_fwd.h>
 #include <medusa/graphics_fwd.h>
 #include <medusa/renderer/renderer.h>
-#include <medusa/renderer/pipeline_state.h>
+#include <medusa/graphics/pipeline_state.h>
 
 
 namespace medusa

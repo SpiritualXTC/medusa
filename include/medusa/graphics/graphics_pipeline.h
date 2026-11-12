@@ -5,7 +5,7 @@
 
 #include <medusa/graphics/enum.h>
 #include <medusa/graphics/texture.h>
-#include <medusa/renderer/pipeline_state.h>
+#include <medusa/graphics/pipeline_state.h>
 
 
 namespace medusa

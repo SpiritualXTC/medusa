@@ -64,7 +64,7 @@ Rendering is organized as a hierarchy: `IScene → IView → IRenderPass → IRe
 
 Everything is recorded into an `ICommandList` (`include/medusa/graphics/command_list.h`), returned each frame by `IContext::next()` and submitted by `present()`. The GL command list runs each call immediately. Scissor is command-list state (always on inside a pass), not part of `PipelineState`.
 
-`PipelineState` is the large value-type in `include/medusa/renderer/pipeline_state.h`. Pipelines (and their state) are defined in code by the view or pass that uses them, not in YAML. `PipelineStateParser` (key/value strings → `PipelineState`) is kept but currently unused.
+`PipelineState` is the large value-type in `include/medusa/graphics/pipeline_state.h`. Pipelines (and their state) are defined in code by the view or pass that uses them, not in YAML. `PipelineStateParser` (key/value strings → `PipelineState`) is kept but currently unused.
 
 ### Asset Management
 
@@ -104,7 +104,7 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 | Engine interface | `include/medusa/engine/engine.h` |
 | Graphics interfaces | `include/medusa/graphics/` |
 | Forward decls | `include/medusa/graphics_fwd.h` |
-| Pipeline state (large) | `include/medusa/renderer/pipeline_state.h` |
+| Pipeline state (large) | `include/medusa/graphics/pipeline_state.h` |
 | Command list / render targets | `include/medusa/graphics/command_list.h` |
 | Asset manager | `src/engine/resources/asset_manager.h` |
 | OpenGL context | `src/opengl/context_gl.h` / `context_gl.cpp` |

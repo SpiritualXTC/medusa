@@ -2,7 +2,7 @@
 #pragma once
 
 #include <medusa/medusa.h>
-#include <medusa/renderer/pipeline_state.h>
+#include <medusa/graphics/pipeline_state.h>
 
 
 namespace medusa
