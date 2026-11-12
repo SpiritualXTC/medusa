@@ -43,6 +43,11 @@ ContextGL::ContextGL()
 //
 ContextGL::~ContextGL()
 {
+    // These own GL objects, so they go while the context still exists
+    _commandList.reset();
+    _textureHandles.reset();
+    _pipelineStateStack.reset();
+
     if (_context != nullptr)
         SDL_GL_DeleteContext(_context);
 
