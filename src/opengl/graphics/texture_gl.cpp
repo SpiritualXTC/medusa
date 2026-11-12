@@ -23,10 +23,10 @@ TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, u
     // Render targets aren't mipmapped: nothing regenerates the chain after rendering
     bool renderTarget = usage & TextureUsage::RenderTarget;
 
-    GLsizei mipMapLevels = renderTarget ? 1 : (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
+    if (width == 0 || height == 0)
+        throw MedusaError("Invalid Texture Size");
 
-    if (mipMapLevels == 0)
-        mipMapLevels = 1;
+    GLsizei mipMapLevels = renderTarget ? 1 : (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
 
     // Create 2D Texture
     glCreateTextures(GL_TEXTURE_2D, 1, &_texture);
