@@ -38,6 +38,18 @@ bool MultiView::resize(uint32_t width, uint32_t height)
 
 
 //
+bool MultiView::prepare(const std::shared_ptr<ICommandList>& commands)
+{
+    bool b = true;
+
+    for (auto& v : _views)
+        b &= v->prepare(commands);
+
+    return b;
+}
+
+
+// Every view draws into the one backbuffer pass, each inside its own rect
 bool MultiView::render(const std::shared_ptr<ICommandList>& commands)
 {
     bool b = true;

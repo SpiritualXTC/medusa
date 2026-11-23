@@ -7,6 +7,8 @@
 #include <medusa/graphics/resource_set.h>
 #include <medusa/graphics/texture.h>
 
+#include <engine/renderer/render_group.h>
+
 using namespace medusa;
 
 
@@ -66,6 +68,8 @@ RenderPass::RenderPass(std::shared_ptr<IContext> context, const RenderTarget& ta
 
         _format.samples = backbuffer.samples;
     }
+
+    _group = std::make_shared<RenderGroup>(_format);
 }
 
 
@@ -78,26 +82,14 @@ RenderPass::~RenderPass()
 //
 bool RenderPass::addRenderer(std::shared_ptr<IRenderer> renderer)
 {
-    if (!renderer)
-        return false;
-
-    renderer->prepare(_format);
-
-    _renderers.push_back(renderer);
-
-    return true;
+    return _group->addRenderer(renderer);
 }
 
 
 //
 bool RenderPass::addResourceSet(std::shared_ptr<IResourceSet> resourceSet)
 {
-    if (!resourceSet)
-        return false;
-
-    _resourceSets.push_back(resourceSet);
-
-    return true;
+    return _group->addResourceSet(resourceSet);
 }
 
 
@@ -115,12 +107,7 @@ bool RenderPass::render(const std::shared_ptr<ICommandList>& commands, const Vie
     commands->setViewport(area);
     commands->setScissor(area);
 
-    for (auto& resourceSet : _resourceSets)
-        commands->bindResourceSet(resourceSet);
-
-    // Geometry instances are updated by the view, the renderers only draw them
-    for (auto& renderer : _renderers)
-        renderer->render(commands, view);
+    _group->render(commands, view);
 
     commands->endRendering();
 

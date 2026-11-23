@@ -6,6 +6,7 @@
 #include <medusa/game_fwd.h>
 
 #include <medusa/game/scene.h>
+#include <medusa/graphics/command_list.h>
 
 namespace medusa
 {
@@ -31,6 +32,9 @@ namespace medusa
         bool render(const std::shared_ptr<ICommandList>& commands) override;
 
         void setView(std::shared_ptr<IView> view) { _view = view; }
+
+        // The backbuffer is cleared once per frame, before any view draws on it
+        void setClearColour(const glm::vec4& colour) { _backbuffer.colour[0].colour = colour; }
 
         const std::weak_ptr<Engine> engine() { return _engine; }
 
@@ -71,6 +75,9 @@ namespace medusa
         std::shared_ptr<SceneGraph> _sceneGraph;
 
         std::shared_ptr<IView> _view;
+
+        // The one backbuffer pass all views draw into
+        RenderTarget _backbuffer;
     };
 
 

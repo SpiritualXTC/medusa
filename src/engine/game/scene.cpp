@@ -1,6 +1,7 @@
 #include "scene.h"
 
 #include <medusa/engine/context.h>
+#include <medusa/engine/window.h>
 #include <medusa/graphics.h>
 
 #include <engine/engine.h>
@@ -27,6 +28,10 @@ Scene::Scene(std::shared_ptr<Engine> engine)
 
     // Create Scene Graph
     _sceneGraph = std::make_shared<SceneGraph>(context);
+
+    // Cleared once per frame: views draw into their own rects of it
+    _backbuffer.colour.push_back({ .load = LoadOp::Clear, .colour = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f) });
+    _backbuffer.depth = Attachment{ .load = LoadOp::Clear, .depth = 1.0f };
 }
 
 
@@ -46,8 +51,24 @@ bool Scene::update(float ft)
 //
 bool Scene::render(const std::shared_ptr<ICommandList>& commands)
 {
-    if (_view)
-        _view->render(commands);
+    if (!_view)
+        return true;
+
+    auto engine = _engine.lock();
+    if (!engine)
+        return false;
+
+    // Uploads and offscreen passes first, outside any pass
+    _view->prepare(commands);
+
+    // Then one backbuffer pass for every view
+    glm::ivec2 size = engine->window()->getDisplaySize();
+
+    commands->beginRendering(_backbuffer, { 0, 0, (uint32_t)size.x, (uint32_t)size.y });
+
+    _view->render(commands);
+
+    commands->endRendering();
 
     return true;
 }

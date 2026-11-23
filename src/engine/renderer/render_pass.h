@@ -10,6 +10,8 @@
 
 namespace medusa
 {
+    class RenderGroup;
+
     // Begins rendering into its target, binds its resource sets, then renders its renderers, both in the order they were added.
     // Renderers are prepared against the target's formats when added
     class RenderPass : public IRenderPass
@@ -30,7 +32,6 @@ namespace medusa
         RenderTarget _target;
         TargetFormat _format;
 
-        std::vector<std::shared_ptr<IRenderer>> _renderers;
-        std::vector<std::shared_ptr<IResourceSet>> _resourceSets;
+        std::shared_ptr<RenderGroup> _group;
     };
 }
