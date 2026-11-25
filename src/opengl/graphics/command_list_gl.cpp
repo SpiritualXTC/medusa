@@ -3,7 +3,7 @@
 #include <medusa/graphics/memory.h>
 #include <medusa/graphics/vertex_input.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 #include <opengl/graphics/graphics_pipeline_gl.h>
 #include <opengl/graphics/pipeline_state_stack_gl.h>

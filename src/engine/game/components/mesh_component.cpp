@@ -1,6 +1,6 @@
 #include "mesh_component.h"
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 #include <engine/geometry/geometry_buffer.h>
 

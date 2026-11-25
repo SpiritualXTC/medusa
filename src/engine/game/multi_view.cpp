@@ -1,6 +1,6 @@
 #include "view.h"
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

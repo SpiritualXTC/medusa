@@ -8,7 +8,7 @@
 #include <medusa/graphics/mesh.h>
 #include <medusa/graphics/model.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 
 namespace medusa

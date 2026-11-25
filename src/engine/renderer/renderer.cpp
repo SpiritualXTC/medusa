@@ -5,7 +5,7 @@
 #include <medusa/graphics/shader.h>
 #include <medusa/graphics/vertex_input.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

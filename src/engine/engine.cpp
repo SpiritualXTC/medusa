@@ -7,11 +7,10 @@
 #include <medusa/engine/window.h>
 #include <medusa/engine/context.h>
 
-#include <core/utilities/config_yaml.h>
-#include <core/utilities/logging.h>
-
+#include <engine/core/config_yaml.h>
 #include <engine/core/platform.h>
 #include <engine/resources/asset_cache.h>
+#include <engine/utilities/logging.h>
 
 #include <engine/events.h>
 #include <engine/input/mouse.h>

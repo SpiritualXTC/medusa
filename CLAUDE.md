@@ -23,10 +23,9 @@ There are no automated tests or lint steps yet.
 
 ## Project Structure
 
-Three static libraries compose the engine:
+Two static libraries compose the engine:
 
-- **`medusa_core`** — YAML config loading, spdlog logging, timing utilities
-- **`medusa_engine`** — Platform-agnostic engine: geometry, rendering pipeline, asset management, game objects, font system
+- **`medusa_engine`** — Platform-agnostic engine: platform/window, YAML config loading (`engine/core/`), spdlog logging and timing (`engine/utilities/`), geometry, rendering pipeline, asset management, game objects, font system
 - **`medusa_opengl`** — OpenGL 4.6 implementation of all graphics interfaces
 
 The main executable (`medusa.cpp`) ties them together and runs the `GLDemo` test harness from `test/`.

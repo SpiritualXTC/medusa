@@ -5,9 +5,8 @@
 #include <medusa/exception.h>
 #include <medusa/engine/config.h>
 
-#include <core/utilities/logging.h>
-
 #include <engine/core/window.h>
+#include <engine/utilities/logging.h>
 
 #include "gl.h"
 

@@ -1,8 +1,7 @@
 #include "asset_manager.h"
 
-#include <core/utilities/config_yaml.h>
-#include <core/utilities/logging.h>
-
+#include <engine/core/config_yaml.h>
+#include <engine/utilities/logging.h>
 #include <engine/resources/asset_directory.h>
 #include <engine/resources/texture_loader.h>
 #include <engine/resources/shader_loader.h>

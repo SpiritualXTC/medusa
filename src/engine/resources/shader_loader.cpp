@@ -3,7 +3,7 @@
 #include <medusa/engine/context.h>
 #include <medusa/engine/config.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

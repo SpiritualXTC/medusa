@@ -10,10 +10,9 @@
 #include <medusa/graphics.h>
 #include <medusa/graphics/containers.h>
 
-#include <core/utilities/logging.h>
-
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/model.h>
+#include <engine/utilities/logging.h>
 
 #include <engine/resources/texture_loader.h>
 

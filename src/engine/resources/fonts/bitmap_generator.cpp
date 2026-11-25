@@ -5,7 +5,7 @@
 #include <SDL.h>
 #include <SDL_ttf.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

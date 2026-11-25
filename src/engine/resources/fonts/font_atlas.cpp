@@ -8,7 +8,7 @@
 #include <medusa/engine/context.h>
 #include <medusa/graphics/texture.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

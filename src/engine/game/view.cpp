@@ -7,9 +7,8 @@
 #include <medusa/renderer/render_pass.h>
 #include <medusa/renderer/view_context.h>
 
-#include <core/utilities/logging.h>
-
 #include <engine/renderer/render_group.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

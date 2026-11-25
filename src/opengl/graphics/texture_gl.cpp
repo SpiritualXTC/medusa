@@ -1,6 +1,6 @@
 #include "texture_gl.h"
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 #include "texture_handles_gl.h"
 

@@ -4,9 +4,8 @@
 #include <SDL_image.h>
 #include <SDL_ttf.h>
 
-#include <core/utilities/logging.h>
-
 #include <engine/core/window.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

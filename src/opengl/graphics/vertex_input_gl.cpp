@@ -5,7 +5,7 @@
 #include <medusa/graphics/containers.h>
 #include <medusa/graphics/vertex.h>
 
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 using namespace medusa::opengl;

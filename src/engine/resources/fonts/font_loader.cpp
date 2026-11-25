@@ -5,10 +5,9 @@
 #include <medusa/engine/config.h>
 #include <medusa/engine/context.h>
 
-#include <core/utilities/logging.h>
-
 #include <engine/graphics/font.h>
 #include <engine/resources/fonts/glyph_generator.h>
+#include <engine/utilities/logging.h>
 
 using namespace medusa;
 

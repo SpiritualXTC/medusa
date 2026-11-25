@@ -9,8 +9,7 @@
 
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/model.h>
-
-#include <core/utilities/logging.h>
+#include <engine/utilities/logging.h>
 
 
 using namespace medusa;
