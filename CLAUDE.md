@@ -7,18 +7,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a C++20 CMake project using vcpkg for dependency management. It targets Windows with MSVC.
 
 ```bash
-# Configure (from repo root, out-of-source build)
-cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=<vcpkg-root>/scripts/buildsystems/vcpkg.cmake
+# Configure (CMakePresets.json: Ninja + MSVC, build dir bin/, VCPKG_ROOT from the environment; run inside a vcvars64 shell)
+cmake --preset x64-debug      # or x64-release
 
 # Build
-cmake --build build --config Debug
-cmake --build build --config Release
+cmake --build bin
 
-# Run (working directory must be repo root so data/ paths resolve)
-./build/Debug/medusa.exe
+# Run (from any working directory)
+./bin/medusa.exe
 ```
 
-The VS debugger working directory is set to `${CMAKE_SOURCE_DIR}` (repo root), so shaders and assets load relative to there. When running from the CLI, `cd` to the repo root first.
+Paths resolve from the executable's directory (`SDL_GetBasePath`, through `Platform::basePath()`), not the working directory: `../config/`, the registered `../data/`, and `medusa.log` (written next to the exe). So the exe must sit one level below the repo root, as `bin/` does.
 
 There are no automated tests or lint steps yet.
 
@@ -116,6 +115,6 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 
 ## Data & Configuration
 
-- `config/medusa.config.yaml` — window dimensions (currently 1600×1200)
+- `config/medusa.config.yaml` — window dimensions (currently 1600×1200); `medusa.org` / `medusa.engine` name the per-user writable directory (`Platform::prefPath()`, `SDL_GetPrefPath`), defaulting to `com.medusa` / `Medusa` with an error logged
 - `data/assets.yaml` — all named asset declarations; add new shaders/textures/models/fonts here
-- The engine registers `../data/` as the asset location at startup; relative paths in YAML are resolved against that root
+- `main` registers `../data/` as the asset location at startup (relative to the executable's directory, via `Engine::registerDirectory`); relative paths in YAML, shader stages included, are resolved against that root

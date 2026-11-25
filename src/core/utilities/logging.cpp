@@ -5,7 +5,7 @@
 #include "spdlog/sinks/basic_file_sink.h"
 
 
-void spdlog::initialise()
+void spdlog::initialise(const std::string& filename)
 {
     static bool done = false;
 
@@ -18,7 +18,7 @@ void spdlog::initialise()
     auto console = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     console->set_level(spdlog::level::debug);
 
-    auto file = std::make_shared<spdlog::sinks::basic_file_sink_mt>("medusa.log", true);
+    auto file = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true);
     file->set_level(spdlog::level::debug);
 
     done = true;

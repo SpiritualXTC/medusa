@@ -27,6 +27,18 @@ Platform::Platform(PlatformBackend backend)
         throw MedusaError("Unable to Initialise SDL");
     logging::info("SDL Initialised");
 
+    // The executable's directory (for a macOS .app bundle, its Contents/Resources/), so paths don't depend on the working directory
+    if (char* basePath = SDL_GetBasePath())
+    {
+        _basePath = basePath;
+        SDL_free(basePath);
+    }
+    else
+    {
+        throw MedusaError(fmt::format("Unable to get the base path: {}", SDL_GetError()));
+    }
+    logging::info(fmt::format("Base path: {}", _basePath));
+
     // Initialise SDL Image
     uint32_t imageFlags = IMG_INIT_PNG | IMG_INIT_JPG;
     uint32_t imageFlagsLoaded = 0;
@@ -56,6 +68,25 @@ Platform::~Platform()
 
     // Terminate SDL
     SDL_Quit();
+}
+
+
+//
+bool Platform::initialisePrefPath(const std::string& organisation, const std::string& application)
+{
+    if (char* prefPath = SDL_GetPrefPath(organisation.c_str(), application.c_str()))
+    {
+        _prefPath = prefPath;
+        SDL_free(prefPath);
+    }
+    else
+    {
+        logging::error(fmt::format("Unable to get the pref path: {}", SDL_GetError()));
+        return false;
+    }
+    logging::info(fmt::format("Pref path: {}", _prefPath));
+
+    return true;
 }
 
 

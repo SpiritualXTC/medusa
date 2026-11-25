@@ -48,7 +48,7 @@ namespace medusa
         inline std::shared_ptr<Mouse>& mouse() { return _mouse; }
         inline std::shared_ptr<Keyboard>& keyboard() { return _keyboard; }
 
-        // Asset Management
+        // Asset Management. A relative path is relative to the executable's directory, not the working directory
         bool registerDirectory(const std::string& path);
 
 
@@ -56,6 +56,9 @@ namespace medusa
         bool addScene(std::shared_ptr<IScene> scene);
         bool removeScene(std::shared_ptr<IScene> scene);
 
+
+    private:
+        std::string resolvePath(const std::string& path) const;
 
     private:
         bool _running = false;

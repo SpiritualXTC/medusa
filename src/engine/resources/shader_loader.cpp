@@ -26,12 +26,9 @@ bool IAssetReader::getInfo<ShaderInfo>(const std::string& assetName, ShaderInfo&
         std::string resourceKey = std::format("{}.{}", assetName, it->second);
 
         std::string s = getConfig()->value<std::string>(resourceKey, "");
+        // Relative to the asset location, which the reader resolves
         if (s != "")
-        {
-            // Make the path relative to the data directory
-            std::string filepath = "../data/" + s;
-            info.paths.insert({ it->first, filepath });
-        }
+            info.paths.insert({ it->first, s });
     }
 
     return true;

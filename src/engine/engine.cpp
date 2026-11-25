@@ -1,5 +1,7 @@
 #include "engine.h"
 
+#include <filesystem>
+
 #include <medusa/app.h>
 #include <medusa/game/scene.h>
 #include <medusa/engine/window.h>
@@ -25,15 +27,33 @@ Engine::Engine()
 {
     logging::info("Launch Application");
 
+    // Platform first: it knows the base path the config is loaded from
+    // TODO: Better Selector. Load from config, and/or select best
+    _platform = std::make_shared<Platform>(PlatformBackend::OpenGL);
+
     // Config
-    _config = ConfigYAML::loadFromFile("../config/medusa.config.yaml");
+    _config = ConfigYAML::loadFromFile(resolvePath("../config/medusa.config.yaml"));
+
+    // Per-user writable directory, named by the config
+    std::string organisation = _config->value<std::string>("medusa.org", "");
+    std::string application = _config->value<std::string>("medusa.engine", "");
+
+    if (organisation.empty())
+    {
+        organisation = "com.medusa";
+        logging::error(fmt::format("medusa.org is not set in the config, using `{}`", organisation));
+    }
+
+    if (application.empty())
+    {
+        application = "Medusa";
+        logging::error(fmt::format("medusa.engine is not set in the config, using `{}`", application));
+    }
+
+    _platform->initialisePrefPath(organisation, application);
 
     // Events
     _events = std::make_shared<Events>();
-
-    // Platform
-    // TODO: Better Selector. Load from config, and/or select best
-    _platform = std::make_shared<Platform>(PlatformBackend::OpenGL);
 
     // Timing
     auto timing = std::make_shared<Timing>();
@@ -84,7 +104,19 @@ Engine::~Engine()
 bool Engine::registerDirectory(const std::string& path)
 {
     assert(_assetManager != nullptr);
-    return _assetManager->registerDirectory(path);
+    return _assetManager->registerDirectory(resolvePath(path));
+}
+
+
+// Relative paths are relative to the executable's directory. Keeps a trailing separator, as asset directories need one
+std::string Engine::resolvePath(const std::string& path) const
+{
+    std::filesystem::path p(path);
+
+    if (p.is_absolute())
+        return path;
+
+    return (std::filesystem::path(_platform->basePath()) / p).lexically_normal().generic_string();
 }
 
 
