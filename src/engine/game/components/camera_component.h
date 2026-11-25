@@ -1,8 +1,8 @@
 #pragma once
 
 #include <medusa/game/component.h>
-#include <core/math/view_matrix.h>
-#include <core/math/projection_matrix.h>
+#include <medusa/math/view_matrix.h>
+#include <medusa/math/projection_matrix.h>
 
 
 namespace medusa
