@@ -24,21 +24,6 @@ namespace medusa
     };
 
 
-    namespace loaders
-    {
-        /// <summary>
-        /// Loads the model
-        /// </summary>
-        class ModelLoader
-        {
-        public:
-            ModelLoader() = delete;
-
-            static std::shared_ptr<Geometry> loadModel(std::shared_ptr<IContext> context, const std::string& filename);
-        };
-    }
-
-
     /// <summary>
     /// Template specialization for reading model info
     /// </summary>

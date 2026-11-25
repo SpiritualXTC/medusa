@@ -34,6 +34,12 @@ namespace medusa
 
 
     /// <summary>
+    /// Registry key suffix: the same font at a different size or technique is a different asset
+    /// </summary>
+    inline std::string assetKey(const FontOptions& options) { return fmt::format("@{}:{}", options.size, static_cast<int>(options.technique)); }
+
+
+    /// <summary>
     /// Template specialization for reading font info
     /// </summary>
     /// <param name="assetName"></param>

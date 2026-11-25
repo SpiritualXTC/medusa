@@ -18,6 +18,8 @@ Model::Model(std::shared_ptr<Geometry> geometry)
 
     _materials = geometry->getMaterials();
     _textures = geometry->getTextures();
+    _materialNames = geometry->getMaterialNames();
+    _textureNames = geometry->getTextureNames();
     _modelData = geometry->getModelData();
 }
 

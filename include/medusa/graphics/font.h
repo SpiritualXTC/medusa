@@ -95,11 +95,6 @@ namespace medusa
         /// GPU buffer of glyph data (bind as "Glyphs"). TODO: Temporary until the font owns its shader.
         /// </summary>
         virtual std::shared_ptr<MemoryView> getGlyphs() = 0;
-
-        /// <summary>
-        /// GPU buffer of page texture bindless handles (bind as "Pages"). TODO: Temporary until the font owns its shader.
-        /// </summary>
-        virtual std::shared_ptr<MemoryView> getPages() = 0;
     };
 
 

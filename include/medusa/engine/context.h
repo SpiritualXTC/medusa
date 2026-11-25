@@ -5,12 +5,12 @@
 #include <medusa/graphics_fwd.h>
 
 #include <medusa/graphics/containers.h>
+#include <medusa/graphics/graphics_pipeline.h>
+#include <medusa/graphics/texture.h>
 
 
 namespace medusa
 {
-    class IRenderer;
-
     class IContext
     {
     public:
@@ -20,32 +20,31 @@ namespace medusa
         virtual std::shared_ptr<IWindow> window() = 0;
 
         /// <summary>
-        ///
+        /// Begin the frame
         /// </summary>
-        /// <returns></returns>
-        virtual bool next() = 0;
+        /// <returns>The command list the frame is recorded into</returns>
+        virtual std::shared_ptr<ICommandList> next() = 0;
 
 
         /// <summary>
-        ///
+        /// Submit the frame's commands and present
         /// </summary>
         /// <returns></returns>
         virtual bool present() = 0;
 
 
+        /// <summary>
+        /// Called when the window's drawable area changes, before the views are resized
+        /// </summary>
+        /// <param name="width">Width in pixels</param>
+        /// <param name="height">Height in pixels</param>
+        virtual void resize(uint32_t width, uint32_t height) = 0;
 
-        virtual void setClearColour(float r, float g, float b, float a) = 0;
-        virtual void setClearDepth(float f) = 0;
-        virtual void setClearStencil(int32_t i) = 0;
 
         /// <summary>
-        ///
+        /// Formats of the backbuffer's colour and depth attachments, for passes that draw into it
         /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        virtual void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) = 0;
+        virtual TargetFormat backbufferFormat() const = 0;
 
 
         /// <summary>
@@ -59,7 +58,22 @@ namespace medusa
         ///
         /// </summary>
         /// <returns></returns>
-        virtual std::shared_ptr<IDescriptor> createDescriptor() = 0;
+        virtual std::shared_ptr<IVertexInput> createVertexInput() = 0;
+
+
+        /// <summary>
+        /// Create a graphics pipeline from a shader, vertex input, pipeline state and topology
+        /// </summary>
+        /// <param name="desc"></param>
+        /// <returns></returns>
+        virtual std::shared_ptr<IGraphicsPipeline> createGraphicsPipeline(const GraphicsPipelineDesc& desc) = 0;
+
+
+        /// <summary>
+        /// Create an empty resource set, filled with IResourceSet::setBuffer()
+        /// </summary>
+        /// <returns></returns>
+        virtual std::shared_ptr<IResourceSet> createResourceSet() = 0;
 
 
 
@@ -147,10 +161,15 @@ namespace medusa
 
 
         /// <summary>
-        ///
+        /// Create a 2D texture. Sampled textures are registered in the texture table
         /// </summary>
+        /// <param name="ptr">Initial data, or nullptr to fill later with ITexture::update()</param>
+        /// <param name="width"></param>
+        /// <param name="height"></param>
+        /// <param name="textureFormat"></param>
+        /// <param name="usage">Sampled, RenderTarget, or both</param>
         /// <returns></returns>
-        virtual std::shared_ptr<ITexture> createTexture() = 0;
+        virtual std::shared_ptr<ITexture> createTexture(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage = TextureUsage::Sampled) = 0;
 
     private:
     };

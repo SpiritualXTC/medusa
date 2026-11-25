@@ -2,13 +2,8 @@
 
 namespace medusa
 {
-    class IView;
-    class ILayer;
-
-    class IPipeline;
+    class IRenderPass;
     class PipelineState;
-    class IPass;
-
-    class IRenderable;
-    class IRenderableContainer;
+    class IRenderer;
+    struct ViewContext;
 }  // namespace medusa

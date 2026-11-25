@@ -105,16 +105,9 @@ namespace medusa
 
                 { PrimitiveType::Lines,         GL_LINES          },
                 { PrimitiveType::LineStrip,     GL_LINE_STRIP     },
-                { PrimitiveType::LineLoop,      GL_LINE_LOOP      },
-
-                { PrimitiveType::Polygon,       GL_POLYGON        },
-
-                { PrimitiveType::Quads,         GL_QUADS          },
-                { PrimitiveType::QuadStrip,     GL_QUAD_STRIP     },
 
                 { PrimitiveType::Triangles,     GL_TRIANGLES      },
                 { PrimitiveType::TriangleStrip, GL_TRIANGLE_STRIP },
-                { PrimitiveType::TriangleFan,   GL_TRIANGLE_FAN   },
             };
             return _gl_map(items, primitiveType);
         }
@@ -123,16 +116,17 @@ namespace medusa
         GLenum mapEnum(TextureFormat textureFormat)
         {
             static const std::unordered_map<TextureFormat, GLenum> items{
-                { TextureFormat::RGB8,         GL_RGB8              },
+                { TextureFormat::RGB8,             GL_RGB8               },
 
-                { TextureFormat::RGBA8,        GL_RGBA8             },
-                { TextureFormat::RGBA16F,      GL_RGBA16F           },
-                { TextureFormat::RGBA32F,      GL_RGBA32F           },
+                { TextureFormat::RGBA8,            GL_RGBA8              },
+                { TextureFormat::RGBA16F,          GL_RGBA16F            },
+                { TextureFormat::RGBA32F,          GL_RGBA32F            },
 
-                { TextureFormat::Depth16,      GL_DEPTH_COMPONENT16 },
-                { TextureFormat::Depth24,      GL_DEPTH_COMPONENT24 },
-                { TextureFormat::Depth32,      GL_DEPTH_COMPONENT32 },
-                { TextureFormat::DepthStencil, GL_DEPTH_STENCIL     },
+                { TextureFormat::Depth16,          GL_DEPTH_COMPONENT16  },
+                { TextureFormat::Depth24,          GL_DEPTH_COMPONENT24  },
+                { TextureFormat::Depth32F,         GL_DEPTH_COMPONENT32F },
+                { TextureFormat::Depth24Stencil8,  GL_DEPTH24_STENCIL8   },
+                { TextureFormat::Depth32FStencil8, GL_DEPTH32F_STENCIL8  },
             };
             return _gl_map(items, textureFormat);
         }
@@ -253,16 +247,12 @@ namespace medusa
                 { Capability::ColorLogicOp,               GL_COLOR_LOGIC_OP                },
                 { Capability::DepthTest,                  GL_DEPTH_TEST                    },
                 { Capability::StencilTest,                GL_STENCIL_TEST                  },
-                { Capability::ScissorTest,                GL_SCISSOR_TEST                  },
-                { Capability::AlphaTest,                  GL_ALPHA_TEST                    },
 
                 // Rasterisation
                 { Capability::CullFace,                   GL_CULL_FACE                     },
                 { Capability::PolygonOffsetFill,          GL_POLYGON_OFFSET_FILL           },
                 { Capability::PolygonOffsetLine,          GL_POLYGON_OFFSET_LINE           },
                 { Capability::PolygonOffsetPoint,         GL_POLYGON_OFFSET_POINT          },
-                { Capability::LineSmooth,                 GL_LINE_SMOOTH                   },
-                { Capability::PolygonSmooth,              GL_POLYGON_SMOOTH                },
                 { Capability::Multisample,                GL_MULTISAMPLE                   },
                 { Capability::SampleAlphaToCoverage,      GL_SAMPLE_ALPHA_TO_COVERAGE      },
                 { Capability::SampleAlphaToOne,           GL_SAMPLE_ALPHA_TO_ONE           },
@@ -274,16 +264,9 @@ namespace medusa
                 { Capability::PrimitiveRestartFixedIndex, GL_PRIMITIVE_RESTART_FIXED_INDEX },
                 { Capability::RasterizerDiscard,          GL_RASTERIZER_DISCARD            },
 
-                // Framebuffer / output
-                { Capability::FramebufferSRGB,            GL_FRAMEBUFFER_SRGB              },
-                { Capability::Dither,                     GL_DITHER                        },
-
                 // Miscellaneous
                 { Capability::DepthClamp,                 GL_DEPTH_CLAMP                   },
-                { Capability::TextureCubeMapSeamless,     GL_TEXTURE_CUBE_MAP_SEAMLESS     },
                 { Capability::ProgramPointSize,           GL_PROGRAM_POINT_SIZE            },
-                { Capability::DebugOutput,                GL_DEBUG_OUTPUT                  },
-                { Capability::DebugOutputSynchronous,     GL_DEBUG_OUTPUT_SYNCHRONOUS      },
             };
             return _gl_map(items, cap);
         }

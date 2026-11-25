@@ -41,7 +41,6 @@ namespace medusa
         //
         virtual void setTitle(const std::string& title) = 0;
 
-
         // Signals
         OnResize onResize;
         OnClose onClose;

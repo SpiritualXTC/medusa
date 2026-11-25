@@ -4,14 +4,13 @@
 #include <medusa/graphics/containers.h>
 
 #include <medusa/graphics.h>
-#include <medusa/graphics/descriptor.h>
+#include <medusa/graphics/vertex_input.h>
 #include <medusa/graphics/vertex.h>
 
-#include <core/utilities/uuid.h>
 #include <engine/geometry/geometry.h>
 #include <engine/geometry/model.h>
 
-#include <engine/resources/texture_manager.h>
+#include <core/utilities/logging.h>
 
 
 using namespace medusa;
@@ -138,6 +137,17 @@ GeometryBuffer::GeometryBuffer(std::shared_ptr<IContext> context)
     // Create global geometry buffers
     _vertices = context->createVertexBuffer<ModelVertex>(BufferUsage::StaticDraw);
     _indices = context->createIndexBuffer(BufferUsage::StaticDraw);
+
+    // Create the material buffer, with the default material in slot 0
+    _materials = context->createMap<Material>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
+
+    Material dummy;
+    dummy.ambient(glm::vec4(0.3f, 0.0f, 0.3f, 1.0f));
+    dummy.diffuse(glm::vec4(1.0f, 0.0f, 1.0f, 1.0f));
+    dummy.specular(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+    dummy.emissive(glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+
+    _materials->insert("[default]", dummy);
 }
 
 
@@ -148,47 +158,44 @@ GeometryBuffer::~GeometryBuffer()
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry)
 {
     // This is a hack
     std::shared_ptr<IModel> model = std::make_shared<Model>(geometry);
-    return loadMesh(name, model, materials, textures);
+    return loadMesh(name, model);
 }
 
 
 //
-bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures)
+bool GeometryBuffer::loadMesh(const std::string& name, std::shared_ptr<IModel> model)
 {
     std::shared_ptr<MeshReference> ref = std::make_shared<MeshReference>(_context.lock());
 
     std::vector<ModelVertex> vertices = model->getVertices();
     std::vector<uint32_t> indices = model->getIndices();
     auto& modelData = model->getModelData();
-    auto& textureData = model->getTextures();
     auto& materialData = model->getMaterials();
+    auto& materialNames = model->getMaterialNames();
 
     // Get the Offsets
     size_t vertexOffset = _vertices->elements();
     size_t indexOffset = _indices->elements();
-    size_t materialsOffset = materials->elements(); // MaterialBuffer needs to be here :(
+    size_t materialsOffset = _materials->elements();
 
     // Update Material Index (Dis is a hacky mc hack)
     for (auto& v : vertices)
         v.materialIndex() += (uint32_t)materialsOffset;
 
-    // Add textures to the manager
-    auto uuid = UUID();
-    for (auto& tex : textureData)
-    {
-        // TODO: Needs a name in the format of <model_name>/<texture_name>
-        textures->addTexture(UUID().getUUID(), tex);
-    }
+    // The model's textures are kept alive by the model (held by the asset cache); materials only hold their indices
 
-    // Copy Materials to Material Buffer [Name Hack.... does the material really need to be a map?]
-    for (auto& m : materialData)
+    // Copy Materials to Material Buffer [does the material really need to be a map?]
+    for (size_t i = 0; i < materialData.size(); ++i)
     {
-        // TODO: Needs a name in the format of <model_name>/<material_name>
-        materials->insert(UUID().getUUID(), m);
+        std::string materialName = std::format("{}/{}", name, materialNames[i]);
+        if (_materials->index(materialName) != (size_t)-1)
+            logging::warn("GeometryBuffer: duplicate material name `{}`, only the first can be found by name", materialName);
+
+        _materials->insert(materialName, materialData[i]);
     }
 
     // Copy vertices to global buffer
@@ -226,24 +233,15 @@ std::shared_ptr<MeshReference> GeometryBuffer::referenceMesh(const std::string& 
 
 
 //
-std::shared_ptr<IDescriptor> GeometryBuffer::createDescriptor()
+std::shared_ptr<IVertexInput> GeometryBuffer::createVertexInput()
 {
     // TODO: This should be combine a few "pipeline" related things
     auto context = _context.lock();
 
-    std::shared_ptr<IDescriptor> desc = context->createDescriptor();
+    std::shared_ptr<IVertexInput> desc = context->createVertexInput();
 
-    desc->bind();
-
-    _vertices->bind();
-    _indices->bind();
-
-    desc->addVertexFormat(ModelVertex::format());
-
-    desc->unbind();
-
-    _vertices->bind();
-    _indices->bind();
+    desc->addVertexBuffer(0, _vertices->memory(), ModelVertex::format());
+    desc->setIndexBuffer(_indices->memory());
 
     return desc;
 }

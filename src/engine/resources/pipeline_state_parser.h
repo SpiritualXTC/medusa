@@ -2,7 +2,7 @@
 
 #include <medusa/medusa.h>
 #include <medusa/graphics/enum.h>
-#include <medusa/renderer/pipeline_state.h>
+#include <medusa/graphics/pipeline_state.h>
 
 
 namespace medusa
@@ -24,6 +24,8 @@ namespace medusa
     bool fromString(const std::string& s, PolygonMode& out);
     bool fromString(const std::string& s, LogicOperation& out);
     bool fromString(const std::string& s, FaceSelector& out);
+    bool fromString(const std::string& s, ColourMask& out);
+    bool fromString(const std::string& s, PrimitiveType& out);
 
     std::string lower(const std::string& s);
 

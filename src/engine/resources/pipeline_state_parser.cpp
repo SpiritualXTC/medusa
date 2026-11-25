@@ -106,14 +106,10 @@ bool medusa::fromString(const std::string& s, Capability& out)
         { "colorlogicop",               Capability::ColorLogicOp               },
         { "depthtest",                  Capability::DepthTest                  },
         { "stenciltest",                Capability::StencilTest                },
-        { "scissortest",                Capability::ScissorTest                },
-        { "alphatest",                  Capability::AlphaTest                  },
         { "cullface",                   Capability::CullFace                   },
         { "polygonoffsetfill",          Capability::PolygonOffsetFill          },
         { "polygonoffsetline",          Capability::PolygonOffsetLine          },
         { "polygonoffsetpoint",         Capability::PolygonOffsetPoint         },
-        { "linesmooth",                 Capability::LineSmooth                 },
-        { "polygonsmooth",              Capability::PolygonSmooth              },
         { "multisample",                Capability::Multisample                },
         { "samplealphatocoverage",      Capability::SampleAlphaToCoverage      },
         { "samplealphatoone",           Capability::SampleAlphaToOne           },
@@ -122,13 +118,8 @@ bool medusa::fromString(const std::string& s, Capability& out)
         { "primitiverestart",           Capability::PrimitiveRestart           },
         { "primitiverestartfixedindex", Capability::PrimitiveRestartFixedIndex },
         { "rasterizerdiscard",          Capability::RasterizerDiscard          },
-        { "framebuffersrgb",            Capability::FramebufferSRGB            },
-        { "dither",                     Capability::Dither                     },
         { "depthclamp",                 Capability::DepthClamp                 },
-        { "texturecubemapseamless",     Capability::TextureCubeMapSeamless     },
         { "programpointsize",           Capability::ProgramPointSize           },
-        { "debugoutput",                Capability::DebugOutput                },
-        { "debugoutputsynchronous",     Capability::DebugOutputSynchronous     },
     };
 
     auto it = map.find(lower(s));
@@ -320,6 +311,64 @@ bool medusa::fromString(const std::string& s, FaceSelector& out)
 }
 
 
+bool medusa::fromString(const std::string& s, PrimitiveType& out)
+{
+    static const std::unordered_map<std::string, PrimitiveType> map{
+        { "points",        PrimitiveType::Points        },
+        { "lines",         PrimitiveType::Lines         },
+        { "linestrip",     PrimitiveType::LineStrip     },
+        { "triangles",     PrimitiveType::Triangles     },
+        { "trianglestrip", PrimitiveType::TriangleStrip },
+    };
+
+    auto it = map.find(lower(s));
+    if (it == map.end())
+        return false;
+    out = it->second;
+    return true;
+}
+
+
+// "none", "all", or any combination of the channel letters r, g, b, a (e.g. "rgb")
+bool medusa::fromString(const std::string& s, ColourMask& out)
+{
+    static const std::unordered_map<char, ColourMask> channels{
+        { 'r', ColourMask::Red   },
+        { 'g', ColourMask::Green },
+        { 'b', ColourMask::Blue  },
+        { 'a', ColourMask::Alpha },
+    };
+
+    const std::string l = lower(s);
+
+    if (l == "none")
+    {
+        out = ColourMask::None;
+        return true;
+    }
+    if (l == "all")
+    {
+        out = ColourMask::All;
+        return true;
+    }
+    if (l.empty())
+        return false;
+
+    ColourMask mask = ColourMask::None;
+
+    for (char c : l)
+    {
+        auto it = channels.find(c);
+        if (it == channels.end())
+            return false;
+        mask = mask | it->second;
+    }
+
+    out = mask;
+    return true;
+}
+
+
 // ---------------------------------------------------------------------------
 // PipelineStateParser::apply
 // ---------------------------------------------------------------------------
@@ -488,6 +537,17 @@ uint32_t PipelineStateParser::apply(PipelineState& state,
                 continue;
             }
             state.depthFunc(f);
+            continue;
+        }
+        if (key == "depthwrite")
+        {
+            bool b{};
+            if (!parseBool(val, b))
+            {
+                ++errors;
+                continue;
+            }
+            state.depthWrite(b);
             continue;
         }
         if (key == "depthnear")
@@ -695,6 +755,22 @@ uint32_t PipelineStateParser::apply(PipelineState& state,
                 continue;
             }
             state.logicOp(op);
+            continue;
+        }
+
+        // ----------------------------------------------------------------
+        // Colour write mask
+        // ----------------------------------------------------------------
+        if (key == "colourmask")
+        {
+            ColourMask mask{};
+            if (!fromString(val, mask))
+            {
+                logging::warn("PipelineStateParser: bad ColourMask `{}`", val);
+                ++errors;
+                continue;
+            }
+            state.colourMask(mask);
             continue;
         }
 

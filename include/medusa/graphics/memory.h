@@ -5,9 +5,6 @@
 
 namespace medusa
 {
-    typedef uint32_t ResourceIndex;
-
-
     /// <summary>
     /// Interface for the memory View
     /// </summary>
@@ -26,10 +23,9 @@ namespace medusa
     class IMemory : public IMemoryView
     {
     public:
-        IMemory(BufferType bufferType, BufferUsage usage, ResourceIndex index = -1)
+        IMemory(BufferType bufferType, BufferUsage usage)
             : _type(bufferType)
             , _usage(usage)
-            , _index(index)
         {
         }
 
@@ -37,7 +33,6 @@ namespace medusa
 
         const inline BufferType type() const { return _type; }
         const inline BufferUsage usage() const { return _usage; }
-        const inline ResourceIndex index() const { return _index; }
 
         // Accessors
         virtual const inline void* handle() const = 0;
@@ -86,8 +81,6 @@ namespace medusa
     private:
         BufferType _type = (BufferType)0;
         BufferUsage _usage = (BufferUsage)0;
-
-        ResourceIndex _index = -1;
     };
 
 
@@ -113,7 +106,6 @@ namespace medusa
 
         inline const BufferType type() const { return _memory->type(); }
         inline const BufferUsage usage() const { return _memory->usage(); }
-        inline const ResourceIndex index() const { return _memory->index(); }
         inline const void* handle() const { return _memory->handle(); }
 
 

@@ -5,14 +5,11 @@ using namespace medusa::opengl;
 
 
 //
-MemoryGL::MemoryGL(BufferType bufferType, BufferUsage usage, ResourceIndex index)
-    : IMemory(bufferType, usage, index)
+MemoryGL::MemoryGL(BufferType bufferType, BufferUsage usage)
+    : IMemory(bufferType, usage)
     , _bufferType(mapEnum(bufferType))
 {
-    glGenBuffers(1, &_handle);
-
-    if (bufferType == BufferType::Uniform || bufferType == BufferType::ShaderStorage)
-        glBindBufferBase(_bufferType, index, (GLHandle)handle());
+    glCreateBuffers(1, &_handle);
 }
 
 
@@ -90,7 +87,7 @@ bool MemoryGL::read(size_t offset, size_t size, void* ptr)
     glGetBufferSubData(_bufferType, offset, size, ptr);
     glBindBuffer(_bufferType, 0);
 
-    return false;
+    return true;
 }
 
 

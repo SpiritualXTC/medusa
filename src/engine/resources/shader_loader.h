@@ -14,24 +14,8 @@ namespace medusa
     {
         inline static const std::string type = "shaders";
 
-        PipelineState pipelineState;
         std::unordered_map<ShaderType, std::string> paths;
     };
-
-
-    namespace loaders
-    {
-        /// <summary>
-        /// Loads the shader
-        /// </summary>
-        class ShaderLoader
-        {
-        public:
-            ShaderLoader() = delete;
-
-            static std::shared_ptr<IShader> loadShader(std::shared_ptr<IContext> context, const std::unordered_map<ShaderType, std::string>& shaderFilenames, const PipelineState& pipelineState = PipelineState());
-        };
-    }
 
 
     /// <summary>

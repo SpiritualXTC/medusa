@@ -141,7 +141,7 @@ namespace medusa
             if (_erased.size() > 0)
             {
                 // Override an erased item
-                size_t idx = _erased.back();
+                idx = _erased.back();
                 _erased.pop_back();
                 _data[idx] = value;
 

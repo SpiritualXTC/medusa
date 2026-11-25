@@ -5,7 +5,6 @@
         "boost-format",
         "boost-signals2",
         "boost-system",
-        "boost-uuid",
         "freetype",
         "glew",
         "glm",

@@ -2,22 +2,17 @@
 
 #include <core/utilities/logging.h>
 
-#include <engine/engine.h>
 #include <medusa/engine/context.h>
-#include <engine/game/scene_manager.h>
 
 using namespace medusa;
 
 
 //
-SceneGraph::SceneGraph(std::shared_ptr<SceneManager> manager)
-    : _manager(manager)
+SceneGraph::SceneGraph(std::shared_ptr<IContext> context)
 {
-    auto engine = manager->engine().lock();
-
     // Create the World Transform Buffer
     glm::mat4 identity = glm::identity<glm::mat4>();
-    _transformBuffer = engine->context()->createArray<glm::mat4>(medusa::BufferType::ShaderStorage, medusa::BufferUsage::DynamicDraw);
+    _transformBuffer = context->createArray<glm::mat4>(medusa::BufferType::ShaderStorage, medusa::BufferUsage::DynamicDraw);
     _transformBuffer->insert(identity);
 
     // Create the root of the scene graph

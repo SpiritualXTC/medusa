@@ -7,7 +7,6 @@
 #include <core/utilities/logging.h>
 
 #include <opengl/gl.h>
-#include <opengl/graphics/pipeline_state_gl.h>
 
 using namespace medusa;
 using namespace medusa::opengl;
@@ -19,7 +18,6 @@ protected:
     ShaderSource() {}
 
 public:
-    //ShaderSource(ShaderType shaderType, const std::string& filepath)
     ShaderSource(ShaderType shaderType, const std::string& content)
     {
         load(shaderType, content);
@@ -85,8 +83,7 @@ public:
 
 
 //
-ShaderGL::ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL)
-    : _pipelineStateGL(pipelineStateGL)
+ShaderGL::ShaderGL()
 {
     _handle = glCreateProgram();
 }
@@ -95,6 +92,9 @@ ShaderGL::ShaderGL(std::shared_ptr<PipelineStateGL> pipelineStateGL)
 //
 ShaderGL::~ShaderGL()
 {
+    if (_handle)
+        glDeleteProgram(_handle);
+    _handle = 0;
 }
 
 
@@ -106,7 +106,7 @@ bool ShaderGL::attachShader(ShaderType shaderType, const std::string& filepath)
     auto shader = std::make_shared<ShaderFile>(shaderType, filepath);
 
     glAttachShader(_handle, shader->handle());
-
+    _shaderHandles.push_back(shader->handle());
     return true;
 }
 
@@ -119,7 +119,7 @@ bool ShaderGL::attachShaderFromSource(ShaderType shaderType, const std::string& 
     auto shader = std::make_shared<ShaderSource>(shaderType, source);
 
     glAttachShader(_handle, shader->handle());
-
+    _shaderHandles.push_back(shader->handle());
     return true;
 }
 
@@ -166,45 +166,15 @@ bool ShaderGL::linkShader()
         logging::info(fmt::format("Uniform: {} [{}]", name, len));
     }
 
-    return true;
-}
-
-
-//
-size_t ShaderGL::getUniformBlockSize(const std::string& name)
-{
-    GLuint handle = getUniformHandle(name);
-    GLint params = 0;
-
-    auto block_index = glGetUniformBlockIndex(_handle, name.c_str());
-
-    glGetActiveUniformBlockiv(_handle, block_index, GL_UNIFORM_BLOCK_DATA_SIZE, &params);
-
-    logging::info(fmt::format("block index={}, size={}", block_index, params));
-
-    return 0;
-}
-
-
-// Names of the active resources of a program interface (GL_PROGRAM_INPUT, GL_UNIFORM, ...)
-static std::vector<std::string> resourceNames(GLHandle program, GLenum programInterface)
-{
-    GLint count = 0;
-    glGetProgramInterfaceiv(program, programInterface, GL_ACTIVE_RESOURCES, &count);
-
-    std::vector<std::string> names;
-
-    for (GLint i = 0; i < count; ++i)
+    // Flag the intermediate shader handles for deletion
+    for (auto& handle : _shaderHandles)
     {
-        char name[256] = { '\0' };
-        GLsizei len = 0;
-
-        glGetProgramResourceName(program, programInterface, i, sizeof(name), &len, name);
-
-        names.emplace_back(name, len);
+        glDetachShader(_handle, handle);
+        glDeleteShader(handle);
     }
+    _shaderHandles.clear();
 
-    return names;
+    return true;
 }
 
 
@@ -245,50 +215,6 @@ std::vector<std::string> ShaderGL::attributes() const
 }
 
 
-//
-int32_t ShaderGL::uniformLocation(const std::string& name) const
-{
-    return glGetUniformLocation(_handle, name.c_str());
-}
-
-
-//
-std::vector<std::string> ShaderGL::uniforms() const
-{
-    return resourceNames(_handle, GL_UNIFORM);
-}
-
-
-//
-bool ShaderGL::bindBuffer(const std::string& name, std::shared_ptr<MemoryView> view)
-{
-    GLuint blockIndex = GL_INVALID_INDEX;
-    GLHandle handle = (GLHandle)view->handle();
-
-    if (view->type() == BufferType::Uniform)
-    {
-        blockIndex = glGetUniformBlockIndex(_handle, name.c_str());
-        if (blockIndex != GL_INVALID_INDEX)
-            glUniformBlockBinding(_handle, blockIndex, view->index());
-    }
-    else if (view->type() == BufferType::ShaderStorage)
-    {
-        blockIndex = glGetProgramResourceIndex(_handle, GL_SHADER_STORAGE_BLOCK, name.c_str());
-        if (blockIndex != GL_INVALID_INDEX)
-            glShaderStorageBlockBinding(_handle, blockIndex, view->index());
-    }
-    else
-        throw MedusaError("Invalid buffer type to bind");
-
-    if (blockIndex != GL_INVALID_INDEX)
-        logging::info(fmt::format("Resource: Bind Buffer: block={}, index={}", blockIndex, view->index(), handle));
-    else
-        logging::error(fmt::format("Resource: Failed to bind buffer with bindindIndex={}", view->index()));
-
-    return blockIndex == GL_INVALID_INDEX ? false : true;
-}
-
-
 // Bind this shader as the active shader
 bool ShaderGL::bind()
 {
@@ -296,9 +222,6 @@ bool ShaderGL::bind()
 
     glUseProgram(_handle);
     opengl::getCheckError("Shader - UseProgram error");
-
-    _pipelineStateGL->push();
-    _pipelineStateGL->apply(_state);
     return true;
 }
 
@@ -306,7 +229,6 @@ bool ShaderGL::bind()
 // Unbind this shader
 bool ShaderGL::unbind()
 {
-    _pipelineStateGL->pop();
     glUseProgram(0);
     opengl::getCheckError("Shader - UseProgram error");
     return true;

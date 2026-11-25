@@ -52,10 +52,10 @@ namespace medusa
         inline Material& emissive(float r, float g, float b, float a = 1.0) { return emissive({ r, g, b, a }); }
 
         // Diffuse Texture
-        inline const uint64_t diffuseTexture() const { return _diffuseTexture; }
-        inline Material& diffuseTexture(uint64_t textureHandle)
+        inline const uint32_t diffuseTexture() const { return _diffuseTexture; }
+        inline Material& diffuseTexture(uint32_t textureIndex)
         {
-            _diffuseTexture = textureHandle;
+            _diffuseTexture = textureIndex;
             return *this;
         }
 
@@ -66,10 +66,10 @@ namespace medusa
         glm::vec4 _specular{ 0.0f, 0.0f, 0.0f, 0.0f };
         glm::vec4 _emissive{ 0.0f, 0.0f, 0.0f, 0.0f };
 
-        uint64_t _diffuseTexture = -1;
+        uint32_t _diffuseTexture = -1;   // Index into the texture table
 
 
         // The structure MUST be padded to: 4x float/uint32
-        uint32_t _padding[2] = { 0 };
+        uint32_t _padding[3] = { 0 };
     };
 }

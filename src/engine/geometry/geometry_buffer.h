@@ -14,7 +14,6 @@
 namespace medusa
 {
     class Geometry;
-    class TextureManager;
     class GeometryBuffer;
 
     struct Indirect;
@@ -137,21 +136,25 @@ namespace medusa
         /// </summary>
         /// <returns></returns>
 
-        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures);
-        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model, std::shared_ptr<GenericMap<Material>> materials, std::shared_ptr<TextureManager> textures);
+        bool loadMesh(const std::string& name, std::shared_ptr<Geometry> model);
+        bool loadMesh(const std::string& name, std::shared_ptr<IModel> model);
         //bool loadMesh(const std::string& name, std::shared_ptr<Geometry> geometry, int32_t materialOverride = -1);
+
+        inline bool hasMesh(const std::string& name) const { return _refs.contains(name); }
 
 
         std::shared_ptr<MeshReference> referenceMesh(const std::string& name);
 
-        // Create a descriptor from the current geometry
-        std::shared_ptr<IDescriptor> createDescriptor();
+        // Create a vertex input from the current geometry
+        std::shared_ptr<IVertexInput> createVertexInput();
 
         // Create a view-local instance of the geometry
         std::shared_ptr<GeometryInstance> createInstance();
 
 
         inline std::weak_ptr<IContext> context() { return _context; }
+
+        inline std::shared_ptr<GenericMap<Material>> materials() { return _materials; }
 
 
         inline std::vector<SubMesh>& submesh() { return _submeshes; }
@@ -160,13 +163,16 @@ namespace medusa
     private:
         std::weak_ptr<IContext> _context;
 
-        // Description :: This is NOT a Descriptor.
-        // TODO: Defines the attributes of what a descriptor will look like. Descriptors are built from the above createDescriptor using this data
+        // Description :: This is NOT a VertexInput.
+        // TODO: Defines the attributes of what a vertex input will look like. Vertex inputs are built from the above createVertexInput using this data
 
 
         // Geometry Data
         std::shared_ptr<VertexBuffer<ModelVertex>> _vertices;
         std::shared_ptr<IndexBuffer> _indices;
+
+        // Material data SSBO
+        std::shared_ptr<GenericMap<Material>> _materials;
 
         std::vector<SubMesh> _submeshes;
 

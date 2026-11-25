@@ -14,10 +14,15 @@ namespace medusa
     class IShader;
     class IModel;
 
-    class IDescriptor;
+    class IVertexInput;
+    class IGraphicsPipeline;
+    class IResourceSet;
+    class ICommandList;
     class ITexture;
 
     class VertexFormat;
+
+    struct TargetFormat;
 
     class IFont;
 

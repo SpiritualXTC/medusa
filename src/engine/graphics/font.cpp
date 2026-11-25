@@ -19,7 +19,6 @@ Font::Font(std::shared_ptr<IContext> context, const std::string& name, FontTechn
     , _atlas(atlasPageSize)
 {
     _glyphBuffer = context->createArray<GlyphGPU>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
-    _pageBuffer = context->createArray<uint64_t>(BufferType::ShaderStorage, BufferUsage::StaticDraw);
 }
 
 
@@ -50,15 +49,6 @@ bool Font::upload()
     if (!_atlas.upload(_context))
         return false;
 
-    // Page textures
-    std::vector<uint64_t> pages;
-    pages.reserve(_atlas.pageCount());
-
-    for (size_t i = 0; i < _atlas.pageCount(); ++i)
-        pages.push_back(_atlas.page(i).texture->handle());
-
-    _pageBuffer->allocate(pages);
-
     // Glyphs
     const float pageSize = (float)_atlas.pageSize();
 
@@ -78,7 +68,7 @@ bool Font::upload()
             gpu.uvMin = glm::vec2(glyph.region.x, glyph.region.y) / pageSize;
             gpu.uvMax = glm::vec2(glyph.region.x + glyph.region.width, glyph.region.y + glyph.region.height) / pageSize;
             gpu.unitRange = _metrics.distanceRange * (gpu.uvMax - gpu.uvMin) / gpu.size;
-            gpu.page = glyph.region.page;
+            gpu.texture = _atlas.page(glyph.region.page).texture->index();
         }
 
         glyph.index = (uint32_t)glyphs.size();

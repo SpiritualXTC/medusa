@@ -7,7 +7,8 @@
 
 namespace spdlog
 {
-    void initialise();
+    // Logs to the console and to `filename` (relative paths are relative to the working directory)
+    void initialise(const std::string& filename = "medusa.log");
 
     std::shared_ptr<spdlog::logger> clone_default(const std::string& name);
 }

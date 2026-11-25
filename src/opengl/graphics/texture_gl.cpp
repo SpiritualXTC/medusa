@@ -2,21 +2,72 @@
 
 #include <core/utilities/logging.h>
 
+#include "texture_handles_gl.h"
+
 using namespace medusa;
 using namespace medusa::opengl;
 
 
 //
-TextureGL::TextureGL()
+TextureGL::TextureGL(std::weak_ptr<TextureHandlesGL> handles, const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat, TextureUsage usage)
+    : _width(width)
+    , _height(height)
+    , _format(textureFormat)
+    , _usage(usage)
+    , _handles(handles)
 {
-    _texture = 0;
-    _handle = 0;
+    GLenum internalFormat = mapEnum(textureFormat);
+    GLenum format = GL_RGBA;
+    GLenum dataType = GL_UNSIGNED_BYTE;
+
+    // Render targets aren't mipmapped: nothing regenerates the chain after rendering
+    bool renderTarget = usage & TextureUsage::RenderTarget;
+
+    if (width == 0 || height == 0)
+        throw MedusaError("Invalid Texture Size");
+
+    GLsizei mipMapLevels = renderTarget ? 1 : (GLsizei)std::bit_width((std::max)(width, height));  // floor(log2(n)) + 1
+
+    // Create 2D Texture
+    glCreateTextures(GL_TEXTURE_2D, 1, &_texture);
+    glTextureStorage2D(_texture, mipMapLevels, internalFormat, width, height);
+
+    logging::debug(fmt::format("Allocate Texture: {}x{}", _width, _height));
+
+    // Sampler state is fixed once the bindless handle exists
+    setMagFilter(TextureMagFilter::Linear);
+    setMinFilter(renderTarget ? TextureMinFilter::Linear : TextureMinFilter::LinearMipMapLinear);
+
+    setWrapS(TextureWrapMode::ClampToEdge);
+    setWrapT(TextureWrapMode::ClampToEdge);
+    //setWrapR(TextureWrapMode::ClampToEdge);
+
+    // Associate with initial data
+    if (ptr && !isDepth(textureFormat))
+    {
+        glTextureSubImage2D(_texture, 0, 0, 0, width, height, format, dataType, ptr);
+        glGenerateTextureMipmap(_texture);
+    }
+
+    // Only sampled textures get a bindless handle and a slot in the texture table
+    if (usage & TextureUsage::Sampled)
+    {
+        _handle = glGetTextureHandleARB(_texture);
+        glMakeTextureHandleResidentARB(_handle);
+
+        if (auto table = _handles.lock())
+            _index = table->insert(_handle);
+    }
 }
 
 
 //
 TextureGL::~TextureGL()
 {
+    if (_index != (uint32_t)-1)
+        if (auto table = _handles.lock())
+            table->erase(_index);
+
     if (_texture)
     {
         if (_handle)
@@ -24,45 +75,6 @@ TextureGL::~TextureGL()
         glDeleteTextures(1, &_texture);
     }
     _texture = 0;
-}
-
-
-//
-bool TextureGL::create(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat)
-{
-    GLenum internalFormat = mapEnum(textureFormat);
-    GLenum format = GL_RGBA;
-    GLenum dataType = GL_UNSIGNED_BYTE;
-
-    GLenum err = 0;
-
-    _width = width;
-    _height = height;
-
-    // Create 2D Texture
-    glCreateTextures(GL_TEXTURE_2D, 1, &_texture);
-    glTextureStorage2D(_texture, 1, internalFormat, width, height);
-
-    logging::debug(fmt::format("Allocate Texture: {}x{}", _width, _height));
-
-    setMagFilter(TextureMagFilter::Linear);
-    setMinFilter(TextureMinFilter::Linear);
-
-    setWrapS(TextureWrapMode::ClampToEdge);
-    setWrapT(TextureWrapMode::ClampToEdge);
-    //setWrapR(TextureWrapMode::ClampToEdge);
-
-    // Associate with initial data
-    if (ptr)
-    {
-        glTextureSubImage2D(_texture, 0, 0, 0, width, height, format, dataType, ptr);
-        glGenerateTextureMipmap(_texture);
-    }
-
-    // Get the Bindless handle
-    _handle = glGetTextureHandleARB(_texture);
-    glMakeTextureHandleResidentARB(_handle);
-    return true;
 }
 
 
@@ -85,6 +97,7 @@ bool TextureGL::update(const void* ptr, uint32_t left, uint32_t top, uint32_t wi
     GLenum data_type = GL_UNSIGNED_BYTE;
 
     glTextureSubImage2D(_texture, 0, left, top, width, height, format, data_type, ptr);
+    glGenerateTextureMipmap(_texture);
 
     return true;
 }

@@ -7,6 +7,8 @@ namespace medusa
 {
     enum class TextureFormat
     {
+        None,               // No attachment (TargetFormat::depth)
+
         RGB8,
 
         RGBA8,
@@ -15,9 +17,30 @@ namespace medusa
 
         Depth16,
         Depth24,
-        Depth32,
-        DepthStencil,
+        Depth32F,
+        Depth24Stencil8,    // GL backbuffer only: Apple Silicon has no 24-bit depth
+        Depth32FStencil8,
     };
+
+
+    /// <summary>
+    /// How a texture is used. Combine with |
+    /// </summary>
+    enum class TextureUsage
+    {
+        Sampled = 1 << 0,       // Read by shaders: gets a texture table slot
+        RenderTarget = 1 << 1,  // Rendered into as a pass attachment
+    };
+
+    inline constexpr TextureUsage operator|(TextureUsage a, TextureUsage b)
+    {
+        return static_cast<TextureUsage>(static_cast<int>(a) | static_cast<int>(b));
+    }
+
+    inline constexpr bool operator&(TextureUsage a, TextureUsage b)
+    {
+        return (static_cast<int>(a) & static_cast<int>(b)) != 0;
+    }
 
     enum class StorageFormat
     {
@@ -68,13 +91,18 @@ namespace medusa
         ITexture() {}
         virtual ~ITexture() {}
 
-        virtual bool create(const void* ptr, uint32_t width, uint32_t height, TextureFormat textureFormat) = 0;
         virtual bool update(const void* ptr, uint32_t left = 0, uint32_t top = 0, uint32_t width = 0, uint32_t height = 0) = 0;
 
         virtual uint32_t width() = 0;
         virtual uint32_t height() = 0;
 
-        virtual size_t handle() = 0;  // TODO: Should have a unique "handle" type `handle_t`?
+        virtual TextureFormat format() const = 0;
+        virtual TextureUsage usage() const = 0;
+
+        /// <summary>
+        /// Index into the backend's texture table, as read by shaders. (uint32_t)-1 unless the texture is Sampled
+        /// </summary>
+        virtual uint32_t index() = 0;
 
 
         /// <summary>

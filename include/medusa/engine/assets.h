@@ -67,7 +67,7 @@ namespace medusa
 
 
     /// <summary>
-    /// Interface for accessing the asset manager
+    /// Interface for loading assets. Implemented by the asset manager and by asset caches
     /// </summary>
     class IAssets
     {
@@ -108,17 +108,5 @@ namespace medusa
         /// <param name="technique">Method used to generate the glyphs</param>
         /// <returns></returns>
         virtual std::shared_ptr<IFont> loadFont(const std::string& name, uint32_t size = 64, FontTechnique technique = FontTechnique::MSDF) = 0;
-
-
-        /// <summary>
-        /// Register a reader
-        /// </summary>
-        /// <param name="reader"></param>
-        /// <returns></returns>
-        virtual bool registerReader(std::shared_ptr<IAssetReader> reader) = 0;
-
-    protected:
-        virtual std::shared_ptr<IContext> getContext() = 0;
-        virtual std::shared_ptr<IAssetReader> getReader(const std::string& name) = 0;
     };
 }
