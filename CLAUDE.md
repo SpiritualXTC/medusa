@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a C++20 CMake project using vcpkg for dependency management. It targets Windows with MSVC.
 
 ```bash
-# Configure (CMakePresets.json: Ninja + MSVC, build dir bin/, VCPKG_ROOT from the environment; run inside a vcvars64 shell)
+# Configure (CMakePresets.json: Ninja + MSVC, build dir bin/, toolchain from $env{VCPKG_ROOT}; run inside a vcvars64 shell)
 cmake --preset x64-debug      # or x64-release
 
 # Build
@@ -17,7 +17,9 @@ cmake --build bin
 ./bin/medusa.exe
 ```
 
-Paths resolve from the executable's directory (`SDL_GetBasePath`, through `Platform::basePath()`), not the working directory: `../config/`, the registered `../data/`, and `medusa.log` (written next to the exe). So the exe must sit one level below the repo root, as `bin/` does.
+Paths resolve from the executable's directory (`SDL_GetBasePath`, through `Platform::basePath()`), not the working directory: `../config/`, the registered `../data/`, and `medusa.log` (written next to the exe). So the exe must sit one level below the repo root, as `bin/` does; the root `CMakeLists.txt` sets `CMAKE_RUNTIME_OUTPUT_DIRECTORY` so every sample lands directly in `bin/`.
+
+The root `CMakeLists.txt` is the entry point: platform/backend selection, every `find_package` (so imported targets are visible to all subdirectories), global include dirs and compile definitions, then `add_subdirectory` for `src/engine`, each enabled backend (`src/opengl`) and each sample (`samples/<name>`). Each of those has its own `CMakeLists.txt` with its sources and links. A backend links itself into `medusa_engine` from its own file.
 
 There are no automated tests or lint steps yet.
 
@@ -28,7 +30,7 @@ Two static libraries compose the engine:
 - **`medusa_engine`** — Platform-agnostic engine: platform/window, YAML config loading (`engine/core/`), spdlog logging and timing (`engine/utilities/`), geometry, rendering pipeline, asset management, game objects, font system
 - **`medusa_opengl`** — OpenGL 4.6 implementation of all graphics interfaces
 
-The main executable (`medusa.cpp`) ties them together and runs the `GLDemo` test harness from `test/`.
+Sample apps live under `samples/`, one directory each. `samples/gl_demo/` builds the `medusa` executable (`main.cpp`), which runs the `GLDemo` test harness.
 
 Public headers live under `include/medusa/`; implementation under `src/`. Both `include/` and `src/` are on the include path, so internal headers use `#include "..."` paths relative to `src/`.
 
@@ -109,8 +111,9 @@ Text is drawn without a geometry shader, as 6 vertices per character (`data/shad
 | OpenGL context | `src/opengl/context_gl.h` / `context_gl.cpp` |
 | Asset registry | `data/assets.yaml` |
 | Shaders | `data/shaders/` (`basic`, `basic_wireframe`, `text_quad`, `text_msdf`, `text_bitmap`) |
-| Test harness | `test/gl_demo.cpp` |
-| App entry point | `medusa.cpp` |
+| Test harness | `samples/gl_demo/gl_demo.cpp` |
+| App entry point | `samples/gl_demo/main.cpp` |
+| Build entry point | `CMakeLists.txt` (per-target files in `src/engine/`, `src/opengl/`, `samples/<name>/`) |
 
 ## Data & Configuration
 
