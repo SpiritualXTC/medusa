@@ -18,21 +18,6 @@ namespace medusa
     };
 
 
-    namespace loaders
-    {
-        /// <summary>
-        /// Loads the shader
-        /// </summary>
-        class ShaderLoader
-        {
-        public:
-            ShaderLoader() = delete;
-
-            static std::shared_ptr<IShader> loadShader(std::shared_ptr<IContext> context, const std::unordered_map<ShaderType, std::string>& shaderFilenames);
-        };
-    }
-
-
     /// <summary>
     /// Template specialization for reading shader info
     /// </summary>

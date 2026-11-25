@@ -6,7 +6,6 @@
 #include <core/utilities/logging.h>
 
 using namespace medusa;
-using namespace medusa::loaders;
 
 
 //
@@ -46,22 +45,6 @@ std::shared_ptr<IShader> AssetManager::load(std::shared_ptr<IContext> context, c
         std::string contents = reader->readFile(filename);
 
         shader->attachShaderFromSource(type, contents);
-    }
-
-    shader->linkShader();
-
-    return shader;
-}
-
-
-//
-std::shared_ptr<IShader> ShaderLoader::loadShader(std::shared_ptr<IContext> context, const std::unordered_map<ShaderType, std::string>& shaderFilenames)
-{
-    auto shader = context->createShader();
-
-    for (const auto& [type, filename] : shaderFilenames)
-    {
-        shader->attachShader(type, filename);
     }
 
     shader->linkShader();

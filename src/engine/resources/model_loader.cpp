@@ -19,7 +19,6 @@
 
 
 using namespace medusa;
-using namespace medusa::loaders;
 
 
 // Loads a texture referenced by a material
@@ -70,42 +69,6 @@ std::shared_ptr<IModel> AssetManager::load(std::shared_ptr<IContext> context, co
     loadScene(mesh, geometry, [this, reader](const std::string& key) { return loadAssetFrom<ITexture, TextureInfo>(reader, key); });
 
     return std::make_shared<Model>(geometry);
-}
-
-
-//
-std::shared_ptr<Geometry> ModelLoader::loadModel(std::shared_ptr<IContext> context, const std::string& filename)
-{
-    Assimp::Importer importer;
-
-    // Model Data
-    std::shared_ptr<Geometry> model = std::make_shared<Geometry>();
-
-    // Vertex Data
-    std::vector<glm::vec3> position;
-    std::vector<glm::vec3> normals;
-    std::vector<glm::vec2> textureCoords;
-    std::vector<uint32_t> materialIndices;
-
-    // Face Data
-    std::vector<uint32_t> indices;
-
-    // Mesh Data
-    ModelData modelData{ 0, 0, 0, 0, 0 };
-    std::vector<size_t> materialIndex;
-
-    uint32_t vertexOffset = 0;
-
-    // Load *.obj file
-    const aiScene* scene = importer.ReadFile(filename.c_str(), aiProcessPreset_TargetRealtime_MaxQuality);
-    assert(scene != nullptr);
-
-    logging::info("Loading Model from File: {}", filename);
-
-    // Material textures are file paths here
-    loadScene(scene, model, [context](const std::string& filename) { return TextureLoader::loadTexture2D(context, filename); });
-
-    return model;
 }
 
 
