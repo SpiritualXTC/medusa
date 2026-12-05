@@ -42,7 +42,7 @@ bool Events::poll()
 {
     SDL_Event e;
 
-    if (SDL_PollEvent(&e))
+    while (SDL_PollEvent(&e))
     {
         for (auto& it : _handlers)
         {
